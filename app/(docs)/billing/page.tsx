@@ -40,7 +40,7 @@ export default function BillingPage() {
         <tbody>
           <tr>
             <td>Monthly scan budget</td>
-            <td>How many scans the account can complete per billing month before manual-trigger rate limiting tightens.</td>
+            <td>How many scans the account can start per billing month before manual-trigger rate limiting tightens. A scan that has started is still charged if it stops before finishing; charging ends as soon as the run is killed and its sandbox is deleted.</td>
           </tr>
           <tr>
             <td>Concurrent scans</td>
