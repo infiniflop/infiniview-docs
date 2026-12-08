@@ -86,7 +86,7 @@ export default function IntroPage() {
       </p>
 
       <Callout tone="info">
-        These docs cover scan triggers, GitHub automation, scanner and agent configuration, findings, evidence, exports, and the API contract. Infiniview is currently in <strong>public beta</strong>.
+        These docs cover scan triggers, GitHub automation, scanner and agent configuration, findings, evidence, exports, and the API contract. Infiniview is currently in <strong>public beta</strong>. v1 covers web applications, APIs, and backend services; native mobile and desktop apps are out of scope.
       </Callout>
 
       <h2 id="capabilities" className="anchor-target">
@@ -100,7 +100,7 @@ export default function IntroPage() {
           <strong>Code review</strong> — reviews changed code for correctness, maintainability, and security-sensitive logic.
         </li>
         <li>
-          <strong>Security analysis</strong> — combines static analysis, dependency audits, secret detection, and configuration review across 25 scanners.
+          <strong>Security analysis</strong> — combines static analysis, dependency audits, secret detection, and configuration review across 26 scanners.
         </li>
         <li>
           <strong>Runtime verification</strong> — confirms high-confidence findings against the running application when a safe test target is available.
@@ -124,7 +124,7 @@ export default function IntroPage() {
           <strong>Get started</strong> walks first-time operators from sign-in to a proof bundle.
         </li>
         <li>
-          <strong>Operate</strong> covers the scan lifecycle, GitHub automation rules, and the configuration model.
+          <strong>Operate</strong> covers the scan lifecycle, GitHub automation rules, the configuration model, and billing.
         </li>
         <li>
           <strong>Tooling</strong> lists the available scanners and runtime agents.
@@ -133,7 +133,7 @@ export default function IntroPage() {
           <strong>Findings &amp; proof</strong> explains evidence shape, trust scoring, readiness, and exports.
         </li>
         <li>
-          <strong>Reference</strong> contains the dashboard API contract and the operator FAQ.
+          <strong>Reference</strong> contains the API reference, troubleshooting guide, glossary, and operator FAQ.
         </li>
       </ul>
 

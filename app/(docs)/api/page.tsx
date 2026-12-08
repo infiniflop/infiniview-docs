@@ -43,6 +43,7 @@ const groups: Group[] = [
       { method: "GET", path: "/api/reviews/{id}", note: "?includeOverviewStats=1" },
       { method: "PATCH", path: "/api/reviews/{id}", note: "{ name }" },
       { method: "DELETE", path: "/api/reviews/{id}", note: "?mode=hard-delete (dev only)" },
+      { method: "GET", path: "/api/reviews/{id}/readiness", note: "rerun readiness checks" },
       { method: "POST", path: "/api/reviews/{id}/rerun", note: "10/60s" },
     ],
   },
@@ -55,21 +56,22 @@ const groups: Group[] = [
       { method: "GET", path: "/api/scan-runs", note: "?scope=active|archived|all" },
       { method: "GET", path: "/api/scan-runs/{id}/progress" },
       { method: "GET", path: "/api/scan-runs/{id}/live", note: "text/event-stream" },
-      { method: "GET", path: "/api/scan-runs/{id}/csv" },
+      { method: "GET", path: "/api/scan-runs/{id}/csv", note: "2/60s" },
       { method: "GET", path: "/api/scan-runs/{id}/compare" },
       { method: "GET", path: "/api/scan-runs/{id}/trust" },
+      { method: "POST", path: "/api/scan-runs/{id}/cancel", note: "stops an in-progress run" },
     ],
   },
   {
     id: "findings",
     title: "Findings",
     intro:
-      "Listing is paginated (default 20, max 500) with filters: severity, category, exploitability, sourcePhase, reviewId, scanRunId, repoFullName, scope, q.",
+      "Listing is paginated (default 20, max 100) with filters: severity, category, exploitability, sourcePhase, deltaStatus, reviewId, scanRunId, repoFullName, scope, q.",
     endpoints: [
       { method: "GET", path: "/api/security-findings" },
       { method: "GET", path: "/api/security-findings/{id}/replay" },
       { method: "GET", path: "/api/security-findings/{id}/bundle" },
-      { method: "GET", path: "/api/security-findings/export", note: "?scope, ?reviewId, ?scanRunId" },
+      { method: "GET", path: "/api/security-findings/export", note: "?scope, ?reviewId, ?scanRunId · 2/60s" },
     ],
   },
   {
@@ -98,7 +100,7 @@ const groups: Group[] = [
       {
         method: "POST",
         path: "/api/finding-suppressions",
-        note: "{ query, scope, reviewId?, scanRunId?, repoFullName? }",
+        note: "{ query, scope, reviewId?, scanRunId?, repoFullName? } · 10/60s",
       },
       { method: "DELETE", path: "/api/finding-suppressions/{id}", note: "10/60s" },
     ],
@@ -168,16 +170,10 @@ export default function ApiPage() {
         Errors
       </h2>
       <p>
-        Error responses share a single shape. The <code>code</code> is stable, the <code>message</code> is human-readable, and <code>details</code> may carry field-level validation errors.
+        Error responses share a single shape: a JSON object with a human-readable <code>error</code> string. Use the HTTP status code, not the message text, to branch on the failure.
       </p>
       <pre><code>{`{
-  "error": {
-    "code": "validation_failed",
-    "message": "Invalid request body.",
-    "details": {
-      "branch": ["must be a non-empty string"]
-    }
-  }
+  "error": "Name is required."
 }`}</code></pre>
       <table>
         <thead>
@@ -189,7 +185,7 @@ export default function ApiPage() {
         <tbody>
           <tr>
             <td><code>400</code></td>
-            <td>Request body or query parameters failed validation.</td>
+            <td>Request body or query parameters failed validation — including unknown scanner IDs and out-of-range configuration values.</td>
           </tr>
           <tr>
             <td><code>401</code></td>
@@ -205,11 +201,11 @@ export default function ApiPage() {
           </tr>
           <tr>
             <td><code>409</code></td>
-            <td>State conflict — for example, asking for a run CSV before the run reaches a terminal status.</td>
+            <td>State conflict — the resource isn&rsquo;t in a state that allows the request (for example, saving a repo secret while secret storage is disabled).</td>
           </tr>
           <tr>
             <td><code>422</code></td>
-            <td>Request was well-formed but referenced unknown scanner IDs or invalid threshold values.</td>
+            <td>A CSV export exceeded the row or size limit. Narrow the filters and retry.</td>
           </tr>
           <tr>
             <td><code>429</code></td>
@@ -226,7 +222,7 @@ export default function ApiPage() {
         Pagination
       </h2>
       <p>
-        List endpoints accept <code>?page</code> (1-indexed) and <code>?perPage</code>. Defaults and caps vary by endpoint:
+        List endpoints accept <code>?page</code> (1-indexed) and <code>?limit</code>. Defaults and caps vary by endpoint:
       </p>
       <table>
         <thead>
@@ -238,13 +234,13 @@ export default function ApiPage() {
         </thead>
         <tbody>
           <tr><td>Scan runs</td><td>20</td><td>100</td></tr>
-          <tr><td>Findings</td><td>20</td><td>500</td></tr>
+          <tr><td>Findings</td><td>20</td><td>100</td></tr>
           <tr><td>Suppressions</td><td>20</td><td>100</td></tr>
-          <tr><td>Reviews</td><td>20</td><td>100</td></tr>
+          <tr><td>Reviews</td><td>50</td><td>100</td></tr>
         </tbody>
       </table>
       <p>
-        Responses include <code>page</code>, <code>perPage</code>, <code>total</code>, and a <code>hasMore</code> flag where applicable.
+        Paginated responses wrap results in <code>data</code> and include <code>page</code>, <code>limit</code>, <code>total</code>, <code>totalPages</code>, and a <code>hasMore</code> flag.
       </p>
 
       <h2 id="rate-limits" className="anchor-target">
@@ -255,7 +251,8 @@ export default function ApiPage() {
       </p>
       <ul>
         <li><strong>5/60s</strong> — review creation, billing checkout.</li>
-        <li><strong>10/60s</strong> — reruns, repo-secret writes, suppression deletes.</li>
+        <li><strong>10/60s</strong> — reruns, repo-secret writes, suppression creates and deletes.</li>
+        <li><strong>2/60s</strong> — CSV exports (the run CSV and backlog CSV share one bucket).</li>
       </ul>
 
       {groups.map((group) => (

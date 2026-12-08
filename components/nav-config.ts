@@ -47,7 +47,7 @@ export const NAV: NavGroup[] = [
   {
     label: "Reference",
     items: [
-      { title: "API contracts", href: "/api", description: "REST API endpoints for scans, findings, config, and more." },
+      { title: "API reference", href: "/api", description: "REST API endpoints for scans, findings, config, and more." },
       { title: "Troubleshooting", href: "/troubleshooting", description: "Common scan issues and how to resolve them." },
       { title: "Glossary", href: "/glossary", description: "Definitions for the terminology used across the docs." },
       { title: "Operator FAQ", href: "/faq", description: "Common questions about scans, findings, and configuration." },

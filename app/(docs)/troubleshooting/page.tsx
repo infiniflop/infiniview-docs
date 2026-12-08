@@ -40,13 +40,13 @@ export default function TroubleshootingPage() {
           <strong>Draft PR.</strong> Draft pull requests are skipped until they&rsquo;re marked ready for review. Switching draft → ready emits a <code>ready_for_review</code> event that triggers a scan.
         </li>
         <li>
-          <strong>Outside the auto-review allowlist.</strong> Settings &gt; Repositories controls which repos auto-review runs against. If the list is non-empty and your repo isn&rsquo;t on it, the webhook is acknowledged but no scan starts.
+          <strong>Outside the auto-review allowlist.</strong> Settings &gt; Repository Auto-Review controls which repos auto-review runs against. If the list is non-empty and your repo isn&rsquo;t on it, the webhook is acknowledged but no scan starts.
         </li>
         <li>
           <strong>Own-PR-only is enabled.</strong> When that filter is on, PRs by authors other than your connected GitHub username are skipped.
         </li>
         <li>
-          <strong>PR was ignored.</strong> <code>@infiniview ignore</code> stores a per-installation skip for that repo and PR number. Re-enable from the dashboard or trigger a manual scan from Reviews.
+          <strong>PR was ignored.</strong> <code>@infiniview ignore</code> stores a per-installation skip for that repo and PR number, and <code>@infiniview review</code> is skipped on that PR too. An ignore can&rsquo;t currently be undone — create a review for the branch from Reviews instead.
         </li>
         <li>
           <strong>Push debounce window.</strong> A <code>synchronize</code> event inside the configured debounce window is coalesced. Either wait for the window to elapse or kick a manual scan.
@@ -88,7 +88,7 @@ export default function TroubleshootingPage() {
           <strong><code>scanner_skipped</code></strong> — a scanner exited early or wasn&rsquo;t applicable. Check that the scanner is enabled (Security &gt; Scanners) and that the repo has files it can analyze.
         </li>
         <li>
-          <strong><code>runtime_not_tested</code></strong> — runtime testing didn&rsquo;t reach this surface. Most commonly, the app didn&rsquo;t build, the entrypoint wasn&rsquo;t served, or a required credential wasn&rsquo;t set. Add missing values to <Link href="/configuration#secrets">repo secrets</Link>.
+          <strong><code>runtime_not_tested</code></strong> — runtime testing didn&rsquo;t reach this surface. Most commonly, the app didn&rsquo;t build, the entrypoint wasn&rsquo;t served, or a required credential wasn&rsquo;t set. See <Link href="/configuration#secrets">repo secrets</Link> for the current options.
         </li>
         <li>
           <strong><code>replay_unavailable</code></strong> — a runtime finding fired but the replay couldn&rsquo;t be persisted. Re-run with <code>evidence_detail: full</code> for richer artifacts.
@@ -102,12 +102,12 @@ export default function TroubleshootingPage() {
         Scan finished blocked
       </h2>
       <p>
-        <code>blocked</code> means the pipeline stopped before scanning. Today the most common cause is <strong>Unsupported App</strong>: the repository isn&rsquo;t a browser-based web app the sandbox can build and serve. The PR check completes neutrally rather than returning a misleading pass.
+        <code>blocked</code> means the pipeline stopped before scanning. Today the most common cause is <strong>Unsupported App</strong>: the repository isn&rsquo;t an app type Infiniview v1 supports. Web applications, APIs, and backend services are supported; native mobile and desktop apps are not. The PR check completes neutrally rather than returning a misleading pass.
       </p>
       <ul>
-        <li>Web apps with a non-default port: add a <code>.infiniview.yml</code> override or environment variables that document the entry command.</li>
-        <li>API-only and library repositories: scans persist static and dependency evidence; runtime testing is intentionally skipped.</li>
-        <li>Build prerequisites missing: ensure standard manifests (<code>package.json</code>, <code>pyproject.toml</code>, <code>Gemfile</code>, etc.) and any private dependencies&rsquo; credentials are present in repo secrets.</li>
+        <li>Native-primary repositories (mobile, desktop, or game-engine apps) are blocked before a sandbox is allocated. This is expected in v1.</li>
+        <li>API and backend-service repositories are supported — they are not blocked for lacking a browser UI.</li>
+        <li>Build prerequisites missing: ensure standard manifests (<code>package.json</code>, <code>pyproject.toml</code>, <code>Gemfile</code>, etc.) are present at the expected paths.</li>
       </ul>
 
       <h2 id="failed" className="anchor-target">
@@ -168,12 +168,12 @@ export default function TroubleshootingPage() {
         Rerun is disabled
       </h2>
       <p>
-        The rerun affordance only appears when readiness checks pass. The readiness panel calls out exactly what&rsquo;s blocking — pick the matching cause:
+        The rerun button is only enabled when readiness isn&rsquo;t blocked. The readiness panel calls out exactly what&rsquo;s blocking — pick the matching cause:
       </p>
       <ul>
         <li><strong>GitHub access not reachable</strong> — reconnect the GitHub OAuth, reinstall the GitHub App, or restore repo access.</li>
-        <li><strong>Required env signal absent</strong> — a previous run flagged a missing variable; add it via <Link href="/configuration#secrets">repo secrets</Link>.</li>
-        <li><strong>Unsupported app type</strong> — runtime testing can&rsquo;t be replayed; static-only rerun is still available via the API.</li>
+        <li><strong>Required env signal absent</strong> — a previous run flagged a missing variable; see <Link href="/configuration#secrets">repo secrets</Link> for the current options.</li>
+        <li><strong>Unsupported app type</strong> — native mobile and desktop targets are outside v1 scope, so there is nothing to rerun.</li>
         <li><strong>Replay prerequisite missing</strong> — usually a previously confirmed exploit lost its artifact. Run a manual scan instead to rebuild from scratch.</li>
       </ul>
 
@@ -192,15 +192,15 @@ export default function TroubleshootingPage() {
       <h2 id="secrets" className="anchor-target">
         Secrets aren&rsquo;t reaching the sandbox
       </h2>
+      <Callout tone="warn" title="Expected right now">
+        Repo secret storage is currently limited: new secrets can&rsquo;t be saved and existing entries are not used by scans. See <Link href="/configuration#secrets">Repo secrets</Link>. The notes below describe how stored entries are scoped and listed.
+      </Callout>
       <ul>
         <li>
           Secrets are scoped <strong>per repository</strong>. A value set against <code>org/foo</code> isn&rsquo;t visible to scans of <code>org/bar</code>.
         </li>
         <li>
           The listing endpoint returns only key names — verify the key string matches exactly what the app expects (case-sensitive).
-        </li>
-        <li>
-          Values are decrypted server-side only when injected into the sandbox at scan time. If a value looks malformed, delete and re-add it.
         </li>
         <li>
           If the value is required by the build, runtime, <em>and</em> a runtime agent (e.g., third-party API key), the missing-env-signal flag will appear on Trust. Resolve before rerunning.
@@ -223,7 +223,7 @@ export default function TroubleshootingPage() {
         CSV download is unavailable
       </h2>
       <p>
-        <code>GET /api/scan-runs/&#123;id&#125;/csv</code> requires a terminal status (<code>completed</code>, <code>degraded</code>, <code>blocked</code>, or <code>failed</code>). Active runs return 409 Conflict. Use the backlog export at <code>/api/security-findings/export</code> if you need a cross-run dump instead.
+        <code>GET /api/scan-runs/&#123;id&#125;/csv</code> is offered in the dashboard once the run reaches a terminal status (<code>completed</code>, <code>degraded</code>, <code>blocked</code>, or <code>failed</code>). CSV exports are rate-limited to 2 requests per 60 seconds (shared with the backlog export) and return <code>429</code> beyond that; exports over 100,000 rows return <code>422</code>. Use the backlog export at <code>/api/security-findings/export</code> if you need a cross-run dump instead.
       </p>
 
       <h2 id="still-stuck" className="anchor-target">

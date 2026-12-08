@@ -24,7 +24,6 @@ const csvColumns = [
   "lineStart",
   "lineEnd",
   "sourcePhase",
-  "scannerName",
   "ruleId",
   "deltaStatus",
   "suppressed",
@@ -51,7 +50,7 @@ export default function ExportsPage() {
         Run CSV
       </h2>
       <p>
-        Exports the persisted findings for one owned scan run. Available once the run reaches a terminal status (<code>completed</code>, <code>degraded</code>, <code>blocked</code>, or <code>failed</code>).
+        Exports the persisted findings for one owned scan run. The dashboard offers the download once the run reaches a terminal status (<code>completed</code>, <code>degraded</code>, <code>blocked</code>, or <code>failed</code>).
       </p>
       <pre><code>{`GET /api/scan-runs/{id}/csv
 # filename: infiniview-scan-run-{id}-findings.csv`}</code></pre>
@@ -72,7 +71,9 @@ export default function ExportsPage() {
       <h2 id="columns" className="anchor-target">
         CSV columns
       </h2>
-      <p>Both CSV exports share the same columns, in this order:</p>
+      <p>
+        Both CSV exports share the same columns, in the order below. They also share one rate-limit bucket (2 requests per 60 seconds) and are capped at 100,000 rows per export — larger exports return <code>422</code>, so narrow the filters.
+      </p>
       <div className="not-prose mt-3 grid grid-cols-2 gap-px border border-border bg-border sm:grid-cols-3">
         {csvColumns.map((c) => (
           <div key={c} className="bg-bg-card px-3 py-2 font-mono text-[11px] text-text-secondary">

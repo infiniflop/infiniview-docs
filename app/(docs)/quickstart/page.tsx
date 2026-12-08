@@ -29,7 +29,7 @@ export default function QuickstartPage() {
         Before you start
       </h2>
       <p>
-        You need a GitHub account and admin or push permission on at least one repository you want Infiniview to review. Public and private repositories both work. Draft pull requests are skipped automatically until they&rsquo;re marked ready for review.
+        You need a GitHub account and admin or push permission on at least one repository you want Infiniview to review. Public and private repositories both work. Infiniview v1 reviews web applications, APIs, and backend services — native mobile and desktop apps aren&rsquo;t supported. Draft pull requests are skipped automatically until they&rsquo;re marked ready for review.
       </p>
 
       <Callout tone="info">
@@ -57,7 +57,7 @@ DELETE /api/github/disconnect   # remove the connection`}</code></pre>
         3. Install the Infiniview GitHub App
       </h2>
       <p>
-        Install the app on the repositories you want auto-reviewed. Auto-review can be scoped to specific repos in <Link href="/configuration">Configuration</Link>; leaving the repo list empty lets the installation run with default settings against any installed repository.
+        Install the app on the repositories you want auto-reviewed. Auto-review can be scoped to specific repos in Settings — see <Link href="/github#scope">GitHub automation</Link>. Leaving the repo list empty lets the installation run with default settings against any installed repository.
       </p>
 
       <h2 id="4-run-scan" className="anchor-target">
@@ -69,7 +69,7 @@ DELETE /api/github/disconnect   # remove the connection`}</code></pre>
           <strong>Dashboard:</strong> from Reviews, choose a repo and branch. Infiniview creates the review and starts its first scan run.
         </li>
         <li>
-          <strong>Pull request:</strong> open a PR (or move it from draft to ready). The auto-review rules in Configuration decide whether Infiniview runs.
+          <strong>Pull request:</strong> open a PR (or move it from draft to ready). The auto-review rules in Settings decide whether Infiniview runs — see <Link href="/github">GitHub automation</Link>.
         </li>
         <li>
           <strong>Comment:</strong> post <code>@infiniview review</code> on a PR you&rsquo;re trusted on to create or rerun the PR review.

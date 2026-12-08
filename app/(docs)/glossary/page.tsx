@@ -50,7 +50,7 @@ const entries: Entry[] = [
     term: "Severity",
     body: (
       <>
-        One of <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>. <code>critical</code> and <code>high</code> block PR merges; the rest are reported but non-blocking. <code>info</code> is excluded from the unique-vulnerabilities counter on the overview.
+        One of <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>. <code>critical</code> and <code>high</code> block PR merges; the rest are reported but non-blocking. The vulnerability count on the dashboard overview includes only <code>critical</code> and <code>high</code>.
       </>
     ),
   },
@@ -74,7 +74,7 @@ const entries: Entry[] = [
     term: "Source phase",
     body: (
       <>
-        The pipeline phase that produced a finding — static analysis, dependency audit, secrets, IaC, code review, runtime verification, or interaction testing.
+        The pipeline stage that produced a finding. One of <code>graph_query</code>, <code>scanner</code>, <code>enrichment</code>, <code>reasoning</code>, <code>runtime</code>, <code>code_review</code>, or <code>interaction_testing</code>.
       </>
     ),
   },
@@ -98,7 +98,7 @@ const entries: Entry[] = [
     term: "Readiness",
     body: (
       <>
-        A precondition check that answers <em>can I rerun?</em>. Verifies GitHub access, environment-variable signals, supported app type, and replay prerequisites. The rerun affordance is hidden when readiness fails.
+        A precondition check that answers <em>can I rerun?</em>. Checks GitHub access, scanner coverage, runtime readiness, code review coverage, interaction testing, and replay metadata. The rerun button is disabled while readiness is blocked.
       </>
     ),
   },
@@ -178,7 +178,7 @@ const entries: Entry[] = [
     term: "Auto-review",
     body: (
       <>
-        The automatic PR-scan path. Governed by Settings: repo allowlist, own-PR-only, push debounce, and per-PR ignores all live here.
+        The automatic PR-scan path. Governed by Settings: repo allowlist, own-PR-only, and push debounce all live there. Per-PR ignores are set with the <code>@infiniview ignore</code> command.
       </>
     ),
   },
@@ -194,7 +194,7 @@ const entries: Entry[] = [
     term: "Trusted command",
     body: (
       <>
-        A PR comment beginning with <code>@infiniview</code>. Acted on only when posted by an owner, member, or collaborator with <code>write</code>, <code>maintain</code>, or <code>admin</code> permission.
+        A PR comment beginning with <code>@infiniview</code>. Acted on only when posted by an owner, member, or collaborator on the repository, or by a user with <code>write</code>, <code>maintain</code>, or <code>admin</code> permission.
       </>
     ),
   },
@@ -218,7 +218,7 @@ const entries: Entry[] = [
     term: "Unsupported app",
     body: (
       <>
-        A repository the sandbox can&rsquo;t build and serve as a browser web app. The PR check completes neutrally instead of returning a misleading pass.
+        A repository outside v1 scope — v1 supports web applications, APIs, and backend services, not native mobile or desktop apps. The PR check completes neutrally instead of returning a misleading pass.
       </>
     ),
   },

@@ -36,7 +36,7 @@ const faqs = [
     q: "What apps does Infiniview support?",
     a: (
       <>
-        Browser-based web applications. Scans against repositories that can’t be served as one finish in a <strong>blocked</strong> state with an <strong>Unsupported App</strong> message — the PR check completes neutrally instead of returning a misleading pass.
+        Web applications, APIs, and backend services. Native mobile and desktop apps are out of scope for v1. Scans against unsupported repositories finish in a <strong>blocked</strong> state with an <strong>Unsupported App</strong> message — the PR check completes neutrally instead of returning a misleading pass.
       </>
     ),
   },
@@ -52,7 +52,7 @@ const faqs = [
     q: "Where should I configure secrets?",
     a: (
       <>
-        Use <strong>Settings &gt; Environment Secrets</strong> or persist new env vars from the scan launcher. Values are encrypted at rest with AES-256-GCM and decrypted server-side only when injected into the sandbox at scan time. Listing endpoints return key names and metadata only — values are masked.
+        Repo secrets live under <strong>Settings &gt; Environment Secrets</strong>. Storage is currently limited: new secrets can’t be saved and existing entries are not used by scans, so use non-secret test defaults for runtime coverage for now. See <Link href="/configuration#secrets">Repo secrets</Link>.
       </>
     ),
   },
@@ -108,7 +108,7 @@ const faqs = [
     q: "Can I run Infiniview on private repositories?",
     a: (
       <>
-        Yes. The GitHub App requests read access only to repositories you explicitly install it on. Private and public repositories work identically.
+        Yes. The GitHub App only has access to the repositories you explicitly install it on. Private and public repositories work identically.
       </>
     ),
   },
@@ -116,7 +116,7 @@ const faqs = [
     q: "How are repo secrets stored?",
     a: (
       <>
-        Encrypted at rest with AES-256-GCM. Values are decrypted server-side only when injected into the sandbox at scan time. Listing endpoints return key names and metadata only — values are masked. Sandboxes are ephemeral and torn down at the end of each run.
+        Encrypted at rest with AES-256-GCM. Listing endpoints return key names and metadata only — values are never returned. Existing entries are not currently used by scans, and new secrets can’t be saved until isolated runtime injection is available. Sandboxes are ephemeral and torn down at the end of each run.
       </>
     ),
   },

@@ -96,15 +96,16 @@ export default function TrustPage() {
         Readiness
       </h2>
       <p>
-        Readiness answers <em>can I rerun</em>. Review detail surfaces a rerun affordance only when readiness is positive: GitHub access reachable, env-var signals present, supported app type, and replay prerequisites met.
+        Readiness answers <em>can I rerun</em>. Review detail shows readiness checks next to the rerun button. While readiness is blocked — or Infiniview has no GitHub access to the repo — the button is disabled and reads <strong>Resolve blockers first</strong>. Warnings don&rsquo;t disable it. Checks cover GitHub access, scanner coverage, runtime readiness, code review coverage, interaction testing, and replay metadata.
       </p>
-      <pre><code>{`POST /api/reviews/{id}/rerun`}</code></pre>
+      <pre><code>{`GET  /api/reviews/{id}/readiness   # readiness checks for the review
+POST /api/reviews/{id}/rerun       # start a new scan run`}</code></pre>
 
       <h2 id="degraded" className="anchor-target">
         Degraded scans
       </h2>
       <p>
-        A scan completes <strong>degraded</strong> when it ran with limited coverage. Findings still persist, but trust drops and the run should be reviewed for skipped scanners, coverage gaps, missing secrets, or sandbox limitations. Use <Link href="/configuration#secrets">repo secrets</Link> to fix missing credentials before rerunning.
+        A scan completes <strong>degraded</strong> when it ran with limited coverage. Findings still persist, but trust drops and the run should be reviewed for skipped scanners, coverage gaps, missing secrets, or sandbox limitations. See <Link href="/configuration#secrets">repo secrets</Link> for the current options when a run is missing credentials.
       </p>
     </DocPage>
   );

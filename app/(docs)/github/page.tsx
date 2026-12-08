@@ -45,7 +45,7 @@ export default function GithubPage() {
       </p>
 
       <Callout tone="info">
-        Settings &gt; Repositories controls the auto-review allowlist. The list is per-installation, so different orgs see different scopes.
+        Settings &gt; Repository Auto-Review controls the auto-review allowlist. The list is saved per account.
       </Callout>
 
       <h2 id="own-prs" className="anchor-target">
@@ -66,7 +66,7 @@ export default function GithubPage() {
         Ignored PRs
       </h2>
       <p>
-        <code>@infiniview ignore</code> stores an installation-level skip for that repo and pull request number. Future synchronize events on that PR will not trigger auto-review until the suppression is cleared.
+        <code>@infiniview ignore</code> stores an installation-level skip for that repo and pull request number. From then on, pull request events and <code>@infiniview review</code> comments on that PR no longer start a scan. There is currently no command or dashboard control to undo an ignore — to scan the branch anyway, create a review from the dashboard.
       </p>
 
       <h2 id="commands" className="anchor-target">
@@ -88,13 +88,13 @@ export default function GithubPage() {
             <td>
               <code>@infiniview review</code>
             </td>
-            <td>Starts a trusted manual PR scan.</td>
+            <td>Starts a trusted manual PR scan. Still subject to the auto-review scope, own-PR filter, and ignored-PR rules above.</td>
           </tr>
           <tr>
             <td>
               <code>@infiniview ignore</code>
             </td>
-            <td>Skips future auto-reviews for that repo + PR number.</td>
+            <td>Skips future scans for that repo + PR number. Cannot currently be undone.</td>
           </tr>
           <tr>
             <td>
@@ -116,7 +116,7 @@ export default function GithubPage() {
         Unsupported apps
       </h2>
       <p>
-        Infiniview currently supports browser-based web applications. If the repository can’t be served as one, the scan stops in a <strong>blocked</strong> state with an <strong>Unsupported App</strong> message — the PR check completes neutrally instead of returning a misleading pass. Coverage gaps from skipped runtime testing are tracked in <Link href="/trust">Trust &amp; readiness</Link>.
+        Infiniview v1 supports web applications, APIs, and backend services. Native mobile and desktop apps are out of scope. If the repository isn’t a supported app type, the scan stops in a <strong>blocked</strong> state with an <strong>Unsupported App</strong> message — the PR check completes neutrally instead of returning a misleading pass. Coverage gaps from skipped runtime testing are tracked in <Link href="/trust">Trust &amp; readiness</Link>.
       </p>
     </DocPage>
   );

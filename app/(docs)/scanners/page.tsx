@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     "Static, dependency, secret, and IaC scanners run alongside runtime testing capabilities. Toggle scanners in the dashboard or .infiniview.yml.",
 };
 
-type Scanner = { id: string; label: string; description: string; opt?: string };
+type Scanner = { id: string; label: string; description: string; opt?: string; tag?: string };
 type Group = { id: string; title: string; body: string; scanners: Scanner[] };
 
 const groups: Group[] = [
@@ -31,7 +31,8 @@ const groups: Group[] = [
         id: "sonarqube",
         label: "SonarQube",
         description: "Static code analysis via SonarScanner and SonarQube.",
-        opt: "Opt-in. Requires an external SonarQube service and credentials.",
+        opt: "Not currently available. Requires an external SonarQube service and credentials, which scans can’t yet supply.",
+        tag: "unavailable",
       },
     ],
   },
@@ -66,7 +67,8 @@ const groups: Group[] = [
         id: "snyk-open-source",
         label: "Snyk Open Source",
         description: "Snyk dependency vulnerability scanning.",
-        opt: "Opt-in. Requires SNYK_TOKEN.",
+        opt: "Not currently available. Requires Snyk credentials, which scans can’t yet supply.",
+        tag: "unavailable",
       },
     ],
   },
@@ -166,7 +168,7 @@ export default function ScannersPage() {
         Scanners
       </h2>
       <p>
-        Twenty-five scanners cover four families. Default-enabled tools run automatically when the repo contains files they can analyze. Opt-in tools are available but disabled by default — usually because they overlap a default scanner or require external credentials.
+        Twenty-six scanners cover four families. Default-enabled tools run automatically when the repo contains files they can analyze. Opt-in tools are available but disabled by default because they overlap a default scanner. The two scanners that need external credentials (SonarQube and Snyk Open Source) are listed but not currently available.
       </p>
 
       <Callout tone="info">
@@ -186,7 +188,7 @@ export default function ScannersPage() {
                   <div className="font-mono text-[11px] text-lime">{s.label}</div>
                   {s.opt ? (
                     <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-amber">
-                      opt-in
+                      {s.tag ?? "opt-in"}
                     </span>
                   ) : null}
                 </div>
@@ -208,7 +210,7 @@ export default function ScannersPage() {
         Runtime verification and browser interaction testing run inside the sandbox after the repo builds. They probe the app for reachable issues — input handling, auth surfaces, session management, request forgery, file uploads, and rate limits — and attach replay artifacts to any finding they confirm.
       </p>
       <p>
-        Specific runtime agents are listed in the <strong>Security</strong> dashboard so you can toggle them per-account; opt into them with the runtime configuration in <Link href="/configuration"><code>.infiniview.yml</code></Link> or the dashboard. Runtime testing only fires for browser-based web apps the sandbox can build and serve — see <Link href="/github#unsupported">Unsupported apps</Link>.
+        Specific runtime agents are listed in the <strong>Security</strong> dashboard so you can toggle them per-account; opt into them with the runtime configuration in <Link href="/configuration"><code>.infiniview.yml</code></Link> or the dashboard. Runtime testing only runs for supported app types (web applications, APIs, and backend services) that the sandbox can build and run — see <Link href="/github#unsupported">Unsupported apps</Link>.
       </p>
 
       <h2 id="configuring" className="anchor-target">

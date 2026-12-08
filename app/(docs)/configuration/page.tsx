@@ -31,11 +31,10 @@ security:
 
   runtime:
     enabled_agents: []            # see Security configuration in the dashboard
-
-max_plans: 20                     # 1–100
-wall_clock_timeout: 600000        # ms; equivalent to 600s. API range: 60000–3600000
-per_agent_timeout: 300000         # ms; equivalent to 300s. API range: 10000–600000
-evidence_detail: summary          # summary | full
+    max_plans: 20                 # 1–100
+    wall_clock_timeout: 600000    # ms; equivalent to 600s. Range: 60000–3600000
+    per_agent_timeout: 300000     # ms; equivalent to 300s. Range: 10000–600000
+    evidence_detail: summary      # summary | full
 `;
 
 export default function ConfigurationPage() {
@@ -114,7 +113,7 @@ export default function ConfigurationPage() {
           </tr>
           <tr>
             <td>Wall-clock timeout</td>
-            <td>Hard time budget for the run. Range 60–3600 seconds.</td>
+            <td>Time budget for the run. Adaptive budgeting can extend it for larger repositories, up to the platform ceiling. Range 60–3600 seconds.</td>
           </tr>
           <tr>
             <td>Per-agent timeout</td>
@@ -169,18 +168,21 @@ PUT /api/settings`}</code></pre>
         Repo configuration (<code>.infiniview.yml</code>)
       </h2>
       <p>
-        Add <code>.infiniview.yml</code> at the repo root for scanner, threshold, exclusion, runtime-agent, timeout, plan, and evidence-detail overrides. Repo config wins for overlapping fields. Unknown or retired scanner IDs are auto-reconciled against the current scanner manifest at trigger time.
+        Add <code>.infiniview.yml</code> at the repo root for scanner, threshold, exclusion, runtime-agent, timeout, plan, and evidence-detail overrides. Plan, timeout, and evidence-detail keys live under <code>security.runtime</code>. Repo config wins for overlapping fields. Unknown or retired scanner IDs are auto-reconciled against the current scanner manifest at trigger time.
       </p>
       <pre><code>{configExample}</code></pre>
 
       <h2 id="secrets" className="anchor-target">
         Repo secrets
       </h2>
+      <Callout tone="warn" title="Secret storage is currently limited">
+        New repo secrets can&rsquo;t be saved right now, and existing entries are not used by scans. Existing entries stay encrypted and can still be listed and deleted. Use non-secret test defaults for runtime coverage until isolated runtime injection is available.
+      </Callout>
       <p>
-        Configure encrypted secrets under <strong>Settings &gt; Environment Secrets</strong>, or persist new env vars from the scan launcher. Values are encrypted at rest with AES-256-GCM and decrypted server-side only when injected into the sandbox at scan time. Listing endpoints return key names and metadata only — values are masked.
+        Repo secrets live under <strong>Settings &gt; Environment Secrets</strong> and are scoped per repository. Values are encrypted at rest with AES-256-GCM. Listing endpoints return key names and metadata only — values are never returned.
       </p>
       <pre><code>{`GET    /api/repo-secrets
-POST   /api/repo-secrets       # { repoFullName, key, value }
+POST   /api/repo-secrets       # { repoFullName, key, value } · returns 409 while storage is disabled
 DELETE /api/repo-secrets       # { id }`}</code></pre>
 
       <h2 id="validation" className="anchor-target">

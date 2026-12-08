@@ -77,19 +77,19 @@ export default function FindingsPage() {
             <td>
               <code>info</code>
             </td>
-            <td>Reported, non-blocking. Excluded from the unique-vulnerabilities count on the dashboard overview.</td>
+            <td>Reported, non-blocking.</td>
           </tr>
         </tbody>
       </table>
       <p>
-        Set the minimum severity persisted to findings via <Link href="/configuration">scan configuration</Link>’s severity threshold.
+        The vulnerability count on the dashboard overview includes only <code>critical</code> and <code>high</code> findings. Set the minimum severity persisted to findings via <Link href="/configuration">scan configuration</Link>’s severity threshold.
       </p>
 
       <h2 id="delta" className="anchor-target">
         Delta state
       </h2>
       <p>
-        Delta is computed against the previous successful scan on the same target. Each finding is exactly one of:
+        Delta is computed against the most recent earlier run of the same review that finished <code>completed</code> or <code>degraded</code>. Each finding is exactly one of:
       </p>
       <table>
         <thead>
@@ -103,19 +103,19 @@ export default function FindingsPage() {
             <td>
               <code>new</code>
             </td>
-            <td>Fingerprint not seen on the prior scan.</td>
+            <td>Fingerprint not seen on any earlier finished run of the review.</td>
           </tr>
           <tr>
             <td>
               <code>recurring</code>
             </td>
-            <td>Same fingerprint as prior scan, comparable severity.</td>
+            <td>Same fingerprint was present on the prior run.</td>
           </tr>
           <tr>
             <td>
               <code>regressed</code>
             </td>
-            <td>Same fingerprint as prior scan, but severity or exploitability worsened.</td>
+            <td>Fingerprint was absent from the prior run but present on an older run of the review — the issue came back.</td>
           </tr>
           <tr>
             <td>

@@ -59,9 +59,9 @@ const statuses = [
   {
     id: "blocked",
     label: "blocked",
-    body: "Pipeline stopped before scanning. Most common cause: the repository is not a supported browser web app.",
+    body: "Pipeline stopped before scanning. Most common cause: the repository isn’t a supported app type — for example, its primary target is a native mobile or desktop app.",
   },
-  { id: "failed", label: "failed", body: "Pipeline could not complete. The run records the error." },
+  { id: "failed", label: "failed", body: "Pipeline could not complete, or the run was stopped by the user. The run records the error." },
 ];
 
 export default function WorkflowPage() {
@@ -88,7 +88,7 @@ export default function WorkflowPage() {
           <strong>Dashboard</strong> — choose a repo and branch from Reviews to create a review and start its first run.
         </li>
         <li>
-          <strong>Pull request</strong> — open a PR or move it from draft to ready. The auto-review rules in <Link href="/github">Settings</Link> decide whether Infiniview runs.
+          <strong>Pull request</strong> — open a PR or move it from draft to ready. The auto-review rules in Settings decide whether Infiniview runs — see <Link href="/github">GitHub automation</Link>.
         </li>
         <li>
           <strong>PR comment</strong> — post <code>@infiniview review</code> on a PR you’re trusted on.
@@ -102,7 +102,7 @@ export default function WorkflowPage() {
         Pipeline phases
       </h2>
       <p>
-        The dashboard timeline labels each phase. Most scans pass through every phase; runtime testing is skipped for repositories that can’t be served as a browser web app.
+        The dashboard timeline labels each phase. Most scans pass through every phase; runtime testing is skipped when the sandbox can’t build and run the repository.
       </p>
 
       <div className="not-prose mt-6 grid gap-px border border-border bg-border">
@@ -128,7 +128,6 @@ export default function WorkflowPage() {
       <ul>
         <li>Editing dashboard settings affects future scans, not the active run.</li>
         <li>Editing <code>.infiniview.yml</code> on the branch is reflected on the next scan triggered from that branch.</li>
-        <li>Repo secrets are decrypted server-side only when injected into the sandbox at scan time.</li>
         <li>Unknown or stale scanner IDs in your snapshot are auto-reconciled against the current scanner manifest.</li>
       </ul>
 
@@ -168,7 +167,7 @@ GET /api/scan-runs/{id}/progress  # one-shot status poll`}</code></pre>
       </table>
 
       <Callout tone="warn" title="Unsupported apps">
-        If Infiniview can’t run the repository as a supported browser web app, the PR check completes with an <strong>Unsupported App</strong> status instead of pretending coverage exists. See <Link href="/github#unsupported">GitHub automation</Link>.
+        Infiniview v1 supports web applications, APIs, and backend services. If the repository isn’t a supported app type, the PR check completes with an <strong>Unsupported App</strong> status instead of pretending coverage exists. See <Link href="/github#unsupported">GitHub automation</Link>.
       </Callout>
 
       <h2 id="rerun" className="anchor-target">

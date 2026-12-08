@@ -53,7 +53,7 @@ export default function SurfacesPage() {
         <li>GitHub auto-review repository list (empty list = run on any installed repo).</li>
         <li>Own-PR-only filter — restricts auto-review to PRs whose author matches your connected GitHub username.</li>
         <li>Push debounce window — collapses bursts of <code>synchronize</code> events. Range 1–120 minutes.</li>
-        <li>Encrypted repo secrets injected into the sandbox at scan time.</li>
+        <li>Environment secrets — storage is currently limited; see <Link href="/configuration#secrets">Repo secrets</Link>.</li>
         <li>Completion email preferences.</li>
       </ul>
 
