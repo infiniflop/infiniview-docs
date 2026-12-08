@@ -138,7 +138,7 @@ const entries: Entry[] = [
     term: "Runtime agent",
     body: (
       <>
-        A capability that exercises the running application inside the sandbox — verification probes, interaction testing, exploit confirmation. Specific agents are listed in the Security dashboard and may be tier-gated.
+        A capability that exercises the running application inside the sandbox — verification probes, interaction testing, exploit confirmation. Specific agents are listed in the Security dashboard.
       </>
     ),
   },

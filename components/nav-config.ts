@@ -27,7 +27,6 @@ export const NAV: NavGroup[] = [
       { title: "Scan workflow", href: "/workflow", description: "Trigger, snapshot, sandbox, proof, decide." },
       { title: "GitHub automation", href: "/github", description: "PR scans, debounce, trusted commands, ignored PRs." },
       { title: "Configuration", href: "/configuration", description: "Dashboard defaults, repo overrides, frozen snapshots." },
-      { title: "Billing & plans", href: "/billing", description: "Plan status, checkout, upgrades, cancellation." },
     ],
   },
   {

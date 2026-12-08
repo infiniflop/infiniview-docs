@@ -124,7 +124,7 @@ export default function IntroPage() {
           <strong>Get started</strong> walks first-time operators from sign-in to a proof bundle.
         </li>
         <li>
-          <strong>Operate</strong> covers the scan lifecycle, GitHub automation rules, the configuration model, and billing.
+          <strong>Operate</strong> covers the scan lifecycle, GitHub automation rules, and the configuration model.
         </li>
         <li>
           <strong>Tooling</strong> lists the available scanners and runtime agents.

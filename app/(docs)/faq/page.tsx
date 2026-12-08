@@ -65,14 +65,6 @@ const faqs = [
     ),
   },
   {
-    q: "Can I validate .infiniview.yml in CI?",
-    a: (
-      <>
-        Yes. <code>POST /api/validate-infiniview-yml</code> is unauthenticated. POST <code>{`{ "yaml": "..." }`}</code> and you’ll get <code>{`{ valid, errors }`}</code> back.
-      </>
-    ),
-  },
-  {
     q: "Why didn’t Infiniview scan my pull request?",
     a: (
       <>
@@ -132,15 +124,7 @@ const faqs = [
     q: "Can I run Infiniview from CI without the GitHub App?",
     a: (
       <>
-        Validation is available without the App — <code>POST /api/validate-infiniview-yml</code> is unauthenticated and safe to call from CI. Triggering a full scan still requires the GitHub App on the target repo or a manual scan launched from the dashboard.
-      </>
-    ),
-  },
-  {
-    q: "What happens to data after I cancel?",
-    a: (
-      <>
-        Reviews, runs, findings, and proof bundles remain readable through the retention window listed on your plan. New scans can&rsquo;t be launched after cancellation takes effect. See <Link href="/billing">Billing &amp; plans</Link>.
+        No. Scans start from pull request events and comments, which need the GitHub App on the target repo, or from a review created in the dashboard. The API authenticates with the dashboard session, so there is no token-based trigger for CI.
       </>
     ),
   },

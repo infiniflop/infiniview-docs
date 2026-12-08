@@ -49,7 +49,6 @@ export default function ConfigurationPage() {
         { id: "ranges", title: "Value ranges", depth: 2 },
         { id: "repo-config", title: "Repo configuration (.infiniview.yml)", depth: 2 },
         { id: "secrets", title: "Repo secrets", depth: 2 },
-        { id: "validation", title: "Validating .infiniview.yml", depth: 2 },
       ]}
     >
       <h2 id="model" className="anchor-target">
@@ -184,17 +183,6 @@ PUT /api/settings`}</code></pre>
       <pre><code>{`GET    /api/repo-secrets
 POST   /api/repo-secrets       # { repoFullName, key, value } · returns 409 while storage is disabled
 DELETE /api/repo-secrets       # { id }`}</code></pre>
-
-      <h2 id="validation" className="anchor-target">
-        Validating <code>.infiniview.yml</code>
-      </h2>
-      <p>
-        The validation endpoint is unauthenticated, so you can call it from CI before committing. It returns parse errors, unknown keys, and any threshold or scanner-name violations.
-      </p>
-      <pre><code>{`POST /api/validate-infiniview-yml
-Content-Type: application/json
-
-{ "yaml": "version: 1\\n…" }    # → { "valid": true, "errors": [] }`}</code></pre>
     </DocPage>
   );
 }

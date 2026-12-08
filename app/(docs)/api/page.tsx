@@ -78,11 +78,10 @@ const groups: Group[] = [
     id: "config",
     title: "Configuration",
     intro:
-      "Scan configuration is gated by an account-level capability. The validation endpoint is unauthenticated.",
+      "Scan configuration is gated by an account-level capability.",
     endpoints: [
       { method: "GET", path: "/api/scan-config" },
       { method: "PUT", path: "/api/scan-config" },
-      { method: "POST", path: "/api/validate-infiniview-yml", note: "no auth" },
       { method: "GET", path: "/api/settings" },
       { method: "PUT", path: "/api/settings" },
       { method: "GET", path: "/api/repo-secrets", note: "?repoFullName" },
@@ -103,16 +102,6 @@ const groups: Group[] = [
         note: "{ query, scope, reviewId?, scanRunId?, repoFullName? } · 10/60s",
       },
       { method: "DELETE", path: "/api/finding-suppressions/{id}", note: "10/60s" },
-    ],
-  },
-  {
-    id: "billing",
-    title: "Billing",
-    intro:
-      "Plan status and checkout. The dashboard launches checkout via an in-app overlay.",
-    endpoints: [
-      { method: "GET", path: "/api/billing/status" },
-      { method: "POST", path: "/api/billing/checkout-session", note: "{ planKey } · 5/60s" },
     ],
   },
 ];
@@ -156,7 +145,7 @@ export default function ApiPage() {
           <strong>Content type.</strong> Request and response bodies are JSON unless the endpoint advertises another type — CSV exports return <code>text/csv</code>, live progress streams return <code>text/event-stream</code>.
         </li>
         <li>
-          <strong>Authentication.</strong> Endpoints use the dashboard session cookie. Two endpoints are public: <code>GET /api/health</code> and <code>POST /api/validate-infiniview-yml</code>.
+          <strong>Authentication.</strong> Endpoints use the dashboard session cookie. <code>GET /api/health</code> is public, and the GitHub webhook receiver authenticates by signature instead.
         </li>
         <li>
           <strong>Idempotency.</strong> Mutations are not idempotent unless an endpoint says so. The GitHub webhook receiver deduplicates by <code>X-GitHub-Delivery</code>.
@@ -193,7 +182,7 @@ export default function ApiPage() {
           </tr>
           <tr>
             <td><code>403</code></td>
-            <td>You don&rsquo;t own the requested resource, or the capability is gated by plan.</td>
+            <td>You don&rsquo;t own the requested resource, or the operation isn&rsquo;t enabled for your account.</td>
           </tr>
           <tr>
             <td><code>404</code></td>
@@ -250,7 +239,7 @@ export default function ApiPage() {
         Limits are per signed-in user, per route bucket. When a bucket is exhausted, the API returns <code>429</code> with a <code>Retry-After</code> header containing the number of seconds before another request will succeed. Bucketed endpoints are flagged in the tables below — anything without a rate-limit note shares the global account quota.
       </p>
       <ul>
-        <li><strong>5/60s</strong> — review creation, billing checkout.</li>
+        <li><strong>5/60s</strong> — review creation.</li>
         <li><strong>10/60s</strong> — reruns, repo-secret writes, suppression creates and deletes.</li>
         <li><strong>2/60s</strong> — CSV exports (the run CSV and backlog CSV share one bucket).</li>
       </ul>

@@ -64,7 +64,7 @@ export default function TroubleshootingPage() {
       </p>
       <ul>
         <li>
-          <strong>Plan limits reached.</strong> Concurrent scan limits depend on plan tier — see <Link href="/billing">Billing &amp; plans</Link>. Older runs finish or fail out before the queue advances.
+          <strong>Concurrent scan limit reached.</strong> Each account can run a limited number of scans at once. Older runs finish or fail out before the queue advances.
         </li>
         <li>
           <strong>Account capability not enabled.</strong> Some scanners and runtime agents are gated by account-level capabilities. Disabled tools show up in the Trust panel after the run starts; nothing about queuing itself blocks here.
@@ -122,9 +122,6 @@ export default function TroubleshootingPage() {
         </li>
         <li>
           <strong>Repository moved or deleted</strong> — fetch returns 404. Update the review&rsquo;s repo reference or open a new review.
-        </li>
-        <li>
-          <strong>Snapshot validation</strong> — the merged <code>.infiniview.yml</code> failed validation. Run <code>POST /api/validate-infiniview-yml</code> against the file to see the exact error.
         </li>
         <li>
           <strong>Time budget exhausted</strong> — the wall-clock cap kicked in. Trim <code>exclude_paths</code>, lower <code>max_plans</code>, or split monorepo scans across paths.
