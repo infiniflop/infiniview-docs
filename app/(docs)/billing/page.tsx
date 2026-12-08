@@ -40,7 +40,7 @@ export default function BillingPage() {
         <tbody>
           <tr>
             <td>Monthly scan budget</td>
-            <td>How many scans the account can complete per billing month before manual-trigger rate limiting tightens.</td>
+            <td>How many scans the account can run per billing month before manual-trigger rate limiting tightens. A scan you stop still counts; charging ends when the run is killed.</td>
           </tr>
           <tr>
             <td>Concurrent scans</td>
