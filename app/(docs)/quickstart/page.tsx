@@ -29,7 +29,7 @@ export default function QuickstartPage() {
         Before you start
       </h2>
       <p>
-        You need a GitHub account and admin or push permission on at least one repository you want Infiniview to review. Public and private repositories both work. Draft pull requests are skipped automatically until they&rsquo;re marked ready for review.
+        You need a beta invite (Infiniview is invite-only during beta), a GitHub account, and admin or push permission on at least one repository you want Infiniview to review. Public and private repositories both work. Draft pull requests are skipped automatically until they&rsquo;re marked ready for review.
       </p>
 
       <Callout tone="info">
