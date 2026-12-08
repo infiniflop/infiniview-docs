@@ -59,7 +59,7 @@ const groups: Group[] = [
       { method: "GET", path: "/api/scan-runs/{id}/csv", note: "2/60s" },
       { method: "GET", path: "/api/scan-runs/{id}/compare" },
       { method: "GET", path: "/api/scan-runs/{id}/trust" },
-      { method: "POST", path: "/api/scan-runs/{id}/cancel", note: "stops an in-progress run" },
+      { method: "POST", path: "/api/scan-runs/{id}/cancel", note: "stops an in-progress run; 10/60s. A stopped run is still charged" },
     ],
   },
   {
@@ -201,6 +201,10 @@ export default function ApiPage() {
             <td>Bucket exhausted. See the <code>Retry-After</code> header.</td>
           </tr>
           <tr>
+            <td><code>503</code></td>
+            <td>On <code>POST /api/scan-runs/&#123;id&#125;/cancel</code>, the response body has <code>cleanupPending: true</code> and cleanup of the stopped run has not finished. Retry after the <code>Retry-After</code> interval (30 seconds). Cancel is idempotent, so retrying is safe.</td>
+          </tr>
+          <tr>
             <td><code>5xx</code></td>
             <td>Server-side error. The dashboard surfaces a banner; retries are safe for idempotent reads.</td>
           </tr>
@@ -240,7 +244,7 @@ export default function ApiPage() {
       </p>
       <ul>
         <li><strong>5/60s</strong> — review creation.</li>
-        <li><strong>10/60s</strong> — reruns, repo-secret writes, suppression creates and deletes.</li>
+        <li><strong>10/60s</strong> — reruns, run cancellations, repo-secret writes, suppression creates and deletes.</li>
         <li><strong>2/60s</strong> — CSV exports (the run CSV and backlog CSV share one bucket).</li>
       </ul>
 

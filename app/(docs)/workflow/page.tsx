@@ -61,7 +61,7 @@ const statuses = [
     label: "blocked",
     body: "Pipeline stopped before scanning. Most common cause: the repository isn’t a supported app type — for example, its primary target is a native mobile or desktop app.",
   },
-  { id: "failed", label: "failed", body: "Pipeline could not complete, or the run was stopped by the user. The run records the error." },
+  { id: "failed", label: "failed", body: "Pipeline could not complete, or the run was stopped by the user. The run records the error. A stopped run is still charged; see Stopping a scan below." },
 ];
 
 export default function WorkflowPage() {
@@ -133,6 +133,10 @@ export default function WorkflowPage() {
 
       <Callout tone="info" title="Adaptive analysis">
         Scan budgets adapt to the size and complexity of the repo. A small project finishes well under the wall-clock cap; a large monorepo gets the full budget. The maximum is one hour per run.
+      </Callout>
+
+      <Callout tone="info" title="Stopping a scan">
+        A scan you stop is still charged. Charging stops when the run is killed, so stop a run as soon as you know you don&rsquo;t need it. After the stop, cleanup should finish within a minute; the target is 20 to 30 seconds. If cleanup is still pending, the cancel endpoint returns <code>503</code> with <code>cleanupPending: true</code> — retry shortly.
       </Callout>
 
       <h2 id="live" className="anchor-target">

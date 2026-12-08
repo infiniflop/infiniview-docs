@@ -86,7 +86,7 @@ export default function IntroPage() {
       </p>
 
       <Callout tone="info">
-        These docs cover scan triggers, GitHub automation, scanner and agent configuration, findings, evidence, exports, and the API contract. Infiniview is currently in <strong>public beta</strong>. v1 covers web applications, APIs, and backend services; native mobile and desktop apps are out of scope.
+        These docs cover scan triggers, GitHub automation, scanner and agent configuration, findings, evidence, exports, and the API contract. Infiniview is currently in <strong>invite-only beta</strong>. v1 covers web applications, APIs, and backend services; native mobile and desktop apps are out of scope.
       </Callout>
 
       <h2 id="capabilities" className="anchor-target">

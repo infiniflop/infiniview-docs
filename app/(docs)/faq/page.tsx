@@ -105,6 +105,22 @@ const faqs = [
     ),
   },
   {
+    q: "Is a scan I stop still charged?",
+    a: (
+      <>
+        Yes. A stopped scan is still charged, but charging stops once the run is killed. Cleanup after a stop should finish within a minute; the target is 20 to 30 seconds. See <Link href="/workflow">Scan workflow</Link> and <Link href="/api">API reference</Link>.
+      </>
+    ),
+  },
+  {
+    q: "How does the free Quantum score relate to scans?",
+    a: (
+      <>
+        The free Quantum score is separate from scans.
+      </>
+    ),
+  },
+  {
     q: "How are repo secrets stored?",
     a: (
       <>
