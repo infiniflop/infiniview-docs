@@ -31,7 +31,7 @@ pnpm build
 
 The dev and build commands generate Markdown from each registered article, including its title, examples, tables, and FAQ answers. The home page is available at `/index.md`, other pages at their path plus `.md`. Read `/llms.txt` for the index or `/llms-full.txt` for the complete text. To refresh mirrors while the dev server is running, run `pnpm docs:markdown`. Generated files live under `public/_docs/`.
 
-The docs-origin `/robots.txt` allows search, AI input and training by default. Set `DOCS_AI_TRAIN=no` at build time to change the training signal and disallow the named training crawlers. See the [Content Signals vocabulary](https://contentsignals.org/).
+The docs-origin `/robots.txt` allows search, AI input and AI training on the docs (`ai-train=yes`), including for the named training crawlers. See the [Content Signals vocabulary](https://contentsignals.org/).
 
 ## Repo layout
 
