@@ -20,7 +20,7 @@ const faqs = [
     q: "Which severities block merge?",
     a: (
       <>
-        <code>critical</code> and <code>high</code> findings cause the PR check to fail. <code>medium</code>, <code>low</code>, and <code>info</code> are reported but non-blocking. See <Link href="/findings#severity">Severity &amp; merge blocking</Link>.
+        Critical and high findings can fail the PR check after runtime verification or sufficiently confident triage confirmation. Required checks can block merge. <code>medium</code>, <code>low</code>, and <code>info</code> are reported but non-blocking. See <Link href="/findings#severity">Severity &amp; merge blocking</Link>.
       </>
     ),
   },
@@ -36,7 +36,7 @@ const faqs = [
     q: "What apps does Infiniview support?",
     a: (
       <>
-        Browser-based web applications. Scans against repositories that can’t be served as one finish in a <strong>blocked</strong> state with an <strong>Unsupported App</strong> message — the PR check completes neutrally instead of returning a misleading pass.
+        Web applications, terminal user interfaces (TUIs), APIs, backend services, CLIs, packages, and libraries. Native-primary mobile and desktop apps are blocked during preflight. Browser interaction testing requires a browser-accessible surface.
       </>
     ),
   },
@@ -44,7 +44,7 @@ const faqs = [
     q: "How do suppressions work?",
     a: (
       <>
-        Suppressions are fingerprint-based. <strong>Repo</strong> scope hides the finding only for that repository. <strong>User</strong> scope applies across that user’s matching findings, regardless of repo. When multiple suppressions match the same fingerprint, the most recent one wins. Deleting the suppression restores the finding presentation without touching history.
+        Suppressions are fingerprint-based. <strong>Repo</strong> scope hides the finding only for that repository. <strong>User</strong> scope applies across that user’s matching findings, regardless of repo. An observation-specific match takes precedence over a fingerprint-only rule. Deleting a rule preserves finding history.
       </>
     ),
   },
@@ -52,7 +52,7 @@ const faqs = [
     q: "Where should I configure secrets?",
     a: (
       <>
-        Use <strong>Settings &gt; Environment Secrets</strong> or persist new env vars from the scan launcher. Values are encrypted at rest with AES-256-GCM and decrypted server-side only when injected into the sandbox at scan time. Listing endpoints return key names and metadata only — values are masked.
+        Open <strong>Settings → Environment variables</strong> and choose <strong>Add Environment Variable</strong>. Select the repository and use a limited-permission staging credential. See <Link href="/configuration#secrets">Repo secrets</Link>.
       </>
     ),
   },
@@ -65,18 +65,10 @@ const faqs = [
     ),
   },
   {
-    q: "Can I validate .infiniview.yml in CI?",
-    a: (
-      <>
-        Yes. <code>POST /api/validate-infiniview-yml</code> is unauthenticated. POST <code>{`{ "yaml": "..." }`}</code> and you’ll get <code>{`{ valid, errors }`}</code> back.
-      </>
-    ),
-  },
-  {
     q: "Why didn’t Infiniview scan my pull request?",
     a: (
       <>
-        Most common reasons: the PR is still in draft, the repo isn’t in the auto-review allowlist, own-PR-only is enabled and the PR was opened by another author, the PR was previously ignored with <code>@infiniview ignore</code>, or the synchronize event landed inside the push debounce window.
+        Most common reasons: the PR is still in draft, the GitHub App is suspended or the repository is switched off in Automation, Only pull requests I open is enabled and the PR was opened by another author, the PR was previously ignored with <code>@infiniview ignore</code>, or the synchronize event landed inside the push debounce window.
       </>
     ),
   },
@@ -84,7 +76,7 @@ const faqs = [
     q: "Who can run @infiniview commands?",
     a: (
       <>
-        Owners, members, or collaborators on the repository, or users with <code>write</code>, <code>maintain</code>, or <code>admin</code> permission. Comments from anyone else are ignored.
+        GitHub users with effective <code>write</code>, <code>maintain</code>, or <code>admin</code> permission. Comments from anyone else are ignored.
       </>
     ),
   },
@@ -97,10 +89,18 @@ const faqs = [
     ),
   },
   {
+    q: "When does billing stop?",
+    a: <>Billing ends when the stop request arrives. Only model calls completed before that point are billable. Calls still in flight are excluded. See <Link href="/workflow#stop">Stopping a scan and billing</Link>.</>,
+  },
+  {
+    q: "Can a scan open a fix pull request?",
+    a: <>Enable draft fix pull requests for the repository and request one from an eligible finding. The draft includes a regression test and rollback instructions. You decide whether to merge. See <Link href="/github#fix-prs">Draft fix pull requests</Link>.</>,
+  },
+  {
     q: "How long do scans take?",
     a: (
       <>
-        Budgets adapt to the size and complexity of the repo. The wall-clock cap is one hour; smaller repositories typically finish well under that. The configured wall-clock setting acts as a floor.
+        There is no fixed end-to-end scan timeout. A running scan becomes stale after 60 minutes without progress. Phase B has a 9-minute budget. See <Link href="/workflow#duration">Scan workflow</Link> for how these limits apply.
       </>
     ),
   },
@@ -108,7 +108,7 @@ const faqs = [
     q: "Can I run Infiniview on private repositories?",
     a: (
       <>
-        Yes. The GitHub App requests read access only to repositories you explicitly install it on. Private and public repositories work identically.
+        Yes. Grant the GitHub App access to the private repository when you install or manage it on GitHub.
       </>
     ),
   },
@@ -116,7 +116,7 @@ const faqs = [
     q: "How are repo secrets stored?",
     a: (
       <>
-        Encrypted at rest with AES-256-GCM. Values are decrypted server-side only when injected into the sandbox at scan time. Listing endpoints return key names and metadata only — values are masked. Sandboxes are ephemeral and torn down at the end of each run.
+        Encrypted at rest with AES-256-GCM. Listing endpoints return key names and metadata only — values are never returned. Saved variables are scoped to the repository. Sandboxes are ephemeral and torn down at the end of each run.
       </>
     ),
   },
@@ -124,7 +124,7 @@ const faqs = [
     q: "Does Infiniview support monorepos?",
     a: (
       <>
-        Yes. Scope a scan to a subpath via <code>exclude_paths</code> in <code>.infiniview.yml</code>, or rely on default scanners to walk the tree. For very large monorepos, lower <code>max_plans</code> and tighten exclusions to stay within the wall-clock cap.
+        Yes. When starting a review, open <strong>Options → Scan only these paths</strong> to limit reported findings to specific paths. Leave the field empty for a full repository scan.
       </>
     ),
   },
@@ -132,15 +132,7 @@ const faqs = [
     q: "Can I run Infiniview from CI without the GitHub App?",
     a: (
       <>
-        Validation is available without the App — <code>POST /api/validate-infiniview-yml</code> is unauthenticated and safe to call from CI. Triggering a full scan still requires the GitHub App on the target repo or a manual scan launched from the dashboard.
-      </>
-    ),
-  },
-  {
-    q: "What happens to data after I cancel?",
-    a: (
-      <>
-        Reviews, runs, findings, and proof bundles remain readable through the retention window listed on your plan. New scans can&rsquo;t be launched after cancellation takes effect. See <Link href="/billing">Billing &amp; plans</Link>.
+        GitHub pull request events and commands require the GitHub App. The dashboard review API uses a signed-in session. For agent integrations in development, see <Link href="/auth">agent authentication</Link> and <Link href="/agents#reviews">public-repository scans</Link>.
       </>
     ),
   },
@@ -148,7 +140,7 @@ const faqs = [
     q: "Can I see the full list of changes between two scans?",
     a: (
       <>
-        Yes. <code>GET /api/scan-runs/{`{id}`}/compare</code> returns baseline counts plus delta movement (new, recurring, regressed, fixed, suppressed) for the run versus the previous successful scan on the same target. The dashboard&rsquo;s Compare panel renders the same data.
+        Yes. <code>GET /api/scan-runs/{`{id}`}/compare</code> returns baseline counts plus delta movement (new, recurring, regressed, fixed, suppressed) for the run versus the previous successful scan on the same target. In <strong>History</strong>, choose <strong>Compare</strong> on a run to open <strong>Compared with its baseline run</strong>.
       </>
     ),
   },

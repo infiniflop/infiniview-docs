@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     "Static, dependency, secret, and IaC scanners run alongside runtime testing capabilities. Toggle scanners in the dashboard or .infiniview.yml.",
 };
 
-type Scanner = { id: string; label: string; description: string; opt?: string };
+type Scanner = { id: string; label: string; description: string; opt?: string; tag?: string };
 type Group = { id: string; title: string; body: string; scanners: Scanner[] };
 
 const groups: Group[] = [
@@ -31,7 +31,8 @@ const groups: Group[] = [
         id: "sonarqube",
         label: "SonarQube",
         description: "Static code analysis via SonarScanner and SonarQube.",
-        opt: "Opt-in. Requires an external SonarQube service and credentials.",
+        opt: "Not currently available. Requires an external SonarQube service and credentials, which scans can’t yet supply.",
+        tag: "unavailable",
       },
     ],
   },
@@ -66,7 +67,8 @@ const groups: Group[] = [
         id: "snyk-open-source",
         label: "Snyk Open Source",
         description: "Snyk dependency vulnerability scanning.",
-        opt: "Opt-in. Requires SNYK_TOKEN.",
+        opt: "Not currently available. Requires Snyk credentials, which scans can’t yet supply.",
+        tag: "unavailable",
       },
     ],
   },
@@ -138,6 +140,7 @@ export default function ScannersPage() {
         { id: "secrets-detection", title: "Secrets detection", depth: 3 },
         { id: "configuration-iac", title: "Configuration & IaC", depth: 3 },
         { id: "runtime-testing", title: "Runtime testing", depth: 2 },
+        { id: "quantum-readiness", title: "Quantum Readiness", depth: 2 },
         { id: "configuring", title: "Enabling and disabling tools", depth: 2 },
       ]}
     >
@@ -145,7 +148,7 @@ export default function ScannersPage() {
         Capabilities
       </h2>
       <p>
-        Each scan run draws from five capabilities. Coverage and skip reasons are reported per-tool, so the trust panel always tells you what actually ran.
+        Each scan run draws from five capabilities. Coverage and skip reasons are reported per-tool, so you can inspect what ran under History → Compare.
       </p>
       <div className="not-prose grid gap-px border border-border bg-border sm:grid-cols-2">
         {capabilities.map((c) => (
@@ -166,11 +169,11 @@ export default function ScannersPage() {
         Scanners
       </h2>
       <p>
-        Twenty-five scanners cover four families. Default-enabled tools run automatically when the repo contains files they can analyze. Opt-in tools are available but disabled by default — usually because they overlap a default scanner or require external credentials.
+        Twenty-six scanners cover four families. Default-enabled tools run automatically when the repo contains files they can analyze. Opt-in tools are available but disabled by default because they overlap a default scanner. The two scanners that need external credentials (SonarQube and Snyk Open Source) are listed but not currently available.
       </p>
 
       <Callout tone="info">
-        Coverage is tracked per-tool. Skipped scanners and missing credentials show up in the run’s trust panel — they don’t silently degrade the result.
+        Coverage is tracked per-tool. Skipped scanners and missing credentials show up under History → Compare → Coverage — they don’t silently degrade the result.
       </Callout>
 
       {groups.map((group) => (
@@ -186,7 +189,7 @@ export default function ScannersPage() {
                   <div className="font-mono text-[11px] text-lime">{s.label}</div>
                   {s.opt ? (
                     <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-amber">
-                      opt-in
+                      {s.tag ?? "opt-in"}
                     </span>
                   ) : null}
                 </div>
@@ -208,7 +211,15 @@ export default function ScannersPage() {
         Runtime verification and browser interaction testing run inside the sandbox after the repo builds. They probe the app for reachable issues — input handling, auth surfaces, session management, request forgery, file uploads, and rate limits — and attach replay artifacts to any finding they confirm.
       </p>
       <p>
-        Specific runtime agents are listed in the <strong>Security</strong> dashboard so you can toggle them per-account; opt into them with the runtime configuration in <Link href="/configuration"><code>.infiniview.yml</code></Link> or the dashboard. Runtime testing only fires for browser-based web apps the sandbox can build and serve — see <Link href="/github#unsupported">Unsupported apps</Link>.
+        Choose runtime agents under <strong>Settings → Scanning → Attack agents</strong> or in <Link href="/configuration"><code>.infiniview.yml</code></Link>. A supported target can receive code and dependency analysis without exposing a browser. Browser interaction testing requires a reachable browser interface.
+      </p>
+
+      <h2 id="quantum-readiness" className="anchor-target">Quantum Readiness</h2>
+      <p>
+        The <strong>Quantum Readiness</strong> section of a scan summarizes cryptographic exposure in the files examined. The score ranges from 0 to 100. A higher value indicates fewer exposed assets in that inventory. If no detected algorithm has a scored exposure, the section shows no score. The score and its aggregate inputs are available on the free tier.
+      </p>
+      <p>
+        Asset details, CycloneDX CBOM exports, standards reports, and TLS probes require the full Quantum Readiness entitlement. These features stay locked when the entitlement is unavailable. For an observed TLS chain, the report warns about Chrome’s <strong>2027-03-15</strong> distrust date when an intermediate or root CA uses an ECDSA P-256 key. A P-256 leaf certificate alone does not trigger this warning.
       </p>
 
       <h2 id="configuring" className="anchor-target">
@@ -217,10 +228,10 @@ export default function ScannersPage() {
       <p>Two surfaces, one snapshot:</p>
       <ul>
         <li>
-          <strong>Dashboard</strong> — Security configuration sets your defaults. Saved values become the base for every new scan.
+          <strong>Settings → Scanning</strong> — Scan configuration sets your defaults. Saved values become the base for every new scan.
         </li>
         <li>
-          <strong>Repo</strong> — <code>.infiniview.yml</code> at the repo root overrides those defaults for any scan triggered from that branch. See <Link href="/configuration">Configuration</Link>.
+          <strong>Repo</strong> — <code>.infiniview.yml</code> at the repo root overrides those defaults for a branch scan. PR scans use the base commit’s configuration. See <Link href="/configuration">Configuration</Link>.
         </li>
       </ul>
       <p>

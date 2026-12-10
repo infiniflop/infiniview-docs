@@ -1,8 +1,22 @@
 import type { NextConfig } from "next";
+import { FLAT_NAV, markdownHref } from "./components/nav-config";
+
+const mirrors = FLAT_NAV.map(item => markdownHref(item.href));
+const resources = [...mirrors, "/llms.txt", "/llms-full.txt"];
 
 const nextConfig: NextConfig = {
-  turbopack: {
-    root: process.cwd(),
+  turbopack: { root: process.cwd() },
+  async rewrites() {
+    return resources.map(source => ({ source, destination: "/_docs" + source }));
+  },
+  async headers() {
+    return resources.map(source => ({
+      source,
+      headers: [{
+        key: "Content-Type",
+        value: (source.endsWith(".md") ? "text/markdown" : "text/plain") + "; charset=utf-8",
+      }],
+    }));
   },
 };
 
