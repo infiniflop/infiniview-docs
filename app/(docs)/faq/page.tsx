@@ -132,7 +132,7 @@ const faqs = [
     q: "Can I run Infiniview from CI without the GitHub App?",
     a: (
       <>
-        No. Scans start from pull request events and comments, which need the GitHub App on the target repo, or from a review created in the dashboard. The API authenticates with the dashboard session, so there is no token-based trigger for CI.
+        GitHub pull request events and commands require the GitHub App. The dashboard review API uses a signed-in session. For agent integrations in development, see <Link href="/auth">agent authentication</Link> and <Link href="/agents#reviews">public-repository scans</Link>.
       </>
     ),
   },

@@ -3,10 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --port 3200",
-    "build": "next build",
+    "dev": "pnpm docs:markdown && next dev --port 3200",
+    "build": "pnpm docs:markdown && next build",
     "start": "next start --port 3200",
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "docs:markdown": "node scripts/generate-agent-docs.mjs"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
@@ -22,7 +23,10 @@
     "@types/node": "^26.4.1",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.5",
+    "jiti": "^2.7.0",
     "tailwindcss": "^4.3.3",
+    "turndown": "^7.2.5",
+    "turndown-plugin-gfm": "^1.0.2",
     "typescript": "^7.0.2"
   },
   "pnpm": {

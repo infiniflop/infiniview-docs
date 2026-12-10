@@ -27,6 +27,12 @@ pnpm build
 3. Use `<Callout tone="info|warn|ok">` for highlighted notes, fenced `<pre><code>` blocks for endpoints and YAML, and `<table>` for short comparison content.
 4. Run `pnpm typecheck` before opening a PR.
 
+## Machine-readable docs
+
+The dev and build commands generate Markdown from each registered article, including its title, examples, tables, and FAQ answers. The home page is available at `/index.md`, other pages at their path plus `.md`. Read `/llms.txt` for the index or `/llms-full.txt` for the complete text. To refresh mirrors while the dev server is running, run `pnpm docs:markdown`. Generated files live under `public/_docs/`.
+
+The docs-origin `/robots.txt` allows search, AI input and training by default. Set `DOCS_AI_TRAIN=no` at build time to change the training signal and disallow the named training crawlers. See the [Content Signals vocabulary](https://contentsignals.org/).
+
 ## Repo layout
 
 - `app/(docs)/` — one folder per documentation route. The Introduction lives at `app/(docs)/page.tsx`.
