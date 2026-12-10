@@ -50,7 +50,7 @@ export default function ExportsPage() {
         Run CSV
       </h2>
       <p>
-        Exports the persisted findings for one owned scan run. The dashboard offers the download once the run reaches a terminal status (<code>completed</code>, <code>degraded</code>, <code>blocked</code>, or <code>failed</code>).
+        Exports the persisted findings for one owned scan run. On the scan, choose <strong>Export findings (CSV)</strong> when results are available.
       </p>
       <pre><code>{`GET /api/scan-runs/{id}/csv
 # filename: infiniview-scan-run-{id}-findings.csv`}</code></pre>
@@ -72,7 +72,7 @@ export default function ExportsPage() {
         CSV columns
       </h2>
       <p>
-        Both CSV exports share the same columns, in the order below. They also share one rate-limit bucket (2 requests per 60 seconds) and are capped at 100,000 rows per export — larger exports return <code>422</code>, so narrow the filters.
+        Both CSV exports share the same columns, in the order below. They also share one rate-limit bucket (2 requests per 60 seconds) and are capped at 100,000 findings and 128 MiB per export — larger exports return <code>422</code>, so narrow the filters.
       </p>
       <div className="not-prose mt-3 grid grid-cols-2 gap-px border border-border bg-border sm:grid-cols-3">
         {csvColumns.map((c) => (
@@ -92,7 +92,7 @@ export default function ExportsPage() {
         Proof bundle
       </h2>
       <p>
-        Packages identity, location, replay data, proof-of-concept variants, and expected behavior into a single bundle. Useful for handing off to engineering or filing an issue.
+        Choose <strong>Download proof bundle</strong> on a verified finding or <strong>Download evidence bundle</strong> on another finding. Both use the same endpoint. A bundle includes the finding identity, location, and available evidence. Replay and proof-of-concept material depend on what the scan recorded.
       </p>
       <pre><code>{`GET /api/security-findings/{id}/bundle`}</code></pre>
 

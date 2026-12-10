@@ -17,22 +17,22 @@ export const NAV: NavGroup[] = [
     label: "Get started",
     items: [
       { title: "Introduction", href: "/", description: "What Infiniview ships and how the docs are organized." },
-      { title: "Quickstart", href: "/quickstart", description: "Five steps from sign-in to your first proof bundle." },
-      { title: "Product surfaces", href: "/surfaces", description: "Reviews, Findings, Security, Settings, History, palette." },
+      { title: "Quickstart", href: "/quickstart", description: "Five steps from sign-in to your first scan results." },
+      { title: "Product surfaces", href: "/surfaces", description: "Reviews, Findings, History, Settings, and Search." },
     ],
   },
   {
     label: "Operate",
     items: [
-      { title: "Scan workflow", href: "/workflow", description: "Trigger, snapshot, sandbox, proof, decide." },
-      { title: "GitHub automation", href: "/github", description: "PR scans, debounce, trusted commands, ignored PRs." },
+      { title: "Scan workflow", href: "/workflow", description: "Scan phases, duration, stop-request billing, and reruns." },
+      { title: "GitHub automation", href: "/github", description: "PR scans, trusted commands, suspension, and draft fix pull requests." },
       { title: "Configuration", href: "/configuration", description: "Dashboard defaults, repo overrides, frozen snapshots." },
     ],
   },
   {
     label: "Tooling",
     items: [
-      { title: "Scanners & agents", href: "/scanners", description: "Static, dependency, secret, IaC scanners and runtime agents." },
+      { title: "Scanners & agents", href: "/scanners", description: "Scanner catalog, runtime testing, and Quantum Readiness." },
     ],
   },
   {

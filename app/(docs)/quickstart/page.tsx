@@ -6,7 +6,7 @@ import { Callout } from "@/components/callout";
 export const metadata: Metadata = {
   title: "Quickstart",
   description:
-    "Five steps from sign-in to your first proof bundle. Connect Infiniview to a repository and read its findings.",
+    "Five steps from sign-in to your first scan results. Connect Infiniview to a repository and read its findings.",
 };
 
 export default function QuickstartPage() {
@@ -14,7 +14,7 @@ export default function QuickstartPage() {
     <DocPage
       href="/quickstart"
       title="Quickstart"
-      description="Five steps from sign-in to your first proof bundle. None of these require code changes — they just connect Infiniview to a repository and read its findings."
+      description="Five steps from sign-in to your first scan results. None of these require code changes — they just connect Infiniview to a repository and read its findings."
       toc={[
         { id: "before-you-start", title: "Before you start", depth: 2 },
         { id: "1-sign-in", title: "1. Sign in", depth: 2 },
@@ -29,25 +29,25 @@ export default function QuickstartPage() {
         Before you start
       </h2>
       <p>
-        You need a GitHub account and admin or push permission on at least one repository you want Infiniview to review. Public and private repositories both work. Infiniview v1 reviews web applications, APIs, and backend services — native mobile and desktop apps aren&rsquo;t supported. Draft pull requests are skipped automatically until they&rsquo;re marked ready for review.
+        You need an early access account and GitHub access to a repository you can review. Public and private repositories both work. Infiniview v1 reviews web applications, terminal user interfaces (TUIs), APIs, backend services, CLIs, packages, and libraries — native mobile and desktop apps aren&rsquo;t supported. Draft pull requests are skipped automatically until they&rsquo;re marked ready for review.
       </p>
 
       <Callout tone="info">
-        Trusted commands (<code>@infiniview review</code>, <code>@infiniview ignore</code>, <code>@infiniview help</code>) require owner, member, or collaborator status on the repository, or <code>write</code>, <code>maintain</code>, or <code>admin</code> permission. Comments from other roles are ignored.
+        Trusted commands (<code>@infiniview review</code>, <code>@infiniview ignore</code>, <code>@infiniview help</code>) require effective <code>write</code>, <code>maintain</code>, or <code>admin</code> permission on the repository. Comments from other roles are ignored.
       </Callout>
 
       <h2 id="1-sign-in" className="anchor-target">
         1. Sign in to the dashboard
       </h2>
       <p>
-        Open <a href="https://app.infiniview.dev">app.infiniview.dev</a> and sign in. The dashboard lands on Reviews, which is empty until your first review exists.
+        Open <a href="https://app.infiniview.dev">app.infiniview.dev</a> and sign in. Once your account is set up, <strong>Reviews</strong> lists your reviews.
       </p>
 
       <h2 id="2-connect-github" className="anchor-target">
         2. Connect GitHub
       </h2>
       <p>
-        Connecting GitHub lets Infiniview list the repositories available for manual scans and lets the GitHub App attribute installations to your account. The handshake is read-only at this stage.
+        On the GitHub connection screen, choose <strong>Install on GitHub</strong> to grant access to selected repositories. For an OAuth connection, choose <strong>Connect a GitHub account instead</strong>, or <strong>Connect GitHub</strong> when installation is unavailable.
       </p>
       <pre><code>{`GET    /api/github/connect      # start OAuth
 GET    /api/github/callback     # OAuth callback (handled by Infiniview)
@@ -57,7 +57,7 @@ DELETE /api/github/disconnect   # remove the connection`}</code></pre>
         3. Install the Infiniview GitHub App
       </h2>
       <p>
-        Install the app on the repositories you want auto-reviewed. Auto-review can be scoped to specific repos in Settings — see <Link href="/github#scope">GitHub automation</Link>. Leaving the repo list empty lets the installation run with default settings against any installed repository.
+        For pull request scans, install the app on the repositories you want reviewed. Manage the installation in <strong>Settings → Automation → GitHub App</strong> and turn on the repositories under <strong>Repository auto-review</strong>. See <Link href="/github#scope">GitHub automation</Link>.
       </p>
 
       <h2 id="4-run-scan" className="anchor-target">
@@ -66,7 +66,7 @@ DELETE /api/github/disconnect   # remove the connection`}</code></pre>
       <p>You have three ways to create a review or start a new scan run:</p>
       <ol>
         <li>
-          <strong>Dashboard:</strong> from Reviews, choose a repo and branch. Infiniview creates the review and starts its first scan run.
+          <strong>Dashboard:</strong> choose <strong>New review</strong>, select a repository and branch, then choose <strong>Start scan</strong>.
         </li>
         <li>
           <strong>Pull request:</strong> open a PR (or move it from draft to ready). The auto-review rules in Settings decide whether Infiniview runs — see <Link href="/github">GitHub automation</Link>.
@@ -80,25 +80,25 @@ DELETE /api/github/disconnect   # remove the connection`}</code></pre>
         5. Decide from findings
       </h2>
       <p>
-        When the scan run completes, the run detail view shows the timeline, scanner coverage, story insights, and rerun availability. Use these views together:
+        From the review, choose <strong>Open latest scan</strong> for results. Use these controls to investigate a finding or decide whether to rerun:
       </p>
       <ul>
         <li>
-          <strong>Findings</strong> — backlog of issues with severity, source, exploitability, delta, and suppression filters.
+          <strong>Findings</strong> — search across reviews or filter by Severity, Verification, and Since earlier scans.
         </li>
         <li>
-          <strong>Compare</strong> — answers what changed against the prior scan: new, regressed, fixed, recurring, suppressed.
+          <strong>History → Compare</strong> — shows what changed against the prior scan: new, regressed, fixed, recurring, suppressed.
         </li>
         <li>
-          <strong>Trust</strong> — explains run quality: verification mix, skipped scanners, replay readiness, coverage gaps.
+          <strong>Coverage</strong> — in the expanded History row, inspect gaps and recommendations.
         </li>
         <li>
-          <strong>Readiness</strong> — flags rerun blockers: GitHub access, missing env-var signals, replay prerequisites.
+          <strong>Environment</strong> — on the scan, inspect readiness checks and rerun options.
         </li>
       </ul>
 
       <Callout tone="ok" title="Done">
-        At this point you have a review, its first scan run, a backlog, and a proof bundle endpoint per finding. Anything else is tuning.
+        On a finding, choose <strong>Download proof bundle</strong> for a verified issue or <strong>Download evidence bundle</strong> for other findings.
       </Callout>
 
       <h2 id="next" className="anchor-target">

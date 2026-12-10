@@ -5,7 +5,7 @@ import { Callout } from "@/components/callout";
 export const metadata: Metadata = {
   title: "API reference",
   description:
-    "Every API route Infiniview exposes, in one place.",
+    "API routes for managing reviews, scan runs, findings, and workspace settings.",
 };
 
 type Endpoint = { method: string; path: string; note?: string };
@@ -39,12 +39,12 @@ const groups: Group[] = [
       "Manage reviews and trigger reruns. DELETE archives by default; hard-delete is available in dev mode.",
     endpoints: [
       { method: "GET", path: "/api/reviews" },
-      { method: "POST", path: "/api/reviews", note: "{ repoFullName, branch? } · 5/60s" },
+      { method: "POST", path: "/api/reviews", note: "{ repoFullName, branch?, scanScope? } · 5/60s" },
       { method: "GET", path: "/api/reviews/{id}", note: "?includeOverviewStats=1" },
       { method: "PATCH", path: "/api/reviews/{id}", note: "{ name }" },
       { method: "DELETE", path: "/api/reviews/{id}", note: "?mode=hard-delete (dev only)" },
       { method: "GET", path: "/api/reviews/{id}/readiness", note: "rerun readiness checks" },
-      { method: "POST", path: "/api/reviews/{id}/rerun", note: "10/60s" },
+      { method: "POST", path: "/api/reviews/{id}/rerun", note: "latest or same_commit · 10/60s" },
     ],
   },
   {
@@ -59,7 +59,7 @@ const groups: Group[] = [
       { method: "GET", path: "/api/scan-runs/{id}/csv", note: "2/60s" },
       { method: "GET", path: "/api/scan-runs/{id}/compare" },
       { method: "GET", path: "/api/scan-runs/{id}/trust" },
-      { method: "POST", path: "/api/scan-runs/{id}/cancel", note: "stops an in-progress run" },
+      { method: "POST", path: "/api/scan-runs/{id}/cancel", note: "stop request and billing cutoff · 10/60s" },
     ],
   },
   {
@@ -69,6 +69,8 @@ const groups: Group[] = [
       "Listing is paginated (default 20, max 100) with filters: severity, category, exploitability, sourcePhase, deltaStatus, reviewId, scanRunId, repoFullName, scope, q.",
     endpoints: [
       { method: "GET", path: "/api/security-findings" },
+      { method: "GET", path: "/api/security-findings/{id}", note: "finding detail" },
+      { method: "POST", path: "/api/security-findings/{id}", note: "suppress one finding: { scope, reason }" },
       { method: "GET", path: "/api/security-findings/{id}/replay" },
       { method: "GET", path: "/api/security-findings/{id}/bundle" },
       { method: "GET", path: "/api/security-findings/export", note: "?scope, ?reviewId, ?scanRunId · 2/60s" },
@@ -78,8 +80,9 @@ const groups: Group[] = [
     id: "config",
     title: "Configuration",
     intro:
-      "Scan configuration is gated by an account-level capability.",
+      "Scan configuration is generally available to signed-in users. Reads and updates are scoped to the authenticated account.",
     endpoints: [
+      { method: "GET", path: "/api/scan-allowance", note: "weekly allowance, including automatic PR scans" },
       { method: "GET", path: "/api/scan-config" },
       { method: "PUT", path: "/api/scan-config" },
       { method: "GET", path: "/api/settings" },
@@ -87,6 +90,24 @@ const groups: Group[] = [
       { method: "GET", path: "/api/repo-secrets", note: "?repoFullName" },
       { method: "POST", path: "/api/repo-secrets", note: "{ repoFullName, key, value } · 10/60s" },
       { method: "DELETE", path: "/api/repo-secrets", note: "{ id } · 10/60s" },
+    ],
+  },
+  {
+    id: "fix-prs",
+    title: "Draft fix pull requests",
+    intro: "Enable the feature for one repository, then request the proposal you reviewed for an eligible finding.",
+    endpoints: [
+      { method: "GET", path: "/api/settings/fix-pull-requests", note: "?repo=owner/name" },
+      { method: "PUT", path: "/api/settings/fix-pull-requests", note: "{ repo, enabled }" },
+      { method: "GET", path: "/api/security-findings/{id}/fix-pull-request", note: "eligibility and current request" },
+      { method: "POST", path: "/api/security-findings/{id}/fix-pull-request", note: "{ proposalDigest }" },
+    ],
+  },
+  {
+    id: "quantum-readiness",
+    title: "Quantum Readiness",
+    endpoints: [
+      { method: "GET", path: "/api/scan-runs/{id}/crypto-inventory", note: "summary by default; detailed formats require pqc_full" },
     ],
   },
   {
@@ -127,7 +148,7 @@ export default function ApiPage() {
     <DocPage
       href="/api"
       title="API reference"
-      description="Every API route a user can call. Authentication uses the dashboard session unless noted."
+      description="Use the dashboard session to work with reviews, scan runs, findings, and configuration."
       toc={toc}
     >
       <Callout tone="info">
@@ -148,7 +169,7 @@ export default function ApiPage() {
           <strong>Authentication.</strong> Endpoints use the dashboard session cookie. <code>GET /api/health</code> is public, and the GitHub webhook receiver authenticates by signature instead.
         </li>
         <li>
-          <strong>Idempotency.</strong> Mutations are not idempotent unless an endpoint says so. The GitHub webhook receiver deduplicates by <code>X-GitHub-Delivery</code>.
+          <strong>Idempotency.</strong> Review creation and reruns accept an <code>Idempotency-Key</code> header. Reuse the same key when retrying the same submission. The GitHub webhook receiver deduplicates by <code>X-GitHub-Delivery</code>.
         </li>
         <li>
           <strong>Timestamps.</strong> ISO 8601 in UTC, ending with <code>Z</code>.
@@ -159,7 +180,7 @@ export default function ApiPage() {
         Errors
       </h2>
       <p>
-        Error responses share a single shape: a JSON object with a human-readable <code>error</code> string. Use the HTTP status code, not the message text, to branch on the failure.
+        JSON errors typically include a human-readable <code>error</code> string. Some routes also return a stable error code or details. Use the HTTP status and documented code when handling failures.
       </p>
       <pre><code>{`{
   "error": "Name is required."
@@ -190,11 +211,11 @@ export default function ApiPage() {
           </tr>
           <tr>
             <td><code>409</code></td>
-            <td>State conflict — the resource isn&rsquo;t in a state that allows the request (for example, saving a repo secret while secret storage is disabled).</td>
+            <td>State conflict — the resource isn&rsquo;t in a state that allows the request (for example, the repository environment changed during a save).</td>
           </tr>
           <tr>
             <td><code>422</code></td>
-            <td>A CSV export exceeded the row or size limit. Narrow the filters and retry.</td>
+            <td>Invalid repository scan configuration, or a CSV export above the row or size limit. Correct the file or narrow the export.</td>
           </tr>
           <tr>
             <td><code>429</code></td>
@@ -202,7 +223,7 @@ export default function ApiPage() {
           </tr>
           <tr>
             <td><code>5xx</code></td>
-            <td>Server-side error. The dashboard surfaces a banner; retries are safe for idempotent reads.</td>
+            <td>Server-side error. Idempotent reads can be retried.</td>
           </tr>
         </tbody>
       </table>
@@ -211,7 +232,7 @@ export default function ApiPage() {
         Pagination
       </h2>
       <p>
-        List endpoints accept <code>?page</code> (1-indexed) and <code>?limit</code>. Defaults and caps vary by endpoint:
+        The offset-based lists below accept <code>?page</code> (1-indexed) and <code>?limit</code>. Defaults and caps vary by endpoint:
       </p>
       <table>
         <thead>
@@ -229,14 +250,14 @@ export default function ApiPage() {
         </tbody>
       </table>
       <p>
-        Paginated responses wrap results in <code>data</code> and include <code>page</code>, <code>limit</code>, <code>total</code>, <code>totalPages</code>, and a <code>hasMore</code> flag.
+        Offset-based responses wrap results in <code>data</code> and include <code>page</code>, <code>limit</code>, <code>total</code>, <code>totalPages</code>, and a <code>hasMore</code> flag. For deep pagination of reviews, findings, or scan runs, use <code>mode=keyset</code> and carry the returned <code>snapshot</code> and <code>nextCursor</code> into the next request as <code>snapshot</code> and <code>cursor</code>.
       </p>
 
       <h2 id="rate-limits" className="anchor-target">
         Rate limits
       </h2>
       <p>
-        Limits are per signed-in user, per route bucket. When a bucket is exhausted, the API returns <code>429</code> with a <code>Retry-After</code> header containing the number of seconds before another request will succeed. Bucketed endpoints are flagged in the tables below — anything without a rate-limit note shares the global account quota.
+        Limits are per signed-in user, per route bucket. When a bucket is exhausted, the API returns <code>429</code> with a <code>Retry-After</code> header containing the number of seconds before another request will succeed. The limits below cover common operations. The weekly scan allowance is separate.
       </p>
       <ul>
         <li><strong>5/60s</strong> — review creation.</li>
