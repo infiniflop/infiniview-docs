@@ -18,22 +18,23 @@ export const NAV: NavGroup[] = [
     items: [
       { title: "Introduction", href: "/", description: "What Infiniview ships and how the docs are organized." },
       { title: "Quickstart", href: "/quickstart", description: "Five steps from sign-in to your first proof bundle." },
-      { title: "Product surfaces", href: "/surfaces", description: "Reviews, Findings, Security, Settings, History, palette." },
+      { title: "Workspace", href: "/surfaces", description: "Reviews, Findings, History, Settings, themes and ⌘K." },
     ],
   },
   {
     label: "Operate",
     items: [
-      { title: "Scan workflow", href: "/workflow", description: "Trigger, snapshot, sandbox, proof, decide." },
+      { title: "Scan workflow", href: "/workflow", description: "Tree-sitter, semantic graph, PR diffs and batched verification." },
       { title: "GitHub automation", href: "/github", description: "PR scans, debounce, trusted commands, ignored PRs." },
       { title: "Configuration", href: "/configuration", description: "Dashboard defaults, repo overrides, frozen snapshots." },
-      { title: "Billing & plans", href: "/billing", description: "Plan status, checkout, upgrades, cancellation." },
+      { title: "Billing & plans", href: "/billing", description: "Free and Early Access plans, weekly scan allowance." },
     ],
   },
   {
     label: "Tooling",
     items: [
-      { title: "Scanners & agents", href: "/scanners", description: "Static, dependency, secret, IaC scanners and runtime agents." },
+      { title: "Agent & sandbox safety", href: "/safety", description: "Agent-Trap, Daytona egress, secrets and encrypted setup hints." },
+      { title: "Scanners & agents", href: "/scanners", description: "Scanner coverage, interaction QA, visual checks and routes." },
     ],
   },
   {

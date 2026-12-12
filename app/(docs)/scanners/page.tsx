@@ -138,6 +138,7 @@ export default function ScannersPage() {
         { id: "secrets-detection", title: "Secrets detection", depth: 3 },
         { id: "configuration-iac", title: "Configuration & IaC", depth: 3 },
         { id: "runtime-testing", title: "Runtime testing", depth: 2 },
+        { id: "interaction", title: "Interaction QA and visual checks", depth: 2 },
         { id: "configuring", title: "Enabling and disabling tools", depth: 2 },
       ]}
     >
@@ -166,11 +167,11 @@ export default function ScannersPage() {
         Scanners
       </h2>
       <p>
-        Twenty-five scanners cover four families. Default-enabled tools run automatically when the repo contains files they can analyze. Opt-in tools are available but disabled by default — usually because they overlap a default scanner or require external credentials.
+        The 26 scanners fall into four families. File types, configuration and available credentials determine which tools can run. Opt-in tools are disabled by default.
       </p>
 
       <Callout tone="info">
-        Coverage is tracked per-tool. Skipped scanners and missing credentials show up in the run’s trust panel — they don’t silently degrade the result.
+        Check the run’s trust panel for skipped tools and missing prerequisites.
       </Callout>
 
       {groups.map((group) => (
@@ -205,10 +206,31 @@ export default function ScannersPage() {
         Runtime testing
       </h2>
       <p>
-        Runtime verification and browser interaction testing run inside the sandbox after the repo builds. They probe the app for reachable issues — input handling, auth surfaces, session management, request forgery, file uploads, and rate limits — and attach replay artifacts to any finding they confirm.
+        Runtime checks need a reachable target. A service can be tested through HTTP requests
+        even when it has no browser interface. Review the <Link href="/workflow#verification">verification
+        results</Link> to distinguish an attempted check from a confirmed issue.
+      </p>
+
+      <h2 id="interaction" className="anchor-target">Interaction QA and visual checks</h2>
+      <p>
+        On a web app, the browser explores reachable pages and records interactive elements.
+        Observed routes seed the test plan. Infiniview filters out unsafe or off-origin
+        destinations and keeps the exact route for each test case. A login wall or a missing
+        record can leave a route untested.
       </p>
       <p>
-        Specific runtime agents are listed in the <strong>Security</strong> dashboard so you can toggle them per-account; opt into them with the runtime configuration in <Link href="/configuration"><code>.infiniview.yml</code></Link> or the dashboard. Runtime testing only fires for browser-based web apps the sandbox can build and serve — see <Link href="/github#unsupported">Unsupported apps</Link>.
+        A DOM snapshot identifies controls with references such as <code>@e7</code>.
+        Screenshots provide visual context. In a Set-of-Mark annotation, a numbered box
+        such as <code>[7]</code> points to the matching control <code>@e7</code>.
+        If two boxes overlap, check whether the intended control received the click and
+        whether the DOM changed. Overlap alone does not establish a failure.
+        Screenshots can also appear without marks.
+      </p>
+      <p>
+        For example, if a form submission appears to do nothing, compare the button action
+        with the next page state and any captured response. A screenshot alone cannot tell
+        you whether the server saved the change. Check the <Link href="/findings">finding
+        evidence</Link> for the steps actually observed.
       </p>
 
       <h2 id="configuring" className="anchor-target">
@@ -217,10 +239,10 @@ export default function ScannersPage() {
       <p>Two surfaces, one snapshot:</p>
       <ul>
         <li>
-          <strong>Dashboard</strong> — Security configuration sets your defaults. Saved values become the base for every new scan.
+          <strong>Dashboard</strong> supplies account defaults when scan configuration is available.
         </li>
         <li>
-          <strong>Repo</strong> — <code>.infiniview.yml</code> at the repo root overrides those defaults for any scan triggered from that branch. See <Link href="/configuration">Configuration</Link>.
+          <strong>Repository</strong> overrides apply from the trusted revision. See <Link href="/configuration">Configuration</Link>.
         </li>
       </ul>
       <p>

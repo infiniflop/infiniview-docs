@@ -5,7 +5,7 @@ import { Callout } from "@/components/callout";
 export const metadata: Metadata = {
   title: "API reference",
   description:
-    "Every API route Infiniview exposes, in one place.",
+    "Dashboard routes for reviews, scan runs, findings and account settings.",
 };
 
 type Endpoint = { method: string; path: string; note?: string };
@@ -64,7 +64,7 @@ const groups: Group[] = [
     id: "findings",
     title: "Findings",
     intro:
-      "Listing is paginated (default 20, max 500) with filters: severity, category, exploitability, sourcePhase, reviewId, scanRunId, repoFullName, scope, q.",
+      "Listing is paginated (default 20, max 100) with filters: severity, category, exploitability, sourcePhase, reviewId, scanRunId, repoFullName, scope, q.",
     endpoints: [
       { method: "GET", path: "/api/security-findings" },
       { method: "GET", path: "/api/security-findings/{id}/replay" },
@@ -76,15 +76,14 @@ const groups: Group[] = [
     id: "config",
     title: "Configuration",
     intro:
-      "Scan configuration is gated by an account-level capability. The validation endpoint is unauthenticated.",
+      "Scan configuration is gated by an account-level capability.",
     endpoints: [
       { method: "GET", path: "/api/scan-config" },
       { method: "PUT", path: "/api/scan-config" },
-      { method: "POST", path: "/api/validate-infiniview-yml", note: "no auth" },
       { method: "GET", path: "/api/settings" },
       { method: "PUT", path: "/api/settings" },
       { method: "GET", path: "/api/repo-secrets", note: "?repoFullName" },
-      { method: "POST", path: "/api/repo-secrets", note: "{ repoFullName, key, value } · 10/60s" },
+      { method: "POST", path: "/api/repo-secrets", note: "{ repoFullName, key, value, sensitive? } · 10/60s" },
       { method: "DELETE", path: "/api/repo-secrets", note: "{ id } · 10/60s" },
     ],
   },
@@ -105,12 +104,10 @@ const groups: Group[] = [
   },
   {
     id: "billing",
-    title: "Billing",
-    intro:
-      "Plan status and checkout. The dashboard launches checkout via an in-app overlay.",
+    title: "Scan allowance",
+    intro: "The weekly balance includes automatic PR scans. The week begins Monday at 00:00 UTC.",
     endpoints: [
-      { method: "GET", path: "/api/billing/status" },
-      { method: "POST", path: "/api/billing/checkout-session", note: "{ planKey } · 5/60s" },
+      { method: "GET", path: "/api/scan-allowance" },
     ],
   },
 ];
@@ -136,11 +133,11 @@ export default function ApiPage() {
     <DocPage
       href="/api"
       title="API reference"
-      description="Every API route a user can call. Authentication uses the dashboard session unless noted."
+      description="Selected dashboard endpoints. Authentication uses the dashboard session unless noted."
       toc={toc}
     >
       <Callout tone="info">
-        Authentication uses the dashboard session unless an endpoint is explicitly marked otherwise. The GitHub webhook receiver verifies signatures from GitHub and rejects anything else. Rate limits are per-user per bucket. All annotated rate limits use the format <code>N/Ws</code> — N requests per W seconds.
+        Authentication uses the dashboard session unless an endpoint is explicitly marked otherwise. The GitHub webhook receiver verifies signatures from GitHub and rejects anything else. Rate limits are per-user per bucket. All annotated rate limits use the format <code>N/Ws</code> (N requests per W seconds).
       </Callout>
 
       <h2 id="conventions" className="anchor-target">
@@ -151,10 +148,10 @@ export default function ApiPage() {
           <strong>Base URL.</strong> All endpoints are relative to <code>https://app.infiniview.dev</code>.
         </li>
         <li>
-          <strong>Content type.</strong> Request and response bodies are JSON unless the endpoint advertises another type — CSV exports return <code>text/csv</code>, live progress streams return <code>text/event-stream</code>.
+          <strong>Content type.</strong> Request and response bodies are JSON unless the endpoint advertises another type. CSV exports return <code>text/csv</code>, live progress streams return <code>text/event-stream</code>.
         </li>
         <li>
-          <strong>Authentication.</strong> Endpoints use the dashboard session cookie. Two endpoints are public: <code>GET /api/health</code> and <code>POST /api/validate-infiniview-yml</code>.
+          <strong>Authentication.</strong> Dashboard requests use the session cookie. <code>GET /api/health</code> is public.
         </li>
         <li>
           <strong>Idempotency.</strong> Mutations are not idempotent unless an endpoint says so. The GitHub webhook receiver deduplicates by <code>X-GitHub-Delivery</code>.
@@ -168,17 +165,10 @@ export default function ApiPage() {
         Errors
       </h2>
       <p>
-        Error responses share a single shape. The <code>code</code> is stable, the <code>message</code> is human-readable, and <code>details</code> may carry field-level validation errors.
+        Check the HTTP status first. Dashboard errors commonly include a message in
+        {" "}<code>error</code> and may include a machine-readable <code>code</code>.
       </p>
-      <pre><code>{`{
-  "error": {
-    "code": "validation_failed",
-    "message": "Invalid request body.",
-    "details": {
-      "branch": ["must be a non-empty string"]
-    }
-  }
-}`}</code></pre>
+      <pre><code>{`{ "error": "Invalid resource ID." }`}</code></pre>
       <table>
         <thead>
           <tr>
@@ -205,7 +195,7 @@ export default function ApiPage() {
           </tr>
           <tr>
             <td><code>409</code></td>
-            <td>State conflict — for example, asking for a run CSV before the run reaches a terminal status.</td>
+            <td>State conflict, such as asking for a run CSV before the run reaches a terminal status.</td>
           </tr>
           <tr>
             <td><code>422</code></td>
@@ -226,7 +216,7 @@ export default function ApiPage() {
         Pagination
       </h2>
       <p>
-        List endpoints accept <code>?page</code> (1-indexed) and <code>?perPage</code>. Defaults and caps vary by endpoint:
+        List endpoints accept <code>?page</code> (1-indexed) and <code>?limit</code>. Defaults and caps vary by endpoint:
       </p>
       <table>
         <thead>
@@ -238,24 +228,23 @@ export default function ApiPage() {
         </thead>
         <tbody>
           <tr><td>Scan runs</td><td>20</td><td>100</td></tr>
-          <tr><td>Findings</td><td>20</td><td>500</td></tr>
-          <tr><td>Suppressions</td><td>20</td><td>100</td></tr>
-          <tr><td>Reviews</td><td>20</td><td>100</td></tr>
+          <tr><td>Findings</td><td>20</td><td>100</td></tr>
+          <tr><td>Reviews</td><td>50</td><td>100</td></tr>
         </tbody>
       </table>
       <p>
-        Responses include <code>page</code>, <code>perPage</code>, <code>total</code>, and a <code>hasMore</code> flag where applicable.
+        For example, <code>GET /api/scan-runs?page=2&amp;limit=10</code> requests the second page of ten runs.
       </p>
 
       <h2 id="rate-limits" className="anchor-target">
         Rate limits
       </h2>
       <p>
-        Limits are per signed-in user, per route bucket. When a bucket is exhausted, the API returns <code>429</code> with a <code>Retry-After</code> header containing the number of seconds before another request will succeed. Bucketed endpoints are flagged in the tables below — anything without a rate-limit note shares the global account quota.
+        Limits are per signed-in user, per route bucket. When a bucket is exhausted, the API returns <code>429</code> with a <code>Retry-After</code> header containing the number of seconds before another request will succeed. Bucketed endpoints are flagged in the tables below.
       </p>
       <ul>
-        <li><strong>5/60s</strong> — review creation, billing checkout.</li>
-        <li><strong>10/60s</strong> — reruns, repo-secret writes, suppression deletes.</li>
+        <li><strong>5/60s</strong> for review creation.</li>
+        <li><strong>10/60s</strong> for reruns, repo-secret writes, suppression deletes.</li>
       </ul>
 
       {groups.map((group) => (
