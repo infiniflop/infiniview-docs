@@ -17,7 +17,7 @@ const phases = [
   },
   {
     id: "graph-build",
-    label: "Graph build",
+    label: "Graph Build",
     body: "Parse the codebase and build the security knowledge graph.",
   },
   {
@@ -48,9 +48,12 @@ const phases = [
 ];
 
 const statuses = [
+  { id: "pending", label: "pending", body: "Waiting to enter the queue." },
+  { id: "dispatched", label: "dispatched", body: "The background execution provider accepted the run." },
+  { id: "cleanup-pending", label: "cleanup-pending", body: "Sandbox cleanup is in progress." },
   { id: "queued", label: "queued", body: "Scan run accepted; waiting for a worker." },
   { id: "running", label: "running", body: "Pipeline in progress; live events stream to the UI." },
-  { id: "completed", label: "completed", body: "Pipeline finished with full coverage." },
+  { id: "completed", label: "completed", body: "Pipeline completed. Inspect coverage for the scope and checks that ran." },
   {
     id: "degraded",
     label: "degraded",
@@ -59,9 +62,9 @@ const statuses = [
   {
     id: "blocked",
     label: "blocked",
-    body: "Pipeline stopped before scanning. Most common cause: the repository is not a supported browser web app.",
+    body: "Pipeline stopped before scanning. Most common cause: the repository isn’t a supported app type — for example, its primary target is a native mobile or desktop app.",
   },
-  { id: "failed", label: "failed", body: "Pipeline could not complete. The run records the error." },
+  { id: "failed", label: "failed", body: "Pipeline could not complete, or the run was stopped by the user. The run records the error." },
 ];
 
 export default function WorkflowPage() {
@@ -74,8 +77,10 @@ export default function WorkflowPage() {
         { id: "trigger", title: "Triggering a scan run", depth: 2 },
         { id: "phases", title: "Pipeline phases", depth: 2 },
         { id: "snapshot", title: "Snapshot rules", depth: 2 },
+        { id: "duration", title: "Scan duration", depth: 2 },
         { id: "live", title: "Live progress", depth: 2 },
         { id: "statuses", title: "Run statuses", depth: 2 },
+        { id: "stop", title: "Stopping a scan and billing", depth: 2 },
         { id: "rerun", title: "Reruns", depth: 2 },
       ]}
     >
@@ -85,16 +90,16 @@ export default function WorkflowPage() {
       <p>You have four ways to start a scan run:</p>
       <ul>
         <li>
-          <strong>Dashboard</strong> — choose a repo and branch from Reviews to create a review and start its first run.
+          <strong>Dashboard</strong> — choose <strong>New review</strong>, select a repository and branch, then choose <strong>Start scan</strong>.
         </li>
         <li>
-          <strong>Pull request</strong> — open a PR or move it from draft to ready. The auto-review rules in <Link href="/github">Settings</Link> decide whether Infiniview runs.
+          <strong>Pull request</strong> — open a PR or move it from draft to ready. The auto-review rules in Settings decide whether Infiniview runs — see <Link href="/github">GitHub automation</Link>.
         </li>
         <li>
           <strong>PR comment</strong> — post <code>@infiniview review</code> on a PR you’re trusted on.
         </li>
         <li>
-          <strong>Rerun</strong> — from review detail, when readiness allows it.
+          <strong>Rerun</strong> — choose <strong>Run again</strong> on the review to open the scan&rsquo;s rerun controls.
         </li>
       </ul>
 
@@ -102,7 +107,7 @@ export default function WorkflowPage() {
         Pipeline phases
       </h2>
       <p>
-        The dashboard timeline labels each phase. Most scans pass through every phase; runtime testing is skipped for repositories that can’t be served as a browser web app.
+        The dashboard timeline labels each phase. Most scans pass through every phase; runtime testing is skipped when the sandbox can’t build and run the repository.
       </p>
 
       <div className="not-prose mt-6 grid gap-px border border-border bg-border">
@@ -123,18 +128,18 @@ export default function WorkflowPage() {
         Snapshot rules
       </h2>
       <p>
-        At trigger time, Infiniview merges your dashboard configuration with the repo’s <code>.infiniview.yml</code> and freezes the merged result onto the run. Repo config wins for overlapping fields. Once the snapshot is taken:
+        When capturing a new configuration snapshot, Infiniview merges your dashboard configuration with the repo’s <code>.infiniview.yml</code> and freezes the merged result onto the run. Repo config wins for overlapping fields. Once the snapshot is taken:
       </p>
       <ul>
         <li>Editing dashboard settings affects future scans, not the active run.</li>
-        <li>Editing <code>.infiniview.yml</code> on the branch is reflected on the next scan triggered from that branch.</li>
-        <li>Repo secrets are decrypted server-side only when injected into the sandbox at scan time.</li>
+        <li>A new review of the updated branch picks up changes to <code>.infiniview.yml</code>.</li>
         <li>Unknown or stale scanner IDs in your snapshot are auto-reconciled against the current scanner manifest.</li>
       </ul>
 
-      <Callout tone="info" title="Adaptive analysis">
-        Scan budgets adapt to the size and complexity of the repo. A small project finishes well under the wall-clock cap; a large monorepo gets the full budget. The maximum is one hour per run.
-      </Callout>
+      <h2 id="duration" className="anchor-target">Scan duration</h2>
+      <p>
+        The scan pipeline sets no fixed deadline from start to finish. A running scan is considered stale after 60 minutes without a progress update. Phase B, which runs analysis and testing, has a separate maximum wall-clock budget of 9 minutes (540,000 ms). Setup, finalization, and retries also contribute to elapsed time.
+      </p>
 
       <h2 id="live" className="anchor-target">
         Live progress
@@ -168,14 +173,19 @@ GET /api/scan-runs/{id}/progress  # one-shot status poll`}</code></pre>
       </table>
 
       <Callout tone="warn" title="Unsupported apps">
-        If Infiniview can’t run the repository as a supported browser web app, the PR check completes with an <strong>Unsupported App</strong> status instead of pretending coverage exists. See <Link href="/github#unsupported">GitHub automation</Link>.
+        Infiniview v1 supports web applications, terminal user interfaces (TUIs), APIs, backend services, CLIs, packages, and libraries. A native-primary mobile or desktop target is blocked during preflight. The run records the reason. See <Link href="/github#unsupported">GitHub automation</Link>.
       </Callout>
+
+      <h2 id="stop" className="anchor-target">Stopping a scan and billing</h2>
+      <p>
+        On a live scan, choose <strong>Stop scan</strong> and confirm. Billing ends when Infiniview receives the stop request. Only model calls completed before that instant are billable. Calls still in flight at the cutoff incur no customer charge, even if they finish while the sandbox is shutting down.
+      </p>
 
       <h2 id="rerun" className="anchor-target">
         Reruns
       </h2>
       <p>
-        Rerun is offered from review detail when readiness says the repo is runnable. Readiness checks GitHub access, missing env-var signals, scanner gaps, and replay prerequisites — see <Link href="/trust">Trust &amp; readiness</Link>.
+        Choose <strong>Run again</strong> on the review, then inspect <strong>Environment</strong> on the scan for GitHub access, scanner coverage, and replay readiness — see <Link href="/trust">Trust &amp; readiness</Link>.
       </p>
     </DocPage>
   );

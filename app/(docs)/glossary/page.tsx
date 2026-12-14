@@ -50,7 +50,7 @@ const entries: Entry[] = [
     term: "Severity",
     body: (
       <>
-        One of <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>. <code>critical</code> and <code>high</code> block PR merges; the rest are reported but non-blocking. <code>info</code> is excluded from the unique-vulnerabilities counter on the overview.
+        One of <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>. Eligible critical and high findings can fail the GitHub check. See <Link href="/findings#severity">Severity &amp; merge blocking</Link>. The count on Reviews includes only <code>critical</code> and <code>high</code>.
       </>
     ),
   },
@@ -66,7 +66,7 @@ const entries: Entry[] = [
     term: "Delta state",
     body: (
       <>
-        Each finding&rsquo;s movement relative to the previous successful scan on the same target: <code>new</code>, <code>recurring</code>, <code>regressed</code>, <code>fixed</code>, or <code>suppressed</code>. See <Link href="/findings#delta">Findings &amp; evidence</Link>.
+        A finding can be <code>new</code>, <code>recurring</code>, or <code>regressed</code> in comparable scan history. The run comparison also counts fixes and suppressions. See <Link href="/findings#delta">Findings &amp; evidence</Link>.
       </>
     ),
   },
@@ -74,7 +74,7 @@ const entries: Entry[] = [
     term: "Source phase",
     body: (
       <>
-        The pipeline phase that produced a finding — static analysis, dependency audit, secrets, IaC, code review, runtime verification, or interaction testing.
+        The pipeline stage that produced a finding. Examples include <code>graph_query</code>, <code>scanner</code>, <code>enrichment</code>, <code>reasoning</code>, <code>runtime</code>, <code>code_review</code>, or <code>interaction_testing</code>.
       </>
     ),
   },
@@ -90,7 +90,7 @@ const entries: Entry[] = [
     term: "Trust gap",
     body: (
       <>
-        A typed reason a scan&rsquo;s coverage is reduced. Today: <code>scanner_skipped</code>, <code>runtime_not_tested</code>, <code>replay_unavailable</code>, and <code>degraded</code>. Each gap names the affected tool or capability.
+        A typed reason a scan&rsquo;s coverage is reduced. Types include <code>scanner_skipped</code>, <code>runtime_not_tested</code>, <code>replay_unavailable</code>, <code>degraded</code>, and <code>partial_scope</code>. Each gap names the affected tool or capability.
       </>
     ),
   },
@@ -98,7 +98,7 @@ const entries: Entry[] = [
     term: "Readiness",
     body: (
       <>
-        A precondition check that answers <em>can I rerun?</em>. Verifies GitHub access, environment-variable signals, supported app type, and replay prerequisites. The rerun affordance is hidden when readiness fails.
+        A precondition check that answers <em>can I rerun?</em>. Checks GitHub access, scanner coverage, runtime readiness, code review coverage, interaction testing, and replay metadata. The rerun button is disabled while readiness is blocked.
       </>
     ),
   },
@@ -106,7 +106,7 @@ const entries: Entry[] = [
     term: "Compare",
     body: (
       <>
-        The view (and endpoint) that explains <em>what changed</em> between a scan run and the previous successful run on the same target. Reports baseline counts and delta movement.
+        The action on a run in History (and the API endpoint) that explains <em>what changed</em> between a scan run and the previous successful run on the same target. Reports baseline counts and delta movement.
       </>
     ),
   },
@@ -117,6 +117,14 @@ const entries: Entry[] = [
         The merged, frozen configuration applied to a scan run at trigger time. Combines your dashboard defaults with the repo&rsquo;s <code>.infiniview.yml</code>; repo config wins for overlapping fields. Mid-run edits never affect the active scan.
       </>
     ),
+  },
+  {
+    term: "Quantum Readiness",
+    body: <>A score summarizing exposure among detected cryptographic assets. See <Link href="/scanners#quantum-readiness">Quantum Readiness</Link> for the scope and TLS chain warning.</>,
+  },
+  {
+    term: "Draft fix pull request",
+    body: <>An opt-in proposed change for an eligible finding, with a regression test and rollback instructions. See <Link href="/github#fix-prs">Draft fix pull requests</Link>.</>,
   },
   {
     term: "Capability",
@@ -130,7 +138,7 @@ const entries: Entry[] = [
     term: "Scanner",
     body: (
       <>
-        A specific named tool that produces findings — for example, Semgrep, Gitleaks, Trivy, OSV Scanner. Each scanner is enabled by default or opt-in; see <Link href="/scanners">Scanners &amp; agents</Link>.
+        A specific named tool that produces findings — for example, Semgrep, Gitleaks, Trivy, OSV Scanner. The catalog distinguishes default-enabled, opt-in, and currently unavailable tools. For availability, see <Link href="/scanners">Scanners &amp; agents</Link>.
       </>
     ),
   },
@@ -138,7 +146,7 @@ const entries: Entry[] = [
     term: "Runtime agent",
     body: (
       <>
-        A capability that exercises the running application inside the sandbox — verification probes, interaction testing, exploit confirmation. Specific agents are listed in the Security dashboard and may be tier-gated.
+        A capability that exercises the running application inside the sandbox — verification probes, interaction testing, exploit confirmation. Agents are listed in Settings → Scanning → Attack agents.
       </>
     ),
   },
@@ -178,7 +186,7 @@ const entries: Entry[] = [
     term: "Auto-review",
     body: (
       <>
-        The automatic PR-scan path. Governed by Settings: repo allowlist, own-PR-only, push debounce, and per-PR ignores all live here.
+        The automatic PR-scan path. Settings → Automation controls the repositories, pull request author filter, and push debounce. Per-PR ignores are set with the <code>@infiniview ignore</code> command.
       </>
     ),
   },
@@ -194,7 +202,7 @@ const entries: Entry[] = [
     term: "Trusted command",
     body: (
       <>
-        A PR comment beginning with <code>@infiniview</code>. Acted on only when posted by an owner, member, or collaborator with <code>write</code>, <code>maintain</code>, or <code>admin</code> permission.
+        A PR comment beginning with <code>@infiniview</code>. Requires effective <code>write</code>, <code>maintain</code>, or <code>admin</code> permission on the repository.
       </>
     ),
   },
@@ -218,7 +226,7 @@ const entries: Entry[] = [
     term: "Unsupported app",
     body: (
       <>
-        A repository the sandbox can&rsquo;t build and serve as a browser web app. The PR check completes neutrally instead of returning a misleading pass.
+        A target outside v1 scope, such as a native mobile or desktop application. Supported targets include web applications, terminal user interfaces (TUIs), APIs, backend services, CLIs, packages, and libraries.
       </>
     ),
   },
