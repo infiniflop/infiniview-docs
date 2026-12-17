@@ -30,7 +30,7 @@ export default function GithubPage() {
         Events that can trigger
       </h2>
       <p>
-        Infiniview listens for <code>opened</code>, <code>synchronize</code>, and <code>ready_for_review</code> pull request events. Draft PRs are skipped until they’re marked ready for review. Comment commands are read from <code>issue_comment</code> events on PRs.
+        Infiniview listens for <code>opened</code>, <code>synchronize</code>, and <code>ready_for_review</code> pull request events. Draft PRs are skipped until they leave draft status. Comment commands are read from <code>issue_comment</code> events on PRs.
       </p>
       <pre><code>{`POST /api/github/webhook   # GitHub-signed webhook receiver`}</code></pre>
       <Callout tone="info">
@@ -73,7 +73,7 @@ export default function GithubPage() {
         Trusted commands
       </h2>
       <p>
-        These commands only run for owners, members, or collaborators on the repository, or users with <code>write</code>, <code>maintain</code>, or <code>admin</code> permission. Comments from anyone else are ignored.
+        These commands require effective repository access of <code>write</code>, <code>maintain</code>, or <code>admin</code> permission. Comments from anyone else are ignored.
       </p>
 
       <table>
@@ -109,14 +109,14 @@ export default function GithubPage() {
         Merge-blocking check
       </h2>
       <p>
-        After every scan, Infiniview posts a check run on the PR. The check fails when the run produces any <code>critical</code> or <code>high</code> finding, blocking merge. <code>medium</code>, <code>low</code>, and <code>info</code> findings are reported but non-blocking.
+        A <code>critical</code> or <code>high</code> finding fails the PR check. GitHub enforces the result when the repository requires that check. See <Link href="/workflow#diff">fast PR review</Link> for how the diff guides analysis.
       </p>
 
       <h2 id="unsupported" className="anchor-target">
         Unsupported apps
       </h2>
       <p>
-        Infiniview currently supports browser-based web applications. If the repository can’t be served as one, the scan stops in a <strong>blocked</strong> state with an <strong>Unsupported App</strong> message — the PR check completes neutrally instead of returning a misleading pass. Coverage gaps from skipped runtime testing are tracked in <Link href="/trust">Trust &amp; readiness</Link>.
+        Web apps, APIs, backend services and libraries are eligible. Preflight can block native desktop and mobile apps, firmware and CLI-only projects. A supported web or service component in a mixed repository may still qualify. Check <Link href="/trust">coverage</Link> to see which runtime tests ran.
       </p>
     </DocPage>
   );

@@ -6,7 +6,7 @@ import { Callout } from "@/components/callout";
 export const metadata: Metadata = {
   title: "Scan workflow",
   description:
-    "From trigger to proof bundle. Every scan run moves through the same pipeline whether it was launched from the dashboard or a pull request.",
+    "Follow a scan from its trigger through code analysis, sandbox testing and evidence review.",
 };
 
 const phases = [
@@ -48,9 +48,11 @@ const phases = [
 ];
 
 const statuses = [
+  { id: "pending", label: "pending", body: "The run has been created." },
+  { id: "dispatched", label: "dispatched", body: "The run has been sent for processing." },
   { id: "queued", label: "queued", body: "Scan run accepted; waiting for a worker." },
   { id: "running", label: "running", body: "Pipeline in progress; live events stream to the UI." },
-  { id: "completed", label: "completed", body: "Pipeline finished with full coverage." },
+  { id: "completed", label: "completed", body: "The run finished. Check the scope and tool results for actual coverage." },
   {
     id: "degraded",
     label: "degraded",
@@ -59,7 +61,7 @@ const statuses = [
   {
     id: "blocked",
     label: "blocked",
-    body: "Pipeline stopped before scanning. Most common cause: the repository is not a supported browser web app.",
+    body: "A prerequisite or target check prevented the scan from proceeding.",
   },
   { id: "failed", label: "failed", body: "Pipeline could not complete. The run records the error." },
 ];
@@ -69,10 +71,13 @@ export default function WorkflowPage() {
     <DocPage
       href="/workflow"
       title="Scan workflow"
-      description="From trigger to proof bundle. Every scan run moves through the same pipeline whether it was launched from the dashboard or a pull request."
+      description="Follow a scan from its trigger through code analysis, sandbox testing and evidence review."
       toc={[
         { id: "trigger", title: "Triggering a scan run", depth: 2 },
         { id: "phases", title: "Pipeline phases", depth: 2 },
+        { id: "index", title: "Tree-sitter and the semantic graph", depth: 2 },
+        { id: "diff", title: "Fast PR review", depth: 2 },
+        { id: "verification", title: "Batched evidence verification", depth: 2 },
         { id: "snapshot", title: "Snapshot rules", depth: 2 },
         { id: "live", title: "Live progress", depth: 2 },
         { id: "statuses", title: "Run statuses", depth: 2 },
@@ -85,16 +90,16 @@ export default function WorkflowPage() {
       <p>You have four ways to start a scan run:</p>
       <ul>
         <li>
-          <strong>Dashboard</strong> — choose a repo and branch from Reviews to create a review and start its first run.
+          From the <strong>dashboard</strong>, choose a repo and branch from Reviews to create a review and start its first run.
         </li>
         <li>
-          <strong>Pull request</strong> — open a PR or move it from draft to ready. The auto-review rules in <Link href="/github">Settings</Link> decide whether Infiniview runs.
+          Open a <strong>pull request</strong> or take it out of draft. The auto-review rules in <Link href="/github">Settings</Link> decide whether Infiniview runs.
         </li>
         <li>
-          <strong>PR comment</strong> — post <code>@infiniview review</code> on a PR you’re trusted on.
+          Post <code>@infiniview review</code> in a <strong>PR comment</strong> if you have permission.
         </li>
         <li>
-          <strong>Rerun</strong> — from review detail, when readiness allows it.
+          Choose <strong>Rerun</strong> in review detail when the prerequisites are met.
         </li>
       </ul>
 
@@ -102,7 +107,7 @@ export default function WorkflowPage() {
         Pipeline phases
       </h2>
       <p>
-        The dashboard timeline labels each phase. Most scans pass through every phase; runtime testing is skipped for repositories that can’t be served as a browser web app.
+        The timeline groups work by phase. Some checks can run in parallel. A service can receive API tests without a browser, and library analysis does not require a running website.
       </p>
 
       <div className="not-prose mt-6 grid gap-px border border-border bg-border">
@@ -119,6 +124,49 @@ export default function WorkflowPage() {
         ))}
       </div>
 
+      <h2 id="index" className="anchor-target">Tree-sitter and the semantic graph</h2>
+      <p>
+        Tree-sitter builds an abstract syntax tree (AST) for each supported source file.
+        The index uses 14 parser families. JavaScript and TypeScript share one, including JSX
+        and TSX. The others cover Python, Java, Go, C, C++, C#, Rust, PHP, Ruby, Swift, Kotlin,
+        Scala and Dart.
+      </p>
+      <p>
+        The semantic graph connects definitions, imports and calls. Where a framework is
+        recognized, the graph can also connect a route to its handler. For example, a change
+        to a shared helper can lead the reviewer to a caller in another file. The reviewer
+        still needs source evidence before reporting a finding.
+      </p>
+      <p>
+        Dynamic dispatch, unresolved imports, parse failures and indexing limits can leave
+        gaps. A missing edge does not prove that a function has no callers. Language support
+        for indexing is separate from <Link href="/github#unsupported">runtime target support</Link>.
+      </p>
+
+      <h2 id="diff" className="anchor-target">Fast PR review</h2>
+      <p>
+        The fast path for pull requests starts with a diff-scoped code review. It uses
+        changed files and lines from the patch, then reads surrounding code as needed.
+        Large patches may be shortened in the initial context, and protected files such as
+        credential files have their contents withheld.
+      </p>
+      <p>
+        This focus applies to code review. Other checks may still inspect shared dependencies
+        or the wider repository. A clean PR result covers the work reported for that run.
+      </p>
+
+      <h2 id="verification" className="anchor-target">Batched evidence verification</h2>
+      <p>
+        Runtime verification groups executable test plans into batches. Depending on the
+        run policy, it can expand beyond the first batch when tests produce new evidence.
+        An unhealthy app, a time limit or a batch that yields no new evidence can stop expansion.
+      </p>
+      <p>
+        Check each <Link href="/findings#verified">finding’s verification status</Link>.
+        A completed batch does not confirm every candidate. For browser evidence, see
+        <Link href="/scanners#interaction"> interaction QA and visual checks</Link>.
+      </p>
+
       <h2 id="snapshot" className="anchor-target">
         Snapshot rules
       </h2>
@@ -127,13 +175,13 @@ export default function WorkflowPage() {
       </p>
       <ul>
         <li>Editing dashboard settings affects future scans, not the active run.</li>
-        <li>Editing <code>.infiniview.yml</code> on the branch is reflected on the next scan triggered from that branch.</li>
-        <li>Repo secrets are decrypted server-side only when injected into the sandbox at scan time.</li>
-        <li>Unknown or stale scanner IDs in your snapshot are auto-reconciled against the current scanner manifest.</li>
+        <li>PR configuration comes from the base revision. Changing the file in the PR does not change its own review policy.</li>
+        <li><Link href="/safety#secrets">Repository secrets</Link> have separate access checks.</li>
+        <li>Check enabled scanner IDs against the <Link href="/scanners">scanner list</Link>.</li>
       </ul>
 
       <Callout tone="info" title="Adaptive analysis">
-        Scan budgets adapt to the size and complexity of the repo. A small project finishes well under the wall-clock cap; a large monorepo gets the full budget. The maximum is one hour per run.
+        The run has a maximum lifetime of one hour. Check the <Link href="/safety#egress">sandbox limits</Link> when diagnosing an interrupted test.
       </Callout>
 
       <h2 id="live" className="anchor-target">
@@ -168,14 +216,14 @@ GET /api/scan-runs/{id}/progress  # one-shot status poll`}</code></pre>
       </table>
 
       <Callout tone="warn" title="Unsupported apps">
-        If Infiniview can’t run the repository as a supported browser web app, the PR check completes with an <strong>Unsupported App</strong> status instead of pretending coverage exists. See <Link href="/github#unsupported">GitHub automation</Link>.
+        A target outside the supported scope can be blocked before a sandbox starts. See <Link href="/github#unsupported">Unsupported apps</Link>.
       </Callout>
 
       <h2 id="rerun" className="anchor-target">
         Reruns
       </h2>
       <p>
-        Rerun is offered from review detail when readiness says the repo is runnable. Readiness checks GitHub access, missing env-var signals, scanner gaps, and replay prerequisites — see <Link href="/trust">Trust &amp; readiness</Link>.
+        Rerun is offered from review detail when readiness says the repo is runnable. Readiness checks GitHub access, missing env-var signals, scanner gaps, and replay prerequisites. See <Link href="/trust">Trust &amp; readiness</Link>.
       </p>
     </DocPage>
   );

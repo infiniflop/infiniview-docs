@@ -36,7 +36,7 @@ const faqs = [
     q: "What apps does Infiniview support?",
     a: (
       <>
-        Browser-based web applications. Scans against repositories that can’t be served as one finish in a <strong>blocked</strong> state with an <strong>Unsupported App</strong> message — the PR check completes neutrally instead of returning a misleading pass.
+        Web applications, backend services, APIs and libraries. Browser interaction tests need a reachable UI. See <Link href="/github#unsupported">target limits</Link>.
       </>
     ),
   },
@@ -52,7 +52,7 @@ const faqs = [
     q: "Where should I configure secrets?",
     a: (
       <>
-        Use <strong>Settings &gt; Environment Secrets</strong> or persist new env vars from the scan launcher. Values are encrypted at rest with AES-256-GCM and decrypted server-side only when injected into the sandbox at scan time. Listing endpoints return key names and metadata only — values are masked.
+        Use <Link href="/configuration#secrets">repository variables in Settings</Link>. Sensitive values are restricted to eligible private application runs.
       </>
     ),
   },
@@ -65,10 +65,10 @@ const faqs = [
     ),
   },
   {
-    q: "Can I validate .infiniview.yml in CI?",
+    q: "Which configuration applies to a PR?",
     a: (
       <>
-        Yes. <code>POST /api/validate-infiniview-yml</code> is unauthenticated. POST <code>{`{ "yaml": "..." }`}</code> and you’ll get <code>{`{ valid, errors }`}</code> back.
+        Infiniview reads the file from the base commit. A change to the file in the PR cannot change the policy for that review.
       </>
     ),
   },
@@ -84,7 +84,7 @@ const faqs = [
     q: "Who can run @infiniview commands?",
     a: (
       <>
-        Owners, members, or collaborators on the repository, or users with <code>write</code>, <code>maintain</code>, or <code>admin</code> permission. Comments from anyone else are ignored.
+        Users with <code>write</code>, <code>maintain</code>, or <code>admin</code> permission. Comments from anyone else are ignored.
       </>
     ),
   },
@@ -100,7 +100,7 @@ const faqs = [
     q: "How long do scans take?",
     a: (
       <>
-        Budgets adapt to the size and complexity of the repo. The wall-clock cap is one hour; smaller repositories typically finish well under that. The configured wall-clock setting acts as a floor.
+        Scan duration depends on setup, scope and runtime testing. The maximum run lifetime is one hour.
       </>
     ),
   },
@@ -108,7 +108,7 @@ const faqs = [
     q: "Can I run Infiniview on private repositories?",
     a: (
       <>
-        Yes. The GitHub App requests read access only to repositories you explicitly install it on. Private and public repositories work identically.
+        Yes. Grant the GitHub App access to the private repositories you want it to review.
       </>
     ),
   },
@@ -116,7 +116,7 @@ const faqs = [
     q: "How are repo secrets stored?",
     a: (
       <>
-        Encrypted at rest with AES-256-GCM. Values are decrypted server-side only when injected into the sandbox at scan time. Listing endpoints return key names and metadata only — values are masked. Sandboxes are ephemeral and torn down at the end of each run.
+        Infiniview encrypts values at rest with AES-256-GCM. The listing returns names and metadata. See <Link href="/safety#secrets">how access works</Link>.
       </>
     ),
   },
@@ -124,23 +124,23 @@ const faqs = [
     q: "Does Infiniview support monorepos?",
     a: (
       <>
-        Yes. Scope a scan to a subpath via <code>exclude_paths</code> in <code>.infiniview.yml</code>, or rely on default scanners to walk the tree. For very large monorepos, lower <code>max_plans</code> and tighten exclusions to stay within the wall-clock cap.
+        Yes. Select files or directories to limit which findings are reported. Shared code outside those paths can still supply context. See <Link href="/trust#scope">partial scope</Link>.
       </>
     ),
   },
   {
-    q: "Can I run Infiniview from CI without the GitHub App?",
+    q: "Do I need the GitHub App?",
     a: (
       <>
-        Validation is available without the App — <code>POST /api/validate-infiniview-yml</code> is unauthenticated and safe to call from CI. Triggering a full scan still requires the GitHub App on the target repo or a manual scan launched from the dashboard.
+        For automatic PR reviews, install the GitHub App. For a manual review, connect GitHub and select a repository you can access in Reviews.
       </>
     ),
   },
   {
-    q: "What happens to data after I cancel?",
+    q: "What happens when pricing launches?",
     a: (
       <>
-        Reviews, runs, findings, and proof bundles remain readable through the retention window listed on your plan. New scans can&rsquo;t be launched after cancellation takes effect. See <Link href="/billing">Billing &amp; plans</Link>.
+        Early Access accounts move to Free automatically. Both <Link href="/billing">plans</Link> include five scans per week.
       </>
     ),
   },

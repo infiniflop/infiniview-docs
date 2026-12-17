@@ -53,13 +53,13 @@ export default function FindingsPage() {
             <td>
               <code>critical</code>
             </td>
-            <td>Blocks merge.</td>
+            <td>Fails the check. Required checks block merging.</td>
           </tr>
           <tr>
             <td>
               <code>high</code>
             </td>
-            <td>Blocks merge.</td>
+            <td>Fails the check. Required checks block merging.</td>
           </tr>
           <tr>
             <td>
@@ -138,13 +138,13 @@ export default function FindingsPage() {
       <p>Each finding has one of three exploitability states:</p>
       <ul>
         <li>
-          <code>verified</code> — confirmed through runtime or interaction testing. Stronger than a static-only hit.
+          <code>verified</code> means the issue was confirmed through runtime or interaction testing. Stronger than a static-only hit.
         </li>
         <li>
-          <code>unverified</code> — reported by analysis but not confirmed runtime-side.
+          <code>unverified</code> means analysis found an issue without runtime confirmation.
         </li>
         <li>
-          <code>not_tested</code> — runtime testing didn’t reach this surface (for example, missing credentials, the app couldn’t be served, or the relevant runtime agent was disabled).
+          <code>not_tested</code> means runtime testing didn’t reach this surface (for example, missing credentials, the app couldn’t be served, or the relevant runtime agent was disabled).
         </li>
       </ul>
 
@@ -156,7 +156,7 @@ export default function FindingsPage() {
         Evidence & replay
       </h2>
       <p>
-        Where applicable, a finding includes a replay artifact and a downloadable proof bundle. The bundle packages identity, location, replay data, proof-of-concept variants, and expected behavior into a single export — useful for handing off to engineering or filing an issue.
+        Where applicable, a finding includes a replay artifact and a downloadable proof bundle. The bundle packages identity, location, replay data, proof-of-concept variants, and expected behavior into a single export, useful for handing off to engineering or filing an issue.
       </p>
       <pre><code>{`GET /api/security-findings/{id}/replay   # latest replay artifact
 GET /api/security-findings/{id}/bundle   # proof bundle`}</code></pre>
@@ -167,10 +167,10 @@ GET /api/security-findings/{id}/bundle   # proof bundle`}</code></pre>
       <p>Suppressions are fingerprint-based:</p>
       <ul>
         <li>
-          <strong>Repo scope</strong> — hides the finding only for that repository.
+          <strong>Repo scope</strong> hides the finding only for that repository.
         </li>
         <li>
-          <strong>User scope</strong> — applies across that user’s matching findings, regardless of repo.
+          <strong>User scope</strong> applies across that user’s matching findings, regardless of repo.
         </li>
       </ul>
       <p>

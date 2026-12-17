@@ -18,6 +18,7 @@ export default function TrustPage() {
       toc={[
         { id: "compare", title: "Compare", depth: 2 },
         { id: "trust", title: "Trust", depth: 2 },
+        { id: "scope", title: "Partial scope", depth: 2 },
         { id: "labels", title: "Trust labels", depth: 2 },
         { id: "readiness", title: "Readiness", depth: 2 },
         { id: "degraded", title: "Degraded scans", depth: 2 },
@@ -37,13 +38,21 @@ export default function TrustPage() {
       <p>Trust explains <em>how reliable</em> the run is. It carries:</p>
       <ul>
         <li>Score (0–100) and label.</li>
-        <li>Verification mix — verified vs unverified findings.</li>
+        <li>Counts of verified, unverified and untested findings.</li>
         <li>Skipped scanners and the reason each was skipped.</li>
         <li>Replay readiness for runtime-discovered issues.</li>
         <li>Coverage gaps (missing credentials, sandbox limits, build failures).</li>
         <li>Recommended follow-up actions.</li>
       </ul>
       <pre><code>{`GET /api/scan-runs/{id}/trust`}</code></pre>
+
+      <h2 id="scope" className="anchor-target">Partial scope</h2>
+      <p>
+        A <code>partial_scope</code> gap means the run reports findings for selected paths.
+        For example, a review of <code>apps/store</code> can read a shared library for context
+        without reporting issues located in that library. An ancestor lockfile that resolves
+        dependencies for the selected app can still contribute dependency findings.
+      </p>
 
       <h2 id="labels" className="anchor-target">
         Trust labels
@@ -62,7 +71,7 @@ export default function TrustPage() {
               <code>strong</code>
             </td>
             <td>≥ 80</td>
-            <td>Full coverage; verified findings present where applicable.</td>
+            <td>High confidence in the reported scope. Check individual gaps and skipped tools.</td>
           </tr>
           <tr>
             <td>
@@ -82,14 +91,14 @@ export default function TrustPage() {
             <td>
               <code>degraded</code>
             </td>
-            <td>—</td>
+            <td>Varies</td>
             <td>Coverage was reduced enough that the run is annotated as degraded.</td>
           </tr>
         </tbody>
       </table>
 
       <Callout tone="info">
-        Trust gaps are typed: <code>scanner_skipped</code>, <code>runtime_not_tested</code>, <code>replay_unavailable</code>, and <code>degraded</code>. Each gap names the affected tool or capability so you know what to fix before rerunning.
+        Trust gaps are typed: <code>scanner_skipped</code>, <code>runtime_not_tested</code>, <code>replay_unavailable</code>, <code>partial_scope</code> and <code>degraded</code>. Each gap names the affected tool or capability so you know what to fix before rerunning.
       </Callout>
 
       <h2 id="readiness" className="anchor-target">

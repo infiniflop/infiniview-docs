@@ -29,14 +29,14 @@ pnpm build
 
 ## Repo layout
 
-- `app/(docs)/` — one folder per documentation route. The Introduction lives at `app/(docs)/page.tsx`.
-- `components/` — `DocPage`, `Callout`, sidebar, topbar, search, theme toggle.
-- `components/nav-config.ts` — single source of truth for sidebar groups and the page order.
-- `lib/utils.ts` — `cn()` helper for class merging.
+- `app/(docs)/` contains one folder per documentation route. The Introduction lives at `app/(docs)/page.tsx`.
+- `components/` contains `DocPage`, `Callout`, sidebar, topbar, search, theme toggle.
+- `components/nav-config.ts` is the single source of truth for sidebar groups and the page order.
+- `lib/utils.ts` provides the `cn()` helper for class merging.
 
 ## Theme
 
-Dark background `#07080b`, lime accent `#d2fb5a`, Inter Tight body, JetBrains Mono for labels and code, square logo mark. The visual language must stay aligned with the marketing site under `../infiniview-web-frontend` — restrained bordered panels, mono section labels, grid background.
+Dark background `#07080b`, lime accent `#d2fb5a`, Inter Tight body, JetBrains Mono for labels and code, square logo mark. The visual language must stay aligned with the marketing site under `../infiniview-web-frontend` with restrained bordered panels, mono section labels, grid background.
 
 ## Editing on GitHub
 
