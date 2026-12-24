@@ -3,6 +3,9 @@
   "name": "@infiniview/docs",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": "26.x"
+  },
   "scripts": {
     "dev": "next dev --port 3200",
     "build": "next build",
