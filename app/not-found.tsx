@@ -1,8 +1,10 @@
 import Link from "next/link";
 
+export const metadata = { title: "Page not found" };
+
 export default function NotFound() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center px-4">
+    <main className="flex min-h-screen flex-col items-center justify-center px-4">
       <span className="brand-mark mb-6 !h-6 !w-6" />
       <h1 className="text-[clamp(48px,6vw,72px)] font-extrabold leading-none tracking-[-0.04em]">
         404
@@ -16,6 +18,6 @@ export default function NotFound() {
       >
         Back to docs
       </Link>
-    </div>
+    </main>
   );
 }

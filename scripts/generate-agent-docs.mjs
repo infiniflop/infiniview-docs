@@ -52,9 +52,11 @@ for (const group of NAV) {
   const links = [];
   for (const item of group.items) {
     const page = path.join(item.href.slice(1), "page.tsx");
+    if (!unlisted.delete(page)) throw new Error("Unknown or duplicate docs navigation entry: " + item.href);
     const { props } = await load(path.join(pages, page)).default();
-    if (props.href !== item.href || !unlisted.delete(page)) throw new Error("Invalid docs navigation entry: " + item.href);
+    if (props.href !== item.href) throw new Error("DocPage href mismatch for " + page + ": " + props.href);
     const name = markdownHref(item.href).slice(1);
+    if (files.has(name)) throw new Error("Duplicate Markdown path: " + name);
     const body = renderMarkdown(props);
     files.set(name, body);
     links.push(`- [${item.title}](${origin}/${name}): ${item.description}`);

@@ -14,7 +14,7 @@ export default function TroubleshootingPage() {
     <DocPage
       href="/troubleshooting"
       title="Troubleshooting"
-      description="A direct guide to the things that most often go wrong, with the exact knobs to turn. Symptoms come first — start at the section that matches what you&rsquo;re seeing."
+      description="Diagnose missing PR checks, interrupted runs, gaps in coverage and export problems."
       toc={[
         { id: "trigger", title: "Scan didn’t trigger", depth: 2 },
         { id: "queued", title: "Scan is stuck queued", depth: 2 },
@@ -37,22 +37,22 @@ export default function TroubleshootingPage() {
       <p>Work through these in order. The first match is almost always the cause:</p>
       <ul>
         <li>
-          <strong>Draft PR.</strong> Draft pull requests are skipped until they&rsquo;re marked ready for review. Switching draft → ready emits a <code>ready_for_review</code> event that triggers a scan.
+          <strong>Draft PR.</strong> Leaving draft status emits a <code>ready_for_review</code> event. Check the auto-review rules in Settings.
         </li>
         <li>
-          <strong>Outside the auto-review allowlist.</strong> In Settings → Automation → Repository auto-review, check the switch for this repository.
+          <strong>Outside the auto-review allowlist.</strong> Settings &gt; Repositories controls which repos auto-review runs against. If the list is non-empty and your repo isn&rsquo;t on it, the webhook is acknowledged but no scan starts.
         </li>
         <li>
-          <strong>Only pull requests I open.</strong> This Automation setting skips PRs opened by other authors.
+          <strong>Own-PR-only is enabled.</strong> When that filter is on, PRs by authors other than your connected GitHub username are skipped.
         </li>
         <li>
-          <strong>PR was ignored.</strong> <code>@infiniview ignore</code> stores a per-installation skip for that repo and PR number, and <code>@infiniview review</code> is skipped on that PR too. An ignore can&rsquo;t currently be undone — create a review for the branch from Reviews instead.
+          <strong>PR was ignored.</strong> <code>@infiniview ignore</code> stores a per-installation skip for that repo and PR number. Re-enable from the dashboard or trigger a manual scan from Reviews.
         </li>
         <li>
-          <strong>Wait for pushes to stop before scanning.</strong> A <code>synchronize</code> event inside the configured debounce window is coalesced. Either wait for the window to elapse or kick a manual scan.
+          <strong>Push debounce window.</strong> A <code>synchronize</code> event inside the configured debounce window is coalesced. Either wait for the window to elapse or kick a manual scan.
         </li>
         <li>
-          <strong>GitHub App access.</strong> In Settings → Automation → GitHub App, check that the installation covers the repository. A suspended installation stops running scans and blocks new scans until you unsuspend it on GitHub.
+          <strong>GitHub App not installed on the repo.</strong> The OAuth handshake from Settings only lets the dashboard list repos. PR scans also need the GitHub App installed on the repo or org.
         </li>
       </ul>
 
@@ -60,16 +60,11 @@ export default function TroubleshootingPage() {
         Scan is stuck queued
       </h2>
       <p>
-        The Reviews list shows a <code>queued</code> status and the run never starts. Common causes:
+        A queued run is waiting for a worker. Reopen the review to check for a status
+        change before submitting another run. If the request was rejected before a run
+        appeared, check the <Link href="/billing">weekly allowance</Link> in Settings.
+        Automatic PR reviews count toward the same limit.
       </p>
-      <ul>
-        <li>
-          <strong>Concurrent scan limit reached.</strong> Each account can run a limited number of scans at once. Older runs finish or fail out before the queue advances.
-        </li>
-        <li>
-          <strong>Brief platform queue.</strong> If the queue does not advance, use Settings → Account → Support and feedback and include the review ID.
-        </li>
-      </ul>
       <Callout tone="info">
         Manual scans launched from the dashboard are subject to the same 5/60s reviews-create rate limit as the API. Burst beyond that and the launcher returns an HTTP <code>429</code>.
       </Callout>
@@ -78,20 +73,20 @@ export default function TroubleshootingPage() {
         Scan finished degraded
       </h2>
       <p>
-        A <code>degraded</code> result means findings are valid but coverage was reduced. Choose History → Compare → Coverage for gaps and recommendations. The trust API can report the following reasons:
+        A <code>degraded</code> result means coverage was reduced. The Trust panel attributes each gap to a typed reason. Work through them in this order:
       </p>
       <ol>
         <li>
-          <strong><code>scanner_skipped</code></strong> — a scanner exited early or wasn&rsquo;t applicable. Check that the scanner is enabled (Settings → Scanning → Scanners) and that the repo has files it can analyze.
+          <strong><code>scanner_skipped</code></strong> means a scanner exited early or was inapplicable. Check that the scanner is enabled in the run configuration and that the repo has files it can analyze.
         </li>
         <li>
-          <strong><code>runtime_not_tested</code></strong> — runtime testing didn&rsquo;t reach this surface. Most commonly, the app didn&rsquo;t build, the entrypoint wasn&rsquo;t served, or a required credential wasn&rsquo;t set. See <Link href="/configuration#secrets">repo secrets</Link> for the current options.
+          <strong><code>runtime_not_tested</code></strong> means runtime testing did not reach this surface. Most commonly, the app didn&rsquo;t build, the entrypoint wasn&rsquo;t served, or a required credential wasn&rsquo;t set. Add missing values to <Link href="/configuration#secrets">repo secrets</Link>.
         </li>
         <li>
-          <strong><code>replay_unavailable</code></strong> — a runtime finding fired but the replay couldn&rsquo;t be persisted. Re-run with <code>evidence_detail: full</code> for richer artifacts.
+          <strong><code>replay_unavailable</code></strong> means the replay is missing. Re-run with <code>evidence_detail: full</code> for richer artifacts.
         </li>
         <li>
-          <strong><code>degraded</code></strong> — a generic coverage warning. Read Recommendations under Coverage, then open the review and choose Run again.
+          <strong><code>degraded</code></strong> indicates reduced coverage. Skim recommendations in Trust, then rerun from review detail.
         </li>
       </ol>
 
@@ -99,29 +94,29 @@ export default function TroubleshootingPage() {
         Scan finished blocked
       </h2>
       <p>
-        A <code>blocked</code> run records why scanning could not proceed. Native-primary applications are outside v1 scope.
+        Check the recorded reason. An unsupported target can stop a scan before sandbox setup.
+        Web apps, APIs, services and libraries are eligible. For a mixed repository, check the
+        selected project and its manifests against the <Link href="/github#unsupported">target limits</Link>.
       </p>
-      <ul>
-        <li>Native-primary repositories (mobile, desktop, or game-engine apps) are blocked before a sandbox is allocated. This is expected in v1.</li>
-        <li>APIs, backends, TUIs, CLIs, packages, and libraries are eligible without a browser UI.</li>
-        <li>Build prerequisites missing: ensure standard manifests (<code>package.json</code>, <code>pyproject.toml</code>, <code>Gemfile</code>, etc.) are present at the expected paths.</li>
-      </ul>
 
       <h2 id="failed" className="anchor-target">
         Scan failed
       </h2>
       <p>
-        <code>failed</code> means the pipeline couldn&rsquo;t complete. Open the scan to read the failure message. Typical recoveries:
+        <code>failed</code> means the pipeline couldn&rsquo;t complete. The run records the error class in the timeline. Typical recoveries:
       </p>
       <ul>
         <li>
-          <strong>GitHub access lost</strong> — the OAuth or App install was revoked mid-run. Restore repository access on GitHub, then rerun.
+          <strong>GitHub access lost.</strong> Reconnect GitHub from Settings and verify the App installation.
         </li>
         <li>
-          <strong>Repository moved or deleted</strong> — fetch returns 404. Use New review to select the repository at its current location.
+          <strong>Repository moved or deleted.</strong> Verify the repository name and your access before opening a new review.
         </li>
         <li>
-          <strong>Time budget exhausted</strong> — inspect the failed phase and last progress update. A running scan is stale after 60 minutes without progress. See <Link href="/workflow#duration">Scan duration</Link>.
+          <strong>Snapshot validation.</strong> Check the <Link href="/configuration#validation">repository configuration</Link> at the revision used by the scan.
+        </li>
+        <li>
+          <strong>Time budget exhausted.</strong> Narrow the scan scope or reduce <code>max_plans</code>.
         </li>
       </ul>
 
@@ -130,13 +125,13 @@ export default function TroubleshootingPage() {
       </h2>
       <ul>
         <li>
-          <strong>You haven&rsquo;t connected GitHub.</strong> On the GitHub connection screen, use Connect GitHub or Connect a GitHub account instead. For installation access, choose Manage on GitHub under Settings → Automation → GitHub App.
+          <strong>You haven&rsquo;t connected GitHub.</strong> Settings &gt; GitHub starts the OAuth handshake.
         </li>
         <li>
-          <strong>Repository access.</strong> Check that your GitHub account can see the repository and that the installation includes it.
+          <strong>The repo is in an org you don&rsquo;t have repo:read on.</strong> The dashboard shows what your token can list.
         </li>
         <li>
-          <strong>Pagination.</strong> <code>/api/github/repos</code> returns a page of results — search under New review or select Show more.
+          <strong>Pagination.</strong> <code>/api/github/repos</code> returns a page of results. Use the <code>?q=</code> filter or scroll to load more.
         </li>
       </ul>
 
@@ -148,13 +143,13 @@ export default function TroubleshootingPage() {
           <strong>Severity threshold.</strong> Anything below the configured threshold is dropped before persistence. Lower it temporarily to inspect.
         </li>
         <li>
-          <strong>Exclude paths or rules.</strong> Check the active snapshot — the frozen merge of dashboard config and <code>.infiniview.yml</code>. Excluded paths and rules don&rsquo;t emit findings.
+          <strong>Exclude paths or rules.</strong> Check the active snapshot for exclusions. Excluded paths and rules don&rsquo;t emit findings.
         </li>
         <li>
-          <strong>Active suppressions.</strong> Findings matching an active fingerprint suppression are hidden. Findings → Suppressed lists the matching suppression rules; deleting a suppression restores presentation without touching history.
+          <strong>Active suppressions.</strong> Findings matching an active fingerprint suppression are hidden. Findings &gt; suppression filter surfaces them; deleting a suppression restores presentation without touching history.
         </li>
         <li>
-          <strong>Scanner skipped.</strong> If the relevant scanner appears as skipped in History → Compare, no rules from it ran on this surface.
+          <strong>Scanner skipped.</strong> If the relevant scanner appears in the Trust panel as <code>scanner_skipped</code>, no rules from it ran on this surface.
         </li>
       </ul>
 
@@ -162,23 +157,23 @@ export default function TroubleshootingPage() {
         Rerun is disabled
       </h2>
       <p>
-        Choose Run again on the review to open the scan&rsquo;s Environment section. If the button reads Resolve blockers first, inspect the checks marked Blocking.
+        The rerun affordance only appears when readiness checks pass. The readiness panel calls out exactly what&rsquo;s blocking. Pick the matching cause:
       </p>
       <ul>
-        <li><strong>GitHub access</strong> — reconnect the GitHub OAuth, reinstall the GitHub App, or restore repo access.</li>
-        <li><strong>Runtime readiness</strong> — a previous run flagged a missing variable; see <Link href="/configuration#secrets">repo secrets</Link> for the current options.</li>
-        <li><strong>Scan scope</strong> — a path-scoped rerun repeats the previous scope. Start a new review to select different paths.</li>
-        <li><strong>Replay metadata</strong> — inspect whether the setup can be repeated. A warning alone allows a rerun.</li>
+        <li><strong>GitHub access lost.</strong> Reconnect GitHub or restore repository access.</li>
+        <li><strong>Missing variable.</strong> Check the <Link href="/configuration#secrets">repository settings</Link>.</li>
+        <li><strong>Unsupported app type.</strong> Check the selected target before retrying.</li>
+        <li><strong>Missing replay.</strong> Check whether the earlier run captured the required artifact.</li>
       </ul>
 
       <h2 id="commands-ignored" className="anchor-target">
         <code>@infiniview</code> commands are ignored
       </h2>
       <p>
-        GitHub must confirm that the commenter has <code>write</code>, <code>maintain</code>, or <code>admin</code> permission. Comments from anyone else are silently ignored.
+        Check that GitHub reports <code>write</code>, <code>maintain</code>, or <code>admin</code> permission. Comments from anyone else are silently ignored.
       </p>
       <ul>
-        <li>Repository association alone does not grant command access.</li>
+        <li>Bot accounts and outside drive-by reviewers won&rsquo;t pass the trust check.</li>
         <li>Forked-PR comments require the commenter to have permission on the upstream repo, not the fork.</li>
         <li>Re-check that the comment body uses one of the documented commands exactly (<code>@infiniview review</code>, <code>@infiniview ignore</code>, <code>@infiniview help</code>). Anything else is treated as conversation.</li>
       </ul>
@@ -186,16 +181,18 @@ export default function TroubleshootingPage() {
       <h2 id="secrets" className="anchor-target">
         Secrets aren&rsquo;t reaching the sandbox
       </h2>
-      <p>In Settings → Environment variables, check that the variable is saved for the repository you are scanning. See <Link href="/configuration#secrets">Repo secrets</Link>.</p>
       <ul>
         <li>
           Secrets are scoped <strong>per repository</strong>. A value set against <code>org/foo</code> isn&rsquo;t visible to scans of <code>org/bar</code>.
         </li>
         <li>
-          The listing endpoint returns only key names — verify the key string matches exactly what the app expects (case-sensitive).
+          The listing endpoint returns names and metadata only. Verify the key string matches exactly what the app expects (case-sensitive).
         </li>
         <li>
-          If a saved value is outdated, use Edit to replace it. Use staging credentials with limited permissions.
+          Sensitive values are withheld from the agent shell and PR runs. Review the <Link href="/safety#secrets">private runtime requirements</Link>.
+        </li>
+        <li>
+          If any entry is sensitive, plain entries are also withheld from general setup. Keep credentials marked sensitive.
         </li>
       </ul>
 
@@ -206,7 +203,7 @@ export default function TroubleshootingPage() {
         The run detail page connects to <code>/api/scan-runs/&#123;id&#125;/live</code> (Server-Sent Events). If the panel stops updating:
       </p>
       <ul>
-        <li>Some corporate proxies buffer SSE — open the page in a network that allows long-lived connections.</li>
+        <li>Some corporate proxies buffer SSE. Open the page in a network that allows long-lived connections.</li>
         <li>The dashboard falls back to <code>/api/scan-runs/&#123;id&#125;/progress</code> for one-shot polls if the stream drops.</li>
         <li>Closing the tab does not cancel the run. Reopen from Reviews to reattach.</li>
       </ul>
@@ -215,7 +212,7 @@ export default function TroubleshootingPage() {
         CSV download is unavailable
       </h2>
       <p>
-        <code>GET /api/scan-runs/&#123;id&#125;/csv</code> is available from <strong>Export findings (CSV)</strong> when the scan shows results. CSV exports are rate-limited to 2 requests per 60 seconds (shared with the backlog export) and return <code>429</code> beyond that; exports over 100,000 rows return <code>422</code>. Use the backlog export at <code>/api/security-findings/export</code> if you need a cross-run dump instead.
+        <code>GET /api/scan-runs/&#123;id&#125;/csv</code> requires a terminal status (<code>completed</code>, <code>degraded</code>, <code>blocked</code>, or <code>failed</code>). Active runs return 409 Conflict. Use the backlog export at <code>/api/security-findings/export</code> if you need a cross-run dump instead.
       </p>
 
       <h2 id="still-stuck" className="anchor-target">
@@ -226,10 +223,10 @@ export default function TroubleshootingPage() {
           Capture the review ID and scan run ID (visible at <code>/runs/&#123;id&#125;</code>).
         </li>
         <li>
-          In History, choose Compare for the affected run. Include the reason shown under Coverage gaps.
+          Open the Trust panel and Recommendations. Copy the typed gap codes into your support thread.
         </li>
         <li>
-          Choose Settings → Account → Support and feedback to send an email. Common questions also have short answers in the <Link href="/faq">Operator FAQ</Link>.
+          Drop the question into the in-app feedback widget. Common questions also have short answers in the <Link href="/faq">Operator FAQ</Link>.
         </li>
       </ul>
     </DocPage>

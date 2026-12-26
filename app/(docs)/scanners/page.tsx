@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     "Static, dependency, secret, and IaC scanners run alongside runtime testing capabilities. Toggle scanners in the dashboard or .infiniview.yml.",
 };
 
-type Scanner = { id: string; label: string; description: string; opt?: string; tag?: string };
+type Scanner = { id: string; label: string; description: string; opt?: string };
 type Group = { id: string; title: string; body: string; scanners: Scanner[] };
 
 const groups: Group[] = [
@@ -31,8 +31,7 @@ const groups: Group[] = [
         id: "sonarqube",
         label: "SonarQube",
         description: "Static code analysis via SonarScanner and SonarQube.",
-        opt: "Not currently available. Requires an external SonarQube service and credentials, which scans can’t yet supply.",
-        tag: "unavailable",
+        opt: "Opt-in. Requires an external SonarQube service and credentials.",
       },
     ],
   },
@@ -67,8 +66,7 @@ const groups: Group[] = [
         id: "snyk-open-source",
         label: "Snyk Open Source",
         description: "Snyk dependency vulnerability scanning.",
-        opt: "Not currently available. Requires Snyk credentials, which scans can’t yet supply.",
-        tag: "unavailable",
+        opt: "Opt-in. Requires SNYK_TOKEN.",
       },
     ],
   },
@@ -140,7 +138,7 @@ export default function ScannersPage() {
         { id: "secrets-detection", title: "Secrets detection", depth: 3 },
         { id: "configuration-iac", title: "Configuration & IaC", depth: 3 },
         { id: "runtime-testing", title: "Runtime testing", depth: 2 },
-        { id: "quantum-readiness", title: "Quantum Readiness", depth: 2 },
+        { id: "interaction", title: "Interaction QA and visual checks", depth: 2 },
         { id: "configuring", title: "Enabling and disabling tools", depth: 2 },
       ]}
     >
@@ -148,7 +146,7 @@ export default function ScannersPage() {
         Capabilities
       </h2>
       <p>
-        Each scan run draws from five capabilities. Coverage and skip reasons are reported per-tool, so you can inspect what ran under History → Compare.
+        Each scan run draws from five capabilities. Coverage and skip reasons are reported per-tool, so the trust panel always tells you what actually ran.
       </p>
       <div className="not-prose grid gap-px border border-border bg-border sm:grid-cols-2">
         {capabilities.map((c) => (
@@ -169,11 +167,11 @@ export default function ScannersPage() {
         Scanners
       </h2>
       <p>
-        Twenty-six scanners cover four families. Default-enabled tools run automatically when the repo contains files they can analyze. Opt-in tools are available but disabled by default because they overlap a default scanner. The two scanners that need external credentials (SonarQube and Snyk Open Source) are listed but not currently available.
+        The 26 scanners fall into four families. File types, configuration and available credentials determine which tools can run. Opt-in tools are disabled by default.
       </p>
 
       <Callout tone="info">
-        Coverage is tracked per-tool. Skipped scanners and missing credentials show up under History → Compare → Coverage — they don’t silently degrade the result.
+        Check the run’s trust panel for skipped tools and missing prerequisites.
       </Callout>
 
       {groups.map((group) => (
@@ -189,7 +187,7 @@ export default function ScannersPage() {
                   <div className="font-mono text-[11px] text-lime">{s.label}</div>
                   {s.opt ? (
                     <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-amber">
-                      {s.tag ?? "opt-in"}
+                      opt-in
                     </span>
                   ) : null}
                 </div>
@@ -208,18 +206,31 @@ export default function ScannersPage() {
         Runtime testing
       </h2>
       <p>
-        Runtime verification and browser interaction testing run inside the sandbox after the repo builds. They probe the app for reachable issues — input handling, auth surfaces, session management, request forgery, file uploads, and rate limits — and attach replay artifacts to any finding they confirm.
-      </p>
-      <p>
-        Choose runtime agents under <strong>Settings → Scanning → Attack agents</strong> or in <Link href="/configuration"><code>.infiniview.yml</code></Link>. A supported target can receive code and dependency analysis without exposing a browser. Browser interaction testing requires a reachable browser interface.
+        Runtime checks need a reachable target. A service can be tested through HTTP requests
+        even when it has no browser interface. Review the <Link href="/workflow#verification">verification
+        results</Link> to distinguish an attempted check from a confirmed issue.
       </p>
 
-      <h2 id="quantum-readiness" className="anchor-target">Quantum Readiness</h2>
+      <h2 id="interaction" className="anchor-target">Interaction QA and visual checks</h2>
       <p>
-        The <strong>Quantum Readiness</strong> section of a scan summarizes cryptographic exposure in the files examined. The score ranges from 0 to 100. A higher value indicates fewer exposed assets in that inventory. If no detected algorithm has a scored exposure, the section shows no score. The score and its aggregate inputs are available on the free tier.
+        On a web app, the browser explores reachable pages and records interactive elements.
+        Observed routes seed the test plan. Infiniview filters out unsafe or off-origin
+        destinations and keeps the exact route for each test case. A login wall or a missing
+        record can leave a route untested.
       </p>
       <p>
-        Asset details, CycloneDX CBOM exports, standards reports, and TLS probes require the full Quantum Readiness entitlement. These features stay locked when the entitlement is unavailable. For an observed TLS chain, the report warns about Chrome’s <strong>2027-03-15</strong> distrust date when an intermediate or root CA uses an ECDSA P-256 key. A P-256 leaf certificate alone does not trigger this warning.
+        A DOM snapshot identifies controls with references such as <code>@e7</code>.
+        Screenshots provide visual context. In a Set-of-Mark annotation, a numbered box
+        such as <code>[7]</code> points to the matching control <code>@e7</code>.
+        If two boxes overlap, check whether the intended control received the click and
+        whether the DOM changed. Overlap alone does not establish a failure.
+        Screenshots can also appear without marks.
+      </p>
+      <p>
+        For example, if a form submission appears to do nothing, compare the button action
+        with the next page state and any captured response. A screenshot alone cannot tell
+        you whether the server saved the change. Check the <Link href="/findings">finding
+        evidence</Link> for the steps actually observed.
       </p>
 
       <h2 id="configuring" className="anchor-target">
@@ -228,10 +239,10 @@ export default function ScannersPage() {
       <p>Two surfaces, one snapshot:</p>
       <ul>
         <li>
-          <strong>Settings → Scanning</strong> — Scan configuration sets your defaults. Saved values become the base for every new scan.
+          <strong>Dashboard</strong> supplies account defaults when scan configuration is available.
         </li>
         <li>
-          <strong>Repo</strong> — <code>.infiniview.yml</code> at the repo root overrides those defaults for a branch scan. PR scans use the base commit’s configuration. See <Link href="/configuration">Configuration</Link>.
+          <strong>Repository</strong> overrides apply from the trusted revision. See <Link href="/configuration">Configuration</Link>.
         </li>
       </ul>
       <p>

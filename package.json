@@ -1,7 +1,11 @@
 {
+  "packageManager": "pnpm@11.29.1",
   "name": "@infiniview/docs",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": "26.x"
+  },
   "scripts": {
     "dev": "pnpm docs:markdown && next dev --port 3200",
     "build": "pnpm docs:markdown && next build",
@@ -13,7 +17,7 @@
     "@vercel/analytics": "^2.0.1",
     "clsx": "^2.1.1",
     "lucide-react": "^1.39.0",
-    "next": "16.4.5",
+    "next": "16.5.2",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "tailwind-merge": "^3.6.0"

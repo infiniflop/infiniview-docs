@@ -6,7 +6,7 @@ import { Callout } from "@/components/callout";
 export const metadata: Metadata = {
   title: "Scan workflow",
   description:
-    "From trigger to proof bundle. Every scan run moves through the same pipeline whether it was launched from the dashboard or a pull request.",
+    "Follow a scan from its trigger through code analysis, sandbox testing and evidence review.",
 };
 
 const phases = [
@@ -17,7 +17,7 @@ const phases = [
   },
   {
     id: "graph-build",
-    label: "Graph Build",
+    label: "Graph build",
     body: "Parse the codebase and build the security knowledge graph.",
   },
   {
@@ -48,12 +48,11 @@ const phases = [
 ];
 
 const statuses = [
-  { id: "pending", label: "pending", body: "Waiting to enter the queue." },
-  { id: "dispatched", label: "dispatched", body: "The background execution provider accepted the run." },
-  { id: "cleanup-pending", label: "cleanup-pending", body: "Sandbox cleanup is in progress." },
+  { id: "pending", label: "pending", body: "The run has been created." },
+  { id: "dispatched", label: "dispatched", body: "The run has been sent for processing." },
   { id: "queued", label: "queued", body: "Scan run accepted; waiting for a worker." },
   { id: "running", label: "running", body: "Pipeline in progress; live events stream to the UI." },
-  { id: "completed", label: "completed", body: "Pipeline completed. Inspect coverage for the scope and checks that ran." },
+  { id: "completed", label: "completed", body: "The run finished. Check the scope and tool results for actual coverage." },
   {
     id: "degraded",
     label: "degraded",
@@ -62,9 +61,9 @@ const statuses = [
   {
     id: "blocked",
     label: "blocked",
-    body: "Pipeline stopped before scanning. Most common cause: the repository isn’t a supported app type — for example, its primary target is a native mobile or desktop app.",
+    body: "A prerequisite or target check prevented the scan from proceeding.",
   },
-  { id: "failed", label: "failed", body: "Pipeline could not complete, or the run was stopped by the user. The run records the error." },
+  { id: "failed", label: "failed", body: "Pipeline could not complete. The run records the error." },
 ];
 
 export default function WorkflowPage() {
@@ -72,15 +71,16 @@ export default function WorkflowPage() {
     <DocPage
       href="/workflow"
       title="Scan workflow"
-      description="From trigger to proof bundle. Every scan run moves through the same pipeline whether it was launched from the dashboard or a pull request."
+      description="Follow a scan from its trigger through code analysis, sandbox testing and evidence review."
       toc={[
         { id: "trigger", title: "Triggering a scan run", depth: 2 },
         { id: "phases", title: "Pipeline phases", depth: 2 },
+        { id: "index", title: "Tree-sitter and the semantic graph", depth: 2 },
+        { id: "diff", title: "Fast PR review", depth: 2 },
+        { id: "verification", title: "Batched evidence verification", depth: 2 },
         { id: "snapshot", title: "Snapshot rules", depth: 2 },
-        { id: "duration", title: "Scan duration", depth: 2 },
         { id: "live", title: "Live progress", depth: 2 },
         { id: "statuses", title: "Run statuses", depth: 2 },
-        { id: "stop", title: "Stopping a scan and billing", depth: 2 },
         { id: "rerun", title: "Reruns", depth: 2 },
       ]}
     >
@@ -90,16 +90,16 @@ export default function WorkflowPage() {
       <p>You have four ways to start a scan run:</p>
       <ul>
         <li>
-          <strong>Dashboard</strong> — choose <strong>New review</strong>, select a repository and branch, then choose <strong>Start scan</strong>.
+          From the <strong>dashboard</strong>, choose a repo and branch from Reviews to create a review and start its first run.
         </li>
         <li>
-          <strong>Pull request</strong> — open a PR or move it from draft to ready. The auto-review rules in Settings decide whether Infiniview runs — see <Link href="/github">GitHub automation</Link>.
+          Open a <strong>pull request</strong> or take it out of draft. The auto-review rules in <Link href="/github">Settings</Link> decide whether Infiniview runs.
         </li>
         <li>
-          <strong>PR comment</strong> — post <code>@infiniview review</code> on a PR you’re trusted on.
+          Post <code>@infiniview review</code> in a <strong>PR comment</strong> if you have permission.
         </li>
         <li>
-          <strong>Rerun</strong> — choose <strong>Run again</strong> on the review to open the scan&rsquo;s rerun controls.
+          Choose <strong>Rerun</strong> in review detail when the prerequisites are met.
         </li>
       </ul>
 
@@ -107,7 +107,7 @@ export default function WorkflowPage() {
         Pipeline phases
       </h2>
       <p>
-        The dashboard timeline labels each phase. Most scans pass through every phase; runtime testing is skipped when the sandbox can’t build and run the repository.
+        The timeline groups work by phase. Some checks can run in parallel. A service can receive API tests without a browser, and library analysis does not require a running website.
       </p>
 
       <div className="not-prose mt-6 grid gap-px border border-border bg-border">
@@ -124,22 +124,65 @@ export default function WorkflowPage() {
         ))}
       </div>
 
+      <h2 id="index" className="anchor-target">Tree-sitter and the semantic graph</h2>
+      <p>
+        Tree-sitter builds an abstract syntax tree (AST) for each supported source file.
+        The index uses 14 parser families. JavaScript and TypeScript share one, including JSX
+        and TSX. The others cover Python, Java, Go, C, C++, C#, Rust, PHP, Ruby, Swift, Kotlin,
+        Scala and Dart.
+      </p>
+      <p>
+        The semantic graph connects definitions, imports and calls. Where a framework is
+        recognized, the graph can also connect a route to its handler. For example, a change
+        to a shared helper can lead the reviewer to a caller in another file. The reviewer
+        still needs source evidence before reporting a finding.
+      </p>
+      <p>
+        Dynamic dispatch, unresolved imports, parse failures and indexing limits can leave
+        gaps. A missing edge does not prove that a function has no callers. Language support
+        for indexing is separate from <Link href="/github#unsupported">runtime target support</Link>.
+      </p>
+
+      <h2 id="diff" className="anchor-target">Fast PR review</h2>
+      <p>
+        The fast path for pull requests starts with a diff-scoped code review. It uses
+        changed files and lines from the patch, then reads surrounding code as needed.
+        Large patches may be shortened in the initial context, and protected files such as
+        credential files have their contents withheld.
+      </p>
+      <p>
+        This focus applies to code review. Other checks may still inspect shared dependencies
+        or the wider repository. A clean PR result covers the work reported for that run.
+      </p>
+
+      <h2 id="verification" className="anchor-target">Batched evidence verification</h2>
+      <p>
+        Runtime verification groups executable test plans into batches. Depending on the
+        run policy, it can expand beyond the first batch when tests produce new evidence.
+        An unhealthy app, a time limit or a batch that yields no new evidence can stop expansion.
+      </p>
+      <p>
+        Check each <Link href="/findings#verified">finding’s verification status</Link>.
+        A completed batch does not confirm every candidate. For browser evidence, see
+        <Link href="/scanners#interaction"> interaction QA and visual checks</Link>.
+      </p>
+
       <h2 id="snapshot" className="anchor-target">
         Snapshot rules
       </h2>
       <p>
-        When capturing a new configuration snapshot, Infiniview merges your dashboard configuration with the repo’s <code>.infiniview.yml</code> and freezes the merged result onto the run. Repo config wins for overlapping fields. Once the snapshot is taken:
+        At trigger time, Infiniview merges your dashboard configuration with the repo’s <code>.infiniview.yml</code> and freezes the merged result onto the run. Repo config wins for overlapping fields. Once the snapshot is taken:
       </p>
       <ul>
         <li>Editing dashboard settings affects future scans, not the active run.</li>
-        <li>A new review of the updated branch picks up changes to <code>.infiniview.yml</code>.</li>
-        <li>Unknown or stale scanner IDs in your snapshot are auto-reconciled against the current scanner manifest.</li>
+        <li>PR configuration comes from the base revision. Changing the file in the PR does not change its own review policy.</li>
+        <li><Link href="/safety#secrets">Repository secrets</Link> have separate access checks.</li>
+        <li>Check enabled scanner IDs against the <Link href="/scanners">scanner list</Link>.</li>
       </ul>
 
-      <h2 id="duration" className="anchor-target">Scan duration</h2>
-      <p>
-        The scan pipeline sets no fixed deadline from start to finish. A running scan is considered stale after 60 minutes without a progress update. Phase B, which runs analysis and testing, has a separate maximum wall-clock budget of 9 minutes (540,000 ms). Setup, finalization, and retries also contribute to elapsed time.
-      </p>
+      <Callout tone="info" title="Adaptive analysis">
+        The run has a maximum lifetime of one hour. Check the <Link href="/safety#egress">sandbox limits</Link> when diagnosing an interrupted test.
+      </Callout>
 
       <h2 id="live" className="anchor-target">
         Live progress
@@ -173,19 +216,14 @@ GET /api/scan-runs/{id}/progress  # one-shot status poll`}</code></pre>
       </table>
 
       <Callout tone="warn" title="Unsupported apps">
-        Infiniview v1 supports web applications, terminal user interfaces (TUIs), APIs, backend services, CLIs, packages, and libraries. A native-primary mobile or desktop target is blocked during preflight. The run records the reason. See <Link href="/github#unsupported">GitHub automation</Link>.
+        A target outside the supported scope can be blocked before a sandbox starts. See <Link href="/github#unsupported">Unsupported apps</Link>.
       </Callout>
-
-      <h2 id="stop" className="anchor-target">Stopping a scan and billing</h2>
-      <p>
-        On a live scan, choose <strong>Stop scan</strong> and confirm. Billing ends when Infiniview receives the stop request. Only model calls completed before that instant are billable. Calls still in flight at the cutoff incur no customer charge, even if they finish while the sandbox is shutting down.
-      </p>
 
       <h2 id="rerun" className="anchor-target">
         Reruns
       </h2>
       <p>
-        Choose <strong>Run again</strong> on the review, then inspect <strong>Environment</strong> on the scan for GitHub access, scanner coverage, and replay readiness — see <Link href="/trust">Trust &amp; readiness</Link>.
+        Rerun is offered from review detail when readiness says the repo is runnable. Readiness checks GitHub access, missing env-var signals, scanner gaps, and replay prerequisites. See <Link href="/trust">Trust &amp; readiness</Link>.
       </p>
     </DocPage>
   );

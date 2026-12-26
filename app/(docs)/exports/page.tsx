@@ -50,7 +50,7 @@ export default function ExportsPage() {
         Run CSV
       </h2>
       <p>
-        Exports the persisted findings for one owned scan run. On the scan, choose <strong>Export findings (CSV)</strong> when results are available.
+        Exports the persisted findings for one owned scan run. On the scan, choose <strong>Export findings (CSV)</strong> once the run reaches a terminal status (<code>completed</code>, <code>degraded</code>, <code>blocked</code>, or <code>failed</code>).
       </p>
       <pre><code>{`GET /api/scan-runs/{id}/csv
 # filename: infiniview-scan-run-{id}-findings.csv`}</code></pre>

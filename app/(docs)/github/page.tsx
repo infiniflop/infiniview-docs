@@ -22,8 +22,6 @@ export default function GithubPage() {
         { id: "debounce", title: "Push debounce", depth: 2 },
         { id: "ignored", title: "Ignored PRs", depth: 2 },
         { id: "commands", title: "Trusted commands", depth: 2 },
-        { id: "suspension", title: "Suspending the GitHub App", depth: 2 },
-        { id: "fix-prs", title: "Draft fix pull requests", depth: 2 },
         { id: "check", title: "Merge-blocking check", depth: 2 },
         { id: "unsupported", title: "Unsupported apps", depth: 2 },
       ]}
@@ -32,50 +30,50 @@ export default function GithubPage() {
         Events that can trigger
       </h2>
       <p>
-        Infiniview listens for <code>opened</code>, <code>synchronize</code>, and <code>ready_for_review</code> pull request events. Draft PRs are skipped until they’re marked ready for review. Comment commands are read from <code>issue_comment</code> events on PRs.
+        Infiniview listens for <code>opened</code>, <code>synchronize</code>, and <code>ready_for_review</code> pull request events. Draft PRs are skipped until they leave draft status. Comment commands are read from <code>issue_comment</code> events on PRs.
       </p>
       <pre><code>{`POST /api/github/webhook   # GitHub-signed webhook receiver`}</code></pre>
       <Callout tone="info">
-        The webhook receiver verifies the <code>X-Hub-Signature-256</code> HMAC signature and rejects unsigned requests. Deliveries are idempotent by <code>X-GitHub-Delivery</code>.
+        The webhook receiver verifies the <code>X-Hub-Signature-256</code> HMAC signature and rejects unsigned requests. Deliveries are idempotent by <code>X-GitHub-Delivery</code> and considered stale after 15 minutes.
       </Callout>
 
       <h2 id="scope" className="anchor-target">
         Auto-review scope
       </h2>
       <p>
-        In <strong>Settings → Automation → Repository auto-review</strong>, turn on each installed repository you want reviewed. Turning off the last enabled repository stops automatic reviews for that selection.
+        Settings can limit automation to specific repositories. Leaving the repo list empty means the installation can run with default settings against any installed repo.
       </p>
 
       <Callout tone="info">
-        The repository switches are saved per account. Use <strong>GitHub App</strong> in the same section to manage installation access.
+        Settings &gt; Repositories controls the auto-review allowlist. The list is per-installation, so different orgs see different scopes.
       </Callout>
 
       <h2 id="own-prs" className="anchor-target">
         Own PRs only
       </h2>
       <p>
-        With <strong>Only pull requests I open</strong> enabled, Infiniview checks whether your connected GitHub account authored the pull request and skips PRs by other authors. Useful for solo developers who only want to review their own work.
+        When enabled, Infiniview compares the pull request author to your connected GitHub username and skips PRs by other authors. Useful for solo developers who only want to review their own work.
       </p>
 
       <h2 id="debounce" className="anchor-target">
         Push debounce
       </h2>
       <p>
-        Under <strong>Rapid pushes</strong>, turn on <strong>Wait for pushes to stop before scanning</strong> to limit repeat scans on the same PR. A push can update queued work, and a push during a running scan can start a follow-up. Debounce is off by default, with a 10-minute default window when enabled. The window can be set to any value between 1 and 120 minutes.
+        <code>synchronize</code> events that land inside the configured debounce window are coalesced, so a burst of commits doesn’t start redundant scans. The window applies per PR. Defaults: debounce off, 10-minute window when enabled. The window can be set to any value between 1 and 120 minutes.
       </p>
 
       <h2 id="ignored" className="anchor-target">
         Ignored PRs
       </h2>
       <p>
-        <code>@infiniview ignore</code> stores an installation-level skip for that repo and pull request number. From then on, pull request events and <code>@infiniview review</code> comments on that PR no longer start a scan. There is currently no command or dashboard control to undo an ignore — to scan the branch anyway, create a review from the dashboard.
+        <code>@infiniview ignore</code> stores an installation-level skip for that repo and pull request number. Future synchronize events on that PR will not trigger auto-review until the suppression is cleared.
       </p>
 
       <h2 id="commands" className="anchor-target">
         Trusted commands
       </h2>
       <p>
-        Infiniview checks the commenter’s current repository permission on GitHub. These commands require <code>write</code>, <code>maintain</code>, or <code>admin</code> permission.
+        These commands require effective repository access of <code>write</code>, <code>maintain</code>, or <code>admin</code> permission. Comments from anyone else are ignored.
       </p>
 
       <table>
@@ -90,13 +88,13 @@ export default function GithubPage() {
             <td>
               <code>@infiniview review</code>
             </td>
-            <td>Starts a trusted manual PR scan. Still subject to the auto-review scope, own-PR filter, and ignored-PR rules above.</td>
+            <td>Starts a trusted manual PR scan.</td>
           </tr>
           <tr>
             <td>
               <code>@infiniview ignore</code>
             </td>
-            <td>Skips future scans for that repo + PR number. Cannot currently be undone.</td>
+            <td>Skips future auto-reviews for that repo + PR number.</td>
           </tr>
           <tr>
             <td>
@@ -107,31 +105,18 @@ export default function GithubPage() {
         </tbody>
       </table>
 
-      <h2 id="suspension" className="anchor-target">Suspending the GitHub App</h2>
-      <p>
-        Suspending the installation on GitHub stops its running scans and blocks new scans for the affected repositories, including manual scans and reruns. Unsuspend the installation on GitHub to start scans again.
-      </p>
-
-      <h2 id="fix-prs" className="anchor-target">Draft fix pull requests</h2>
-      <p>
-        Fix pull requests are opt-in per repository. On a code-review finding with a validated fix from a completed or degraded branch scan, open <strong>Draft fix pull request</strong>, enable <strong>Allow draft fix pull requests for</strong> the repository, and choose <strong>Open draft fix pull request</strong>. The GitHub App needs access to the repository.
-      </p>
-      <p>
-        The draft targets the scanned branch and contains the proposed change, a regression test, and a rollback note. Infiniview does not run the test or auto-merge the PR. Review the patch and run the test in CI before merging.
-      </p>
-
       <h2 id="check" className="anchor-target">
         Merge-blocking check
       </h2>
       <p>
-        For a PR scan, the check fails when the report contains a blocking <code>critical</code> or <code>high</code> finding after verification or sufficiently confident triage confirmation. Unconfirmed severe findings are capped at medium on the PR. A required failing check blocks merge. <code>medium</code>, <code>low</code>, and <code>info</code> findings are reported but non-blocking.
+        A <code>critical</code> or <code>high</code> finding fails the PR check. GitHub enforces the result when the repository requires that check. See <Link href="/workflow#diff">fast PR review</Link> for how the diff guides analysis.
       </p>
 
       <h2 id="unsupported" className="anchor-target">
         Unsupported apps
       </h2>
       <p>
-        Infiniview v1 supports web applications, terminal user interfaces (TUIs), APIs, backend services, CLIs, packages, and libraries. Native-primary mobile and desktop targets stop in preflight with a <code>blocked</code> run and a recorded reason. A PR check reported as <strong>Unsupported App</strong> has a neutral conclusion when there are no blocking findings. Coverage gaps from skipped runtime testing are tracked in <Link href="/trust">Trust &amp; readiness</Link>.
+        Web apps, APIs, backend services and libraries are eligible. Preflight can block native desktop and mobile apps, firmware and CLI-only projects. A supported web or service component in a mixed repository may still qualify. Check <Link href="/trust">coverage</Link> to see which runtime tests ran.
       </p>
     </DocPage>
   );

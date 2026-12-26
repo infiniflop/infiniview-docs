@@ -14,7 +14,7 @@
   --color-border-accent: #2a2e38;
   --color-text: #f4f5f1;
   --color-text-secondary: #9ca0ab;
-  --color-text-muted: #727682;
+  --color-text-muted: #838896;
   --color-lime: #d2fb5a;
   --color-lime-glow: rgba(210, 251, 90, 0.15);
   --color-red: #ff4d4d;
@@ -32,6 +32,7 @@
 }
 
 .light {
+  --color-lime: #48630b;
   --color-bg: #fafaf6;
   --color-bg-elevated: #f2f2ec;
   --color-bg-card: #ececdf;
@@ -40,7 +41,7 @@
   --color-border-accent: #c8c8b6;
   --color-text: #0c0d11;
   --color-text-secondary: #4d5159;
-  --color-text-muted: #7d818b;
+  --color-text-muted: #61656f;
 
   --background: #fafaf6;
   --foreground: #0c0d11;
@@ -48,25 +49,30 @@
   color-scheme: light;
 }
 
-.light .text-lime { color: #5e7c0f; }
 .light .text-amber { color: #a16207; }
 .light .text-cyan { color: #0369a1; }
 .light .text-red { color: #c43030; }
 .light .text-green { color: #15803d; }
 .light .text-teal { color: #0f766e; }
-.light .hover\:text-lime:hover { color: #5e7c0f; }
-
-.light ::selection {
-  background: var(--color-lime);
-  color: #07080b;
-}
 
 * {
   box-sizing: border-box;
 }
 
-html {
-  scroll-behavior: smooth;
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0s !important;
+  }
+}
+
+body:has(dialog:modal, [aria-controls="docs-navigation"][aria-expanded="true"]) {
+  overflow: hidden;
 }
 
 body {

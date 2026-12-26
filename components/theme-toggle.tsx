@@ -17,6 +17,8 @@ export function ThemeToggle() {
     document.documentElement.classList.toggle("light", next === "light");
     try {
       localStorage.setItem("theme", next);
+    } catch {}
+    try {
       document.cookie = `theme=${next};domain=.infiniview.dev;path=/;max-age=31536000;samesite=lax`;
     } catch {}
     setTheme(next);

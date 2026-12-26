@@ -27,13 +27,13 @@ export default function FindingsPage() {
       <h2 id="anatomy" className="anchor-target">
         Anatomy of a finding
       </h2>
-      <p>A finding records the issue and, where available, its supporting evidence:</p>
+      <p>Each persisted finding carries:</p>
       <ul>
         <li>Severity, category, confidence, exploitability, and source phase.</li>
         <li>Stable fingerprint, primary file, line range, scanner, and rule metadata.</li>
         <li>Title, description, attack path, affected files, evidence, and remediation guidance.</li>
         <li>Runtime replay, interaction replay, proof-of-concept, and bundle artifacts when present.</li>
-        <li>When available, a finding delta of <code>new</code>, <code>recurring</code>, or <code>regressed</code>. Fixed and suppressed counts appear in the run comparison.</li>
+        <li>Delta state: <code>new</code>, <code>recurring</code>, <code>regressed</code>, <code>fixed</code>, or <code>suppressed</code>.</li>
         <li>Repo-scoped or user-scoped suppression memory.</li>
       </ul>
 
@@ -53,13 +53,13 @@ export default function FindingsPage() {
             <td>
               <code>critical</code>
             </td>
-            <td>Can fail the PR check after verification or confirmed triage.</td>
+            <td>Fails the check. Required checks block merging.</td>
           </tr>
           <tr>
             <td>
               <code>high</code>
             </td>
-            <td>Can fail the PR check after verification or confirmed triage.</td>
+            <td>Fails the check. Required checks block merging.</td>
           </tr>
           <tr>
             <td>
@@ -77,19 +77,19 @@ export default function FindingsPage() {
             <td>
               <code>info</code>
             </td>
-            <td>Reported, non-blocking.</td>
+            <td>Reported, non-blocking. Excluded from the unique-vulnerabilities count on the dashboard overview.</td>
           </tr>
         </tbody>
       </table>
       <p>
-        A critical or high finding needs runtime verification or a confirmed triage verdict with confidence of at least 0.8 to fail the GitHub check. Unconfirmed severe findings appear at most as medium on the PR. A failing check blocks merge when required by the repository. Reviews shows the count of unique critical and high findings. Set the minimum severity persisted to findings via <Link href="/configuration">scan configuration</Link>’s severity threshold.
+        Set the minimum severity persisted to findings via <Link href="/configuration">scan configuration</Link>’s severity threshold.
       </p>
 
       <h2 id="delta" className="anchor-target">
         Delta state
       </h2>
       <p>
-        In History, Compare shows how findings changed against a comparable baseline. Partial scans are compared within their scope. The summary also counts fixes and suppressions.
+        Delta is computed against the previous successful scan on the same target. Each finding is exactly one of:
       </p>
       <table>
         <thead>
@@ -103,25 +103,25 @@ export default function FindingsPage() {
             <td>
               <code>new</code>
             </td>
-            <td>No matching earlier observation in the comparable scan history.</td>
+            <td>Fingerprint not seen on the prior scan.</td>
           </tr>
           <tr>
             <td>
               <code>recurring</code>
             </td>
-            <td>A matching observation was seen previously and has no confirmed intervening fix.</td>
+            <td>Same fingerprint as prior scan, comparable severity.</td>
           </tr>
           <tr>
             <td>
               <code>regressed</code>
             </td>
-            <td>A previously fixed observation was detected again.</td>
+            <td>Same fingerprint as prior scan, but severity or exploitability worsened.</td>
           </tr>
           <tr>
             <td>
               <code>fixed</code>
             </td>
-            <td>A prior observation is absent and the comparison has enough coverage to count it as fixed.</td>
+            <td>Present on the prior scan, absent on this one.</td>
           </tr>
           <tr>
             <td>
@@ -138,13 +138,13 @@ export default function FindingsPage() {
       <p>Each finding has one of three exploitability states:</p>
       <ul>
         <li>
-          <code>verified</code> — confirmed through runtime or interaction testing. Stronger than a static-only hit.
+          <code>verified</code> means the issue was confirmed through runtime or interaction testing. Stronger than a static-only hit.
         </li>
         <li>
-          <code>unverified</code> — reported by analysis but not confirmed runtime-side.
+          <code>unverified</code> means analysis found an issue without runtime confirmation.
         </li>
         <li>
-          <code>not_tested</code> — runtime testing didn’t reach this surface (for example, missing credentials, the app couldn’t be served, or the relevant runtime agent was disabled).
+          <code>not_tested</code> means runtime testing didn’t reach this surface (for example, missing credentials, the app couldn’t be served, or the relevant runtime agent was disabled).
         </li>
       </ul>
 
@@ -156,12 +156,10 @@ export default function FindingsPage() {
         Evidence & replay
       </h2>
       <p>
-        A verified finding offers <strong>Download proof bundle</strong>. Other findings offer <strong>Download evidence bundle</strong>. When a replay is present, choose <strong>Replay exploit</strong> or <strong>Replay test</strong>. The bundle packages identity, location, replay data, proof-of-concept variants, and expected behavior into a single export — useful for handing off to engineering or filing an issue.
+        Where applicable, a finding includes a replay artifact and a downloadable proof bundle. The bundle packages identity, location, replay data, proof-of-concept variants, and expected behavior into a single export, useful for handing off to engineering or filing an issue.
       </p>
       <pre><code>{`GET /api/security-findings/{id}/replay   # latest replay artifact
 GET /api/security-findings/{id}/bundle   # proof bundle`}</code></pre>
-
-      <p>To propose a code change with a regression test and rollback note, see <Link href="/github#fix-prs">Draft fix pull requests</Link>.</p>
 
       <h2 id="suppressions" className="anchor-target">
         Suppressions
@@ -169,14 +167,14 @@ GET /api/security-findings/{id}/bundle   # proof bundle`}</code></pre>
       <p>Suppressions are fingerprint-based:</p>
       <ul>
         <li>
-          <strong>Repo scope</strong> — hides the finding only for that repository.
+          <strong>Repo scope</strong> hides the finding only for that repository.
         </li>
         <li>
-          <strong>User scope</strong> — applies across that user’s matching findings, regardless of repo.
+          <strong>User scope</strong> applies across that user’s matching findings, regardless of repo.
         </li>
       </ul>
       <p>
-        A rule specific to the same observation takes precedence over a fingerprint-only rule. Among equally specific matches, newer rules take precedence. Manage active rules in <strong>Findings → Suppressed</strong>. Removing a rule leaves the historical finding intact.
+        When multiple suppressions match the same fingerprint, the most recent one wins. Deleting a suppression restores the finding presentation without touching history.
       </p>
       <pre><code>{`GET    /api/finding-suppressions          # paginated; max 100/page
 POST   /api/finding-suppressions          # { query, scope, reviewId?, scanRunId?, repoFullName? }

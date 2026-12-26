@@ -17,22 +17,24 @@ export const NAV: NavGroup[] = [
     label: "Get started",
     items: [
       { title: "Introduction", href: "/", description: "What Infiniview ships and how the docs are organized." },
-      { title: "Quickstart", href: "/quickstart", description: "Five steps from sign-in to your first scan results." },
-      { title: "Product surfaces", href: "/surfaces", description: "Reviews, Findings, History, Settings, and Search." },
+      { title: "Quickstart", href: "/quickstart", description: "Five steps from sign-in to your first proof bundle." },
+      { title: "Workspace", href: "/surfaces", description: "Reviews, Findings, History, Settings, themes and ⌘K." },
     ],
   },
   {
     label: "Operate",
     items: [
-      { title: "Scan workflow", href: "/workflow", description: "Scan phases, duration, stop-request billing, and reruns." },
-      { title: "GitHub automation", href: "/github", description: "PR scans, trusted commands, suspension, and draft fix pull requests." },
+      { title: "Scan workflow", href: "/workflow", description: "Tree-sitter, semantic graph, PR diffs and batched verification." },
+      { title: "GitHub automation", href: "/github", description: "PR scans, debounce, trusted commands, ignored PRs." },
       { title: "Configuration", href: "/configuration", description: "Dashboard defaults, repo overrides, frozen snapshots." },
+      { title: "Billing & plans", href: "/billing", description: "Free and Early Access plans, weekly scan allowance." },
     ],
   },
   {
     label: "Tooling",
     items: [
-      { title: "Scanners & agents", href: "/scanners", description: "Scanner catalog, runtime testing, and Quantum Readiness." },
+      { title: "Agent & sandbox safety", href: "/safety", description: "Agent-Trap, Daytona egress, secrets and encrypted setup hints." },
+      { title: "Scanners & agents", href: "/scanners", description: "Scanner coverage, interaction QA, visual checks and routes." },
     ],
   },
   {

@@ -19,8 +19,6 @@ security:
       - gitleaks
     disabled:
       - bandit
-    semgrep:
-      custom_rules: "security/rules.yml"
 
   severity_threshold: medium      # critical | high | medium | low | info
   exclude_paths:
@@ -30,11 +28,10 @@ security:
     - "generic.secrets.security.detected-generic-secret"
 
   runtime:
-    enabled_agents: [api-fuzzer]  # API Fuzzer in the dashboard
-    max_plans: 20                 # runtime plan limit, 1–100
-    wall_clock_timeout: 600000    # runtime setting in ms, 60000–3600000
-    per_agent_timeout: 300000     # ms; equivalent to 300s. Range: 10000–600000
-    evidence_detail: summary      # summary | full
+    max_plans: 20
+    wall_clock_timeout: 600000
+    per_agent_timeout: 300000
+    evidence_detail: summary
 `;
 
 export default function ConfigurationPage() {
@@ -49,6 +46,7 @@ export default function ConfigurationPage() {
         { id: "ranges", title: "Value ranges", depth: 2 },
         { id: "repo-config", title: "Repo configuration (.infiniview.yml)", depth: 2 },
         { id: "secrets", title: "Repo secrets", depth: 2 },
+        { id: "validation", title: "Validating .infiniview.yml", depth: 2 },
       ]}
     >
       <h2 id="model" className="anchor-target">
@@ -59,8 +57,8 @@ export default function ConfigurationPage() {
       </p>
       <ol>
         <li>Read the user’s saved dashboard configuration as the base.</li>
-        <li>For a branch scan, load the root <code>.infiniview.yml</code> from the selected revision. For a pull request, load it from the base commit. Validate the file against the version 1 schema before applying its overrides.</li>
-        <li>Persist the merged snapshot on the scan run — that snapshot governs the active scan.</li>
+        <li>For a manual scan, read the selected repository revision. For a PR, read the base commit’s <code>.infiniview.yml</code> so changes in the PR cannot set its own policy.</li>
+        <li>Apply the repository overrides and save the resulting snapshot on the run.</li>
       </ol>
 
       <Callout tone="info" title="Frozen snapshot">
@@ -71,7 +69,7 @@ export default function ConfigurationPage() {
         Dashboard configuration
       </h2>
       <p>
-        Open <strong>Settings → Scanning</strong> and edit <strong>Scan configuration</strong>. These settings are available to signed-in users in early access. Your changes apply to your account and scans still require access to the target repository. Choose <strong>Save</strong> to keep your changes.
+        Where available, account scan settings control scanner selection, severity thresholds, exclusions and runtime budgets.
       </p>
       <table>
         <thead>
@@ -82,33 +80,41 @@ export default function ConfigurationPage() {
         </thead>
         <tbody>
           <tr>
-            <td>Scanners</td>
+            <td>Enabled / disabled scanners</td>
             <td>
               Which static, dependency, secret, and IaC scanners run. See <Link href="/scanners">Scanners</Link> for the
               full list and which are default-enabled.
             </td>
           </tr>
           <tr>
-            <td>Threshold</td>
+            <td>Severity threshold</td>
             <td>
               Minimum severity persisted to findings. One of <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>.
             </td>
           </tr>
           <tr>
-            <td>Ignore findings in these paths</td>
-            <td>Repository-relative globs for paths whose findings should be ignored.</td>
+            <td>Exclude paths</td>
+            <td>Glob patterns suppressed before scanners process files.</td>
           </tr>
           <tr>
-            <td>Ignore these rules</td>
+            <td>Exclude rules</td>
             <td>Specific rule IDs ignored across enabled scanners.</td>
           </tr>
           <tr>
-            <td>Attack agents</td>
+            <td>Runtime agents</td>
             <td>Which runtime agents run during sandbox execution. The dashboard lists the agents available to your account.</td>
           </tr>
           <tr>
-            <td>Per-agent timeout (seconds)</td>
-            <td>Requested timeout per runtime agent, from 10 to 600 seconds. Execution remains bounded by the remaining phase budget.</td>
+            <td>Max plans</td>
+            <td>Cap on planning iterations per agent. Range 1–100.</td>
+          </tr>
+          <tr>
+            <td>Wall-clock timeout</td>
+            <td>Hard time budget for the run. Range 60–3600 seconds.</td>
+          </tr>
+          <tr>
+            <td>Per-agent timeout</td>
+            <td>Hard time budget per runtime agent. Range 10–600 seconds.</td>
           </tr>
           <tr>
             <td>Evidence detail</td>
@@ -120,14 +126,14 @@ export default function ConfigurationPage() {
       </table>
       <pre><code>{`GET /api/scan-config           # current saved configuration
 PUT /api/scan-config           # update dashboard defaults
-GET /api/settings              # automation preferences (Settings → Automation)
+GET /api/settings              # automation preferences (see GitHub & Settings)
 PUT /api/settings`}</code></pre>
 
       <h2 id="ranges" className="anchor-target">
         Value ranges
       </h2>
       <p>
-        The scan-config API uses seconds and YAML uses milliseconds. In YAML, <code>max_plans</code> limits runtime plans (1–100) and <code>wall_clock_timeout</code> can shorten Phase B. The platform caps Phase B at 9 minutes even if the file requests more. See <Link href="/workflow#duration">Scan duration</Link> for the whole-run behavior.
+        The dashboard accepts wall-clock and per-agent timeouts in seconds. <code>.infiniview.yml</code> uses milliseconds. The same numeric ranges apply on both sides:
       </p>
       <table>
         <thead>
@@ -159,20 +165,28 @@ PUT /api/settings`}</code></pre>
         Repo configuration (<code>.infiniview.yml</code>)
       </h2>
       <p>
-        Add <code>.infiniview.yml</code> at the repo root for scanner, threshold, exclusion, runtime-agent, timeout, plan, and evidence-detail overrides. Plan, timeout, and evidence-detail keys live under <code>security.runtime</code>. Repository settings override dashboard defaults within the owner’s allowed limits. The file can select owner-enabled agents and request a per-agent timeout up to the owner’s configured budget. Use scanner IDs from the current catalog. For Semgrep custom rules, specify a repository-relative YAML file, such as the one in the example.
+        Put <code>.infiniview.yml</code> at the repository root. This example selects three scanners and sets a ten-minute runtime budget. Omit a setting to inherit the account default.
       </p>
       <pre><code>{configExample}</code></pre>
-      <p>If the file is absent, dashboard defaults apply. Invalid configuration prevents the scan from starting. For this example, commit the custom Semgrep rule file and enable API Fuzzer in the owner’s scan settings.</p>
 
       <h2 id="secrets" className="anchor-target">
         Repo secrets
       </h2>
       <p>
-        In <strong>Settings → Environment variables</strong>, choose <strong>Add Environment Variable</strong> to save a value for a repository. Use limited-permission staging credentials. Values are encrypted at rest with AES-256-GCM. Listing endpoints return key names and metadata only — values are never returned.
+        Save repository variables in Settings. Values are encrypted at rest with AES-256-GCM. The listing returns names and metadata only. New entries default to sensitive. Review <Link href="/safety#secrets">private runtime restrictions</Link> before relying on a variable during setup.
       </p>
       <pre><code>{`GET    /api/repo-secrets
 POST   /api/repo-secrets       # { repoFullName, key, value }
 DELETE /api/repo-secrets       # { id }`}</code></pre>
+
+      <h2 id="validation" className="anchor-target">
+        Validating <code>.infiniview.yml</code>
+      </h2>
+      <p>
+        Check the YAML syntax, use <code>version: 1</code> and compare enabled scanner IDs
+        with the <Link href="/scanners">scanner list</Link>. An unknown enabled scanner ID can
+        prevent a scan from starting. For a PR, check the file on the base revision.
+      </p>
     </DocPage>
   );
 }

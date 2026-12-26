@@ -20,7 +20,7 @@ const faqs = [
     q: "Which severities block merge?",
     a: (
       <>
-        Critical and high findings can fail the PR check after runtime verification or sufficiently confident triage confirmation. Required checks can block merge. <code>medium</code>, <code>low</code>, and <code>info</code> are reported but non-blocking. See <Link href="/findings#severity">Severity &amp; merge blocking</Link>.
+        <code>critical</code> and <code>high</code> findings cause the PR check to fail. <code>medium</code>, <code>low</code>, and <code>info</code> are reported but non-blocking. See <Link href="/findings#severity">Severity &amp; merge blocking</Link>.
       </>
     ),
   },
@@ -36,7 +36,7 @@ const faqs = [
     q: "What apps does Infiniview support?",
     a: (
       <>
-        Web applications, terminal user interfaces (TUIs), APIs, backend services, CLIs, packages, and libraries. Native-primary mobile and desktop apps are blocked during preflight. Browser interaction testing requires a browser-accessible surface.
+        Web applications, backend services, APIs and libraries. Browser interaction tests need a reachable UI. See <Link href="/github#unsupported">target limits</Link>.
       </>
     ),
   },
@@ -44,7 +44,7 @@ const faqs = [
     q: "How do suppressions work?",
     a: (
       <>
-        Suppressions are fingerprint-based. <strong>Repo</strong> scope hides the finding only for that repository. <strong>User</strong> scope applies across that user’s matching findings, regardless of repo. An observation-specific match takes precedence over a fingerprint-only rule. Deleting a rule preserves finding history.
+        Suppressions are fingerprint-based. <strong>Repo</strong> scope hides the finding only for that repository. <strong>User</strong> scope applies across that user’s matching findings, regardless of repo. When multiple suppressions match the same fingerprint, the most recent one wins. Deleting the suppression restores the finding presentation without touching history.
       </>
     ),
   },
@@ -52,7 +52,7 @@ const faqs = [
     q: "Where should I configure secrets?",
     a: (
       <>
-        Open <strong>Settings → Environment variables</strong> and choose <strong>Add Environment Variable</strong>. Select the repository and use a limited-permission staging credential. See <Link href="/configuration#secrets">Repo secrets</Link>.
+        Use <Link href="/configuration#secrets">repository variables in Settings</Link>. Sensitive values are restricted to eligible private application runs.
       </>
     ),
   },
@@ -65,10 +65,18 @@ const faqs = [
     ),
   },
   {
+    q: "Which configuration applies to a PR?",
+    a: (
+      <>
+        Infiniview reads the file from the base commit. A change to the file in the PR cannot change the policy for that review.
+      </>
+    ),
+  },
+  {
     q: "Why didn’t Infiniview scan my pull request?",
     a: (
       <>
-        Most common reasons: the PR is still in draft, the GitHub App is suspended or the repository is switched off in Automation, Only pull requests I open is enabled and the PR was opened by another author, the PR was previously ignored with <code>@infiniview ignore</code>, or the synchronize event landed inside the push debounce window.
+        Most common reasons: the PR is still in draft, the repo isn’t in the auto-review allowlist, own-PR-only is enabled and the PR was opened by another author, the PR was previously ignored with <code>@infiniview ignore</code>, or the synchronize event landed inside the push debounce window.
       </>
     ),
   },
@@ -76,7 +84,7 @@ const faqs = [
     q: "Who can run @infiniview commands?",
     a: (
       <>
-        GitHub users with effective <code>write</code>, <code>maintain</code>, or <code>admin</code> permission. Comments from anyone else are ignored.
+        Users with <code>write</code>, <code>maintain</code>, or <code>admin</code> permission. Comments from anyone else are ignored.
       </>
     ),
   },
@@ -89,18 +97,10 @@ const faqs = [
     ),
   },
   {
-    q: "When does billing stop?",
-    a: <>Billing ends when the stop request arrives. Only model calls completed before that point are billable. Calls still in flight are excluded. See <Link href="/workflow#stop">Stopping a scan and billing</Link>.</>,
-  },
-  {
-    q: "Can a scan open a fix pull request?",
-    a: <>Enable draft fix pull requests for the repository and request one from an eligible finding. The draft includes a regression test and rollback instructions. You decide whether to merge. See <Link href="/github#fix-prs">Draft fix pull requests</Link>.</>,
-  },
-  {
     q: "How long do scans take?",
     a: (
       <>
-        There is no fixed end-to-end scan timeout. A running scan becomes stale after 60 minutes without progress. Phase B has a 9-minute budget. See <Link href="/workflow#duration">Scan workflow</Link> for how these limits apply.
+        Scan duration depends on setup, scope and runtime testing. The maximum run lifetime is one hour.
       </>
     ),
   },
@@ -108,7 +108,7 @@ const faqs = [
     q: "Can I run Infiniview on private repositories?",
     a: (
       <>
-        Yes. Grant the GitHub App access to the private repository when you install or manage it on GitHub.
+        Yes. Grant the GitHub App access to the private repositories you want it to review.
       </>
     ),
   },
@@ -116,7 +116,7 @@ const faqs = [
     q: "How are repo secrets stored?",
     a: (
       <>
-        Encrypted at rest with AES-256-GCM. Listing endpoints return key names and metadata only — values are never returned. Saved variables are scoped to the repository. Sandboxes are ephemeral and torn down at the end of each run.
+        Infiniview encrypts values at rest with AES-256-GCM. The listing returns names and metadata. See <Link href="/safety#secrets">how access works</Link>.
       </>
     ),
   },
@@ -124,15 +124,23 @@ const faqs = [
     q: "Does Infiniview support monorepos?",
     a: (
       <>
-        Yes. When starting a review, open <strong>Options → Scan only these paths</strong> to limit reported findings to specific paths. Leave the field empty for a full repository scan.
+        Yes. Select files or directories to limit which findings are reported. Shared code outside those paths can still supply context. See <Link href="/trust#scope">partial scope</Link>.
       </>
     ),
   },
   {
-    q: "Can I run Infiniview from CI without the GitHub App?",
+    q: "Do I need the GitHub App?",
     a: (
       <>
-        GitHub pull request events and commands require the GitHub App. The dashboard review API uses a signed-in session. For agent integrations in development, see <Link href="/auth">agent authentication</Link> and <Link href="/agents#reviews">public-repository scans</Link>.
+        For automatic PR reviews, install the GitHub App. For a manual review, connect GitHub and select a repository you can access in Reviews. For agent integrations in development, see <Link href="/auth">agent authentication</Link> and <Link href="/agents#reviews">public-repository scans</Link>.
+      </>
+    ),
+  },
+  {
+    q: "What happens when pricing launches?",
+    a: (
+      <>
+        Early Access accounts move to Free automatically. Both <Link href="/billing">plans</Link> include five scans per week.
       </>
     ),
   },
@@ -140,7 +148,7 @@ const faqs = [
     q: "Can I see the full list of changes between two scans?",
     a: (
       <>
-        Yes. <code>GET /api/scan-runs/{`{id}`}/compare</code> returns baseline counts plus delta movement (new, recurring, regressed, fixed, suppressed) for the run versus the previous successful scan on the same target. In <strong>History</strong>, choose <strong>Compare</strong> on a run to open <strong>Compared with its baseline run</strong>.
+        Yes. <code>GET /api/scan-runs/{`{id}`}/compare</code> returns baseline counts plus delta movement (new, recurring, regressed, fixed, suppressed) for the run versus the previous successful scan on the same target. The dashboard&rsquo;s Compare panel renders the same data.
       </>
     ),
   },

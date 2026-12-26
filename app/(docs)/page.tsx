@@ -4,8 +4,6 @@ import {
   FileCode2,
   GitBranch,
   Layers3,
-  Search,
-  Shield,
   ShieldAlert,
 } from "lucide-react";
 import { DocPage } from "@/components/doc-page";
@@ -15,32 +13,22 @@ const surfaces = [
   {
     icon: FileCode2,
     title: "Reviews",
-    body: "Open a review to see its scans. Open latest scan leads to the findings and run details.",
+    body: "Default dashboard view for recent reviews, selected review detail, story insights, readiness, and reruns.",
   },
   {
     icon: ShieldAlert,
     title: "Findings",
-    body: "Search open findings by title, file, or rule. Filter by Severity, Verification, or Since earlier scans, or open the Suppressed tab.",
-  },
-  {
-    icon: Shield,
-    title: "Settings → Scanning",
-    body: "Choose scanners and attack agents, set a severity threshold and exclusions, and configure runtime policy.",
-  },
-  {
-    icon: GitBranch,
-    title: "Settings",
-    body: "GitHub auto-review repos, own-PR filtering, push debounce, encrypted repo secrets, and completion emails.",
+    body: "Backlog across reviews with severity, source, exploitability, delta, category, suppression, and search filters.",
   },
   {
     icon: Layers3,
     title: "History",
-    body: "Choose Compare on a run to see phase durations, changes from its baseline, coverage gaps, and recommendations.",
+    body: "Run timeline with phase durations, scanner coverage, compare counts, trust score, gaps, and recommendations.",
   },
   {
-    icon: Search,
-    title: "Search",
-    body: "Press Cmd+K or Ctrl+K to find a review, finding, or workspace page.",
+    icon: GitBranch,
+    title: "Settings",
+    body: "Manage GitHub automation, repository variables and your weekly scan allowance.",
   },
 ];
 
@@ -79,41 +67,41 @@ export default function IntroPage() {
         What is Infiniview
       </h2>
       <p>
-        Infiniview is a security review platform that takes a repository, builds and runs it in a sandbox, and combines static analysis, dependency audits, secret detection, IaC scanning, and runtime agents into one stream of evidence. Each review can accumulate multiple scan runs; each run persists severity, fingerprints, locations, replay artifacts, delta state, and suppression memory so you can decide what to fix without re-deriving context.
+        Infiniview reviews code changes and checks web apps, services, APIs and libraries. A review groups runs for the same target. Open a run to see what changed, which checks ran and what evidence supports each finding.
       </p>
       <p>
-        Use the dashboard or a GitHub pull request to start a review. For programmatic access in development, see <Link href="/agents">agent interfaces</Link>. Settings can live in the dashboard, the repo&rsquo;s <code>.infiniview.yml</code>, or both — repo config wins for overlapping fields, and every scan run freezes the merged settings into a snapshot so changing settings mid-run never affects the active run.
+        Start from the dashboard or a GitHub pull request. Each run keeps a <Link href="/configuration">configuration snapshot</Link> so you can see which settings applied.
       </p>
 
       <Callout tone="info">
-        These docs cover scan triggers, GitHub automation, scanner and agent configuration, findings, evidence, exports, and the API contract. Infiniview is currently in <strong>early access</strong>. v1 covers web applications, terminal user interfaces (TUIs), APIs, backend services, CLIs, packages, and libraries. Firmware receives source review. Native GUI applications, including mobile, desktop, and game-engine apps, are outside v1 scope.
+        Infiniview is in early access. See <Link href="/billing">Billing &amp; plans</Link> for the weekly scan allowance.
       </Callout>
 
       <h2 id="capabilities" className="anchor-target">
         What Infiniview ships
       </h2>
       <p>
-        Five capabilities make up a scan. The target determines which checks apply. Each run reports its coverage.
+        The target and available evidence determine which checks can run. Review the <Link href="/trust">coverage gaps</Link> before drawing conclusions.
       </p>
       <ul>
         <li>
-          <strong>Code review</strong> — reviews changed code for correctness, maintainability, and security-sensitive logic.
+          <strong>Code review</strong> checks changed code for correctness, maintainability, and security-sensitive logic.
         </li>
         <li>
-          <strong>Security analysis</strong> — combines static analysis, dependency audits, secret detection, and configuration review across 26 scanners.
+          <strong>Security analysis</strong> combines static analysis, dependency audits, secret detection, and configuration review across 26 scanners.
         </li>
         <li>
-          <strong>Runtime verification</strong> — confirms high-confidence findings against the running application when a safe test target is available.
+          <strong>Runtime verification</strong> confirms high-confidence findings against the running application when a safe test target is available.
         </li>
         <li>
-          <strong>Browser interaction testing</strong> — exercises reachable user flows and records evidence for broken or risky behavior.
+          <strong>Browser interaction testing</strong> exercises reachable user flows and records evidence for broken or risky behavior.
         </li>
         <li>
-          <strong>Evidence packages</strong> — collects reproducible context, affected locations, and remediation guidance for confirmed issues.
+          <strong>Evidence packages</strong> collect reproducible context, affected locations, and remediation guidance for confirmed issues.
         </li>
       </ul>
       <p>
-        On pull requests, a runtime-verified or triage-confirmed critical or high finding can fail the GitHub check. Repository rules determine whether that check blocks merge. See <Link href="/findings#severity">Severity &amp; merge blocking</Link>.
+        A <Link href="/github#check">GitHub check</Link> can block a merge when required by repository rules. See <Link href="/safety">Agent &amp; sandbox safety</Link> for how runs handle untrusted content and customer secrets.
       </p>
 
       <h2 id="how-the-docs-are-organized" className="anchor-target">
@@ -133,7 +121,10 @@ export default function IntroPage() {
           <strong>Findings &amp; proof</strong> explains evidence shape, trust scoring, readiness, and exports.
         </li>
         <li>
-          <strong>Reference</strong> contains the API reference, troubleshooting guide, glossary, and operator FAQ.
+          <strong>Agent access</strong> covers <Link href="/auth">agent authentication</Link> and the <Link href="/agents">agent interfaces</Link> in development for early access.
+        </li>
+        <li>
+          <strong>Reference</strong> contains the dashboard API contract and the operator FAQ.
         </li>
       </ul>
 
@@ -141,7 +132,7 @@ export default function IntroPage() {
         Product surfaces
       </h2>
       <p>
-        The dashboard is split into a small number of named surfaces. Most operator tasks happen in one of these — the rest of the docs assume you&rsquo;ve seen them.
+        Use <kbd>⌘K</kbd> to search the <Link href="/surfaces">workspace</Link>. Its four destinations are available in both light and dark themes.
       </p>
       <div className="not-prose grid gap-px border border-border bg-border sm:grid-cols-2">
         {surfaces.map((s) => (
@@ -164,10 +155,10 @@ export default function IntroPage() {
           <Link href="/workflow">Scan workflow</Link> for the trigger-to-proof lifecycle and what the snapshot freezes.
         </li>
         <li>
-          <Link href="/github">GitHub automation</Link> for PR triggers, installation suspension, and opt-in draft fix pull requests.
+          <Link href="/github">GitHub automation</Link> for PR triggers, debounce, and trusted bot commands.
         </li>
         <li>
-          <Link href="/scanners#quantum-readiness">Quantum Readiness</Link> for cryptographic exposure, and <Link href="/workflow#stop">Stopping a scan and billing</Link> for the model-call cutoff.
+          <Link href="/api">API reference</Link> if you&rsquo;re scripting around the dashboard.
         </li>
       </ul>
     </DocPage>
