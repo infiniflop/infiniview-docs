@@ -14,7 +14,7 @@ export default function QuickstartPage() {
     <DocPage
       href="/quickstart"
       title="Quickstart"
-      description="Five steps from sign-in to your first proof bundle. None of these require code changes — they just connect Infiniview to a repository and read its findings."
+      description="Connect GitHub, start your first review and inspect the evidence."
       toc={[
         { id: "before-you-start", title: "Before you start", depth: 2 },
         { id: "1-sign-in", title: "1. Sign in", depth: 2 },
@@ -29,11 +29,11 @@ export default function QuickstartPage() {
         Before you start
       </h2>
       <p>
-        You need a GitHub account and admin or push permission on at least one repository you want Infiniview to review. Public and private repositories both work. Draft pull requests are skipped automatically until they&rsquo;re marked ready for review.
+        You need a GitHub account and admin or push permission on at least one repository you want Infiniview to review. Public and private repositories both work. Draft pull requests are skipped automatically.
       </p>
 
       <Callout tone="info">
-        Trusted commands (<code>@infiniview review</code>, <code>@infiniview ignore</code>, <code>@infiniview help</code>) require owner, member, or collaborator status on the repository, or <code>write</code>, <code>maintain</code>, or <code>admin</code> permission. Comments from other roles are ignored.
+        Trusted commands (<code>@infiniview review</code>, <code>@infiniview ignore</code>, <code>@infiniview help</code>) require <code>write</code>, <code>maintain</code>, or <code>admin</code> permission. Comments from other roles are ignored.
       </Callout>
 
       <h2 id="1-sign-in" className="anchor-target">
@@ -57,7 +57,7 @@ DELETE /api/github/disconnect   # remove the connection`}</code></pre>
         3. Install the Infiniview GitHub App
       </h2>
       <p>
-        Install the app on the repositories you want auto-reviewed. Auto-review can be scoped to specific repos in <Link href="/configuration">Configuration</Link>; leaving the repo list empty lets the installation run with default settings against any installed repository.
+        Install the app on the repositories you want auto-reviewed. Auto-review can be scoped to specific repos in <Link href="/github#scope">Settings</Link>. Leaving the repo list empty lets the installation run with default settings against any installed repository.
       </p>
 
       <h2 id="4-run-scan" className="anchor-target">
@@ -69,7 +69,7 @@ DELETE /api/github/disconnect   # remove the connection`}</code></pre>
           <strong>Dashboard:</strong> from Reviews, choose a repo and branch. Infiniview creates the review and starts its first scan run.
         </li>
         <li>
-          <strong>Pull request:</strong> open a PR (or move it from draft to ready). The auto-review rules in Configuration decide whether Infiniview runs.
+          <strong>Pull request:</strong> open a PR or take it out of draft. The auto-review rules in Settings decide whether Infiniview runs.
         </li>
         <li>
           <strong>Comment:</strong> post <code>@infiniview review</code> on a PR you&rsquo;re trusted on to create or rerun the PR review.
@@ -84,21 +84,21 @@ DELETE /api/github/disconnect   # remove the connection`}</code></pre>
       </p>
       <ul>
         <li>
-          <strong>Findings</strong> — backlog of issues with severity, source, exploitability, delta, and suppression filters.
+          <strong>Findings</strong> shows a backlog of issues with severity, source, exploitability, delta, and suppression filters.
         </li>
         <li>
-          <strong>Compare</strong> — answers what changed against the prior scan: new, regressed, fixed, recurring, suppressed.
+          <strong>Compare</strong> answers what changed against the prior scan: new, regressed, fixed, recurring, suppressed.
         </li>
         <li>
-          <strong>Trust</strong> — explains run quality: verification mix, skipped scanners, replay readiness, coverage gaps.
+          <strong>Trust</strong> explains run quality: verification mix, skipped scanners, replay readiness, coverage gaps.
         </li>
         <li>
-          <strong>Readiness</strong> — flags rerun blockers: GitHub access, missing env-var signals, replay prerequisites.
+          <strong>Readiness</strong> flags rerun blockers: GitHub access, missing env-var signals, replay prerequisites.
         </li>
       </ul>
 
       <Callout tone="ok" title="Done">
-        At this point you have a review, its first scan run, a backlog, and a proof bundle endpoint per finding. Anything else is tuning.
+        Before closing the review, check for skipped tests. Open a finding to see whether a replay or proof bundle is available.
       </Callout>
 
       <h2 id="next" className="anchor-target">
@@ -106,13 +106,13 @@ DELETE /api/github/disconnect   # remove the connection`}</code></pre>
       </h2>
       <ul>
         <li>
-          <Link href="/configuration">Configuration</Link> — tune scanners, severity threshold, exclusions, and runtime agents.
+          <Link href="/configuration">Configuration</Link> explains how to tune scanners, severity threshold, exclusions, and runtime agents.
         </li>
         <li>
-          <Link href="/github">GitHub automation</Link> — limit auto-review scope, debounce pushes, control who can trigger.
+          <Link href="/github">GitHub automation</Link> covers scope, push debounce and trusted commands.
         </li>
         <li>
-          <Link href="/findings">Findings &amp; evidence</Link> — what each finding carries and how suppressions work.
+          <Link href="/findings">Findings &amp; evidence</Link> explains what each finding carries and how suppressions work.
         </li>
       </ul>
     </DocPage>

@@ -19,8 +19,6 @@ security:
       - gitleaks
     disabled:
       - bandit
-    semgrep:
-      custom_rules: "security/rules"
 
   severity_threshold: medium      # critical | high | medium | low | info
   exclude_paths:
@@ -30,12 +28,10 @@ security:
     - "generic.secrets.security.detected-generic-secret"
 
   runtime:
-    enabled_agents: []            # see Security configuration in the dashboard
-
-max_plans: 20                     # 1–100
-wall_clock_timeout: 600000        # ms; equivalent to 600s. API range: 60000–3600000
-per_agent_timeout: 300000         # ms; equivalent to 300s. API range: 10000–600000
-evidence_detail: summary          # summary | full
+    max_plans: 20
+    wall_clock_timeout: 600000
+    per_agent_timeout: 300000
+    evidence_detail: summary
 `;
 
 export default function ConfigurationPage() {
@@ -61,8 +57,8 @@ export default function ConfigurationPage() {
       </p>
       <ol>
         <li>Read the user’s saved dashboard configuration as the base.</li>
-        <li>If <code>.infiniview.yml</code> exists at repo root, deep-merge it on top.</li>
-        <li>Persist the merged snapshot on the scan run — that snapshot governs the active scan.</li>
+        <li>For a manual scan, read the selected repository revision. For a PR, read the base commit’s <code>.infiniview.yml</code> so changes in the PR cannot set its own policy.</li>
+        <li>Apply the repository overrides and save the resulting snapshot on the run.</li>
       </ol>
 
       <Callout tone="info" title="Frozen snapshot">
@@ -73,7 +69,7 @@ export default function ConfigurationPage() {
         Dashboard configuration
       </h2>
       <p>
-        Lives under <strong>Security</strong>. Controls which scanners and runtime agents run, the severity threshold, exclusion lists, and the time and plan budgets.
+        Where available, account scan settings control scanner selection, severity thresholds, exclusions and runtime budgets.
       </p>
       <table>
         <thead>
@@ -169,7 +165,7 @@ PUT /api/settings`}</code></pre>
         Repo configuration (<code>.infiniview.yml</code>)
       </h2>
       <p>
-        Add <code>.infiniview.yml</code> at the repo root for scanner, threshold, exclusion, runtime-agent, timeout, plan, and evidence-detail overrides. Repo config wins for overlapping fields. Unknown or retired scanner IDs are auto-reconciled against the current scanner manifest at trigger time.
+        Put <code>.infiniview.yml</code> at the repository root. This example selects three scanners and sets a ten-minute runtime budget. Omit a setting to inherit the account default.
       </p>
       <pre><code>{configExample}</code></pre>
 
@@ -177,7 +173,7 @@ PUT /api/settings`}</code></pre>
         Repo secrets
       </h2>
       <p>
-        Configure encrypted secrets under <strong>Settings &gt; Environment Secrets</strong>, or persist new env vars from the scan launcher. Values are encrypted at rest with AES-256-GCM and decrypted server-side only when injected into the sandbox at scan time. Listing endpoints return key names and metadata only — values are masked.
+        Save repository variables in Settings. Values are encrypted at rest with AES-256-GCM. The listing returns names and metadata only. New entries default to sensitive. Review <Link href="/safety#secrets">private runtime restrictions</Link> before relying on a variable during setup.
       </p>
       <pre><code>{`GET    /api/repo-secrets
 POST   /api/repo-secrets       # { repoFullName, key, value }
@@ -187,12 +183,10 @@ DELETE /api/repo-secrets       # { id }`}</code></pre>
         Validating <code>.infiniview.yml</code>
       </h2>
       <p>
-        The validation endpoint is unauthenticated, so you can call it from CI before committing. It returns parse errors, unknown keys, and any threshold or scanner-name violations.
+        Check the YAML syntax, use <code>version: 1</code> and compare enabled scanner IDs
+        with the <Link href="/scanners">scanner list</Link>. An unknown enabled scanner ID can
+        prevent a scan from starting. For a PR, check the file on the base revision.
       </p>
-      <pre><code>{`POST /api/validate-infiniview-yml
-Content-Type: application/json
-
-{ "yaml": "version: 1\\n…" }    # → { "valid": true, "errors": [] }`}</code></pre>
     </DocPage>
   );
 }

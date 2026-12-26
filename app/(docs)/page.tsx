@@ -4,8 +4,6 @@ import {
   FileCode2,
   GitBranch,
   Layers3,
-  Search,
-  Shield,
   ShieldAlert,
 } from "lucide-react";
 import { DocPage } from "@/components/doc-page";
@@ -23,24 +21,14 @@ const surfaces = [
     body: "Backlog across reviews with severity, source, exploitability, delta, category, suppression, and search filters.",
   },
   {
-    icon: Shield,
-    title: "Security",
-    body: "Scanner, runtime-agent, threshold, exclude-list, timeout, max-plan, and evidence-detail configuration.",
+    icon: Layers3,
+    title: "History",
+    body: "Run timeline with phase durations, scanner coverage, compare counts, trust score, gaps, and recommendations.",
   },
   {
     icon: GitBranch,
     title: "Settings",
-    body: "GitHub auto-review repos, own-PR filtering, push debounce, encrypted repo secrets, and completion emails.",
-  },
-  {
-    icon: Layers3,
-    title: "Scan history",
-    body: "Run timeline with phase durations, scanner coverage, compare counts, trust score, gaps, and recommendations.",
-  },
-  {
-    icon: Search,
-    title: "Command palette",
-    body: "Cmd+K navigation across reviews, findings, settings, security configuration, scan history, and finding detail.",
+    body: "Manage GitHub automation, repository variables and your weekly scan allowance.",
   },
 ];
 
@@ -79,41 +67,41 @@ export default function IntroPage() {
         What is Infiniview
       </h2>
       <p>
-        Infiniview is a security review platform that takes a repository, builds and runs it in a sandbox, and combines static analysis, dependency audits, secret detection, IaC scanning, and runtime agents into one stream of evidence. Each review can accumulate multiple scan runs; each run persists severity, fingerprints, locations, replay artifacts, delta state, and suppression memory so you can decide what to fix without re-deriving context.
+        Infiniview reviews code changes and checks web apps, services, APIs and libraries. A review groups runs for the same target. Open a run to see what changed, which checks ran and what evidence supports each finding.
       </p>
       <p>
-        You operate the product through the dashboard or directly from GitHub pull requests. Settings can live in the dashboard, the repo&rsquo;s <code>.infiniview.yml</code>, or both — repo config wins for overlapping fields, and every scan run freezes the merged settings into a snapshot so changing settings mid-run never affects the active run.
+        Start from the dashboard or a GitHub pull request. Each run keeps a <Link href="/configuration">configuration snapshot</Link> so you can see which settings applied.
       </p>
 
       <Callout tone="info">
-        These docs cover scan triggers, GitHub automation, scanner and agent configuration, findings, evidence, exports, and the API contract. Infiniview is currently in <strong>public beta</strong>.
+        Infiniview is in early access. See <Link href="/billing">Billing &amp; plans</Link> for the weekly scan allowance.
       </Callout>
 
       <h2 id="capabilities" className="anchor-target">
         What Infiniview ships
       </h2>
       <p>
-        Five capabilities make up a scan. Every run can use all five — coverage on any one is reported back so you can read trust at a glance.
+        The target and available evidence determine which checks can run. Review the <Link href="/trust">coverage gaps</Link> before drawing conclusions.
       </p>
       <ul>
         <li>
-          <strong>Code review</strong> — reviews changed code for correctness, maintainability, and security-sensitive logic.
+          <strong>Code review</strong> checks changed code for correctness, maintainability, and security-sensitive logic.
         </li>
         <li>
-          <strong>Security analysis</strong> — combines static analysis, dependency audits, secret detection, and configuration review across 25 scanners.
+          <strong>Security analysis</strong> combines static analysis, dependency audits, secret detection, and configuration review across 26 scanners.
         </li>
         <li>
-          <strong>Runtime verification</strong> — confirms high-confidence findings against the running application when a safe test target is available.
+          <strong>Runtime verification</strong> confirms high-confidence findings against the running application when a safe test target is available.
         </li>
         <li>
-          <strong>Browser interaction testing</strong> — exercises reachable user flows and records evidence for broken or risky behavior.
+          <strong>Browser interaction testing</strong> exercises reachable user flows and records evidence for broken or risky behavior.
         </li>
         <li>
-          <strong>Evidence packages</strong> — collects reproducible context, affected locations, and remediation guidance for confirmed issues.
+          <strong>Evidence packages</strong> collect reproducible context, affected locations, and remediation guidance for confirmed issues.
         </li>
       </ul>
       <p>
-        On pull requests, scans post a check whose <strong>critical</strong> and <strong>high</strong> severity findings block merge. <strong>Medium</strong>, <strong>low</strong>, and <strong>info</strong> are reported but non-blocking.
+        A <Link href="/github#check">GitHub check</Link> can block a merge when required by repository rules. See <Link href="/safety">Agent &amp; sandbox safety</Link> for how runs handle untrusted content and customer secrets.
       </p>
 
       <h2 id="how-the-docs-are-organized" className="anchor-target">
@@ -141,7 +129,7 @@ export default function IntroPage() {
         Product surfaces
       </h2>
       <p>
-        The dashboard is split into a small number of named surfaces. Most operator tasks happen in one of these — the rest of the docs assume you&rsquo;ve seen them.
+        Use <kbd>⌘K</kbd> to search the <Link href="/surfaces">workspace</Link>. Its four destinations are available in both light and dark themes.
       </p>
       <div className="not-prose grid gap-px border border-border bg-border sm:grid-cols-2">
         {surfaces.map((s) => (

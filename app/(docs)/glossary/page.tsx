@@ -18,7 +18,7 @@ const entries: Entry[] = [
     term: "Review",
     body: (
       <>
-        The user-facing product object for a given repo and target — usually a branch or a pull request. A review accumulates one or more <strong>scan runs</strong> over its lifetime and is what you open, rerun, delete, or archive.
+        The user-facing product object for a given repo and target, usually a branch or a pull request. A review accumulates one or more <strong>scan runs</strong> over its lifetime and is what you open, rerun, delete, or archive.
       </>
     ),
   },
@@ -50,7 +50,7 @@ const entries: Entry[] = [
     term: "Severity",
     body: (
       <>
-        One of <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>. <code>critical</code> and <code>high</code> block PR merges; the rest are reported but non-blocking. <code>info</code> is excluded from the unique-vulnerabilities counter on the overview.
+        One of <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>. <code>critical</code> and <code>high</code> fail the PR check. A required check can block merging. <code>info</code> is excluded from the unique-vulnerabilities counter on the overview.
       </>
     ),
   },
@@ -74,7 +74,7 @@ const entries: Entry[] = [
     term: "Source phase",
     body: (
       <>
-        The pipeline phase that produced a finding — static analysis, dependency audit, secrets, IaC, code review, runtime verification, or interaction testing.
+        The pipeline phase that produced a finding, such as static analysis, dependency audit, secrets, IaC, code review, runtime verification, or interaction testing.
       </>
     ),
   },
@@ -90,7 +90,7 @@ const entries: Entry[] = [
     term: "Trust gap",
     body: (
       <>
-        A typed reason a scan&rsquo;s coverage is reduced. Today: <code>scanner_skipped</code>, <code>runtime_not_tested</code>, <code>replay_unavailable</code>, and <code>degraded</code>. Each gap names the affected tool or capability.
+        A typed reason a scan&rsquo;s coverage is reduced. Today: <code>scanner_skipped</code>, <code>runtime_not_tested</code>, <code>replay_unavailable</code>, <code>partial_scope</code> and <code>degraded</code>. Each gap names the affected tool or capability.
       </>
     ),
   },
@@ -130,7 +130,7 @@ const entries: Entry[] = [
     term: "Scanner",
     body: (
       <>
-        A specific named tool that produces findings — for example, Semgrep, Gitleaks, Trivy, OSV Scanner. Each scanner is enabled by default or opt-in; see <Link href="/scanners">Scanners &amp; agents</Link>.
+        A specific named tool that produces findings, for example, Semgrep, Gitleaks, Trivy, OSV Scanner. Each scanner is enabled by default or opt-in; see <Link href="/scanners">Scanners &amp; agents</Link>.
       </>
     ),
   },
@@ -138,7 +138,7 @@ const entries: Entry[] = [
     term: "Runtime agent",
     body: (
       <>
-        A capability that exercises the running application inside the sandbox — verification probes, interaction testing, exploit confirmation. Specific agents are listed in the Security dashboard and may be tier-gated.
+        A component that checks a running application in the sandbox. The available checks depend on the target and configuration.
       </>
     ),
   },
@@ -162,7 +162,7 @@ const entries: Entry[] = [
     term: "Replay artifact",
     body: (
       <>
-        Reproducible evidence captured for a runtime or interaction finding — request payloads, response bodies, navigation traces. Linked from the finding detail page and downloadable via the replay endpoint.
+        Reproducible evidence captured for a runtime or interaction finding, such as request payloads, response bodies or navigation traces. Linked from the finding detail page and downloadable via the replay endpoint.
       </>
     ),
   },
@@ -194,7 +194,7 @@ const entries: Entry[] = [
     term: "Trusted command",
     body: (
       <>
-        A PR comment beginning with <code>@infiniview</code>. Acted on only when posted by an owner, member, or collaborator with <code>write</code>, <code>maintain</code>, or <code>admin</code> permission.
+        A PR comment beginning with <code>@infiniview</code>. Acted on only when posted by someone with <code>write</code>, <code>maintain</code>, or <code>admin</code> permission.
       </>
     ),
   },
@@ -218,7 +218,7 @@ const entries: Entry[] = [
     term: "Unsupported app",
     body: (
       <>
-        A repository the sandbox can&rsquo;t build and serve as a browser web app. The PR check completes neutrally instead of returning a misleading pass.
+        A project outside the <Link href="/github#unsupported">supported target scope</Link>. A web app that fails to start is a separate setup issue.
       </>
     ),
   },
@@ -229,7 +229,7 @@ export default function GlossaryPage() {
     <DocPage
       href="/glossary"
       title="Glossary"
-      description="The terminology Infiniview uses across the dashboard, GitHub integration, and API — in one short reference."
+      description="The terminology Infiniview uses across the dashboard, GitHub integration, and API."
       toc={[]}
     >
       <p>
