@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -15,6 +15,7 @@ export function MobileToc({ items }: { items: TocItem[] }) {
     <div className="border border-border">
       <button
         type="button"
+        aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
         className="flex w-full items-center justify-between px-4 py-3 font-mono text-[10.5px] uppercase tracking-[0.18em] text-text-muted"
       >
@@ -48,31 +49,64 @@ export function MobileToc({ items }: { items: TocItem[] }) {
 
 export function OnThisPage({ items }: { items: TocItem[] }) {
   const [active, setActive] = useState<string | null>(items[0]?.id ?? null);
+  const nav = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    if (items.length === 0) return;
+    if (!nav.current) return;
     const elements = items
       .map((it) => document.getElementById(it.id))
       .filter((el): el is HTMLElement => !!el);
     if (elements.length === 0) return;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible[0]) setActive(visible[0].target.id);
-      },
-      { rootMargin: "-30% 0px -60% 0px", threshold: [0, 1] },
-    );
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+    let anchors: { id: string; top: number }[] = [];
+    let bottom = 0;
+
+    function update() {
+      if (!anchors.length) return;
+      const y = Math.round(window.scrollY);
+      if (y >= bottom) {
+        // Several headings can share the last reachable scroll position.
+        const hash = location.hash.slice(1);
+        const target = anchors.find((a) => a.top >= bottom && a.id === hash);
+        const fallback = bottom > 0 ? anchors[anchors.length - 1] : anchors[0];
+        setActive((target ?? fallback).id);
+        return;
+      }
+      setActive(anchors.findLast((a) => a.top <= y)?.id ?? anchors[0].id);
+    }
+
+    function measure() {
+      if (!nav.current?.offsetWidth) {
+        anchors = [];
+        return;
+      }
+      bottom = document.documentElement.scrollHeight - window.innerHeight;
+      anchors = elements.map((el) => {
+        const margin = parseFloat(getComputedStyle(el).scrollMarginTop);
+        const top = el.getBoundingClientRect().top + window.scrollY - margin;
+        return { id: el.id, top: Math.round(top) };
+      });
+      update();
+    }
+
+    const observer = new ResizeObserver(measure);
+    observer.observe(document.body);
+    observer.observe(nav.current);
+    window.addEventListener("resize", measure);
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("hashchange", update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("hashchange", update);
+    };
   }, [items]);
 
   if (items.length === 0) return null;
 
   return (
-    <nav aria-label="On this page" className="text-[12.5px]">
+    <nav ref={nav} aria-label="On this page" className="text-[12.5px]">
       <div className="mb-3 font-mono text-[10.5px] uppercase tracking-[0.18em] text-text-muted">
         On this page
       </div>
@@ -81,6 +115,7 @@ export function OnThisPage({ items }: { items: TocItem[] }) {
           <li key={item.id}>
             <a
               href={`#${item.id}`}
+              aria-current={active === item.id ? "location" : undefined}
               data-depth={item.depth ?? 2}
               className={cn(
                 "toc-link",
