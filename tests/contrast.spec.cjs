@@ -40,7 +40,7 @@ for (const colorScheme of ["light", "dark"]) {
       await checkContrast(labels.last());
     }
     await checkContrast(page.getByText("Adaptive analysis", { exact: true }));
-    await checkContrast(page.getByText("Unsupported apps", { exact: true }));
+    await checkContrast(page.locator("article span").filter({ hasText: /^Unsupported apps$/ }));
     await page.goto(new URL("/quickstart", origin).href);
     await checkContrast(page.getByText("Done", { exact: true }));
   });

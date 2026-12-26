@@ -132,7 +132,7 @@ const faqs = [
     q: "Do I need the GitHub App?",
     a: (
       <>
-        For automatic PR reviews, install the GitHub App. For a manual review, connect GitHub and select a repository you can access in Reviews.
+        For automatic PR reviews, install the GitHub App. For a manual review, connect GitHub and select a repository you can access in Reviews. For agent integrations in development, see <Link href="/auth">agent authentication</Link> and <Link href="/agents#reviews">public-repository scans</Link>.
       </>
     ),
   },

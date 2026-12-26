@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { OnThisPage, MobileToc, type TocItem } from "./on-this-page";
 import { Pager } from "./pager";
-import { FLAT_NAV, NAV } from "./nav-config";
+import { FLAT_NAV, markdownHref, NAV } from "./nav-config";
 
 export function DocPage({
   href,
@@ -73,6 +73,9 @@ export function DocPage({
         <Pager href={href} />
 
         <div className="mt-10 border-t border-border pt-6 font-mono text-[10.5px] uppercase tracking-[0.16em] text-text-muted">
+          <a href={markdownHref(href)} rel="alternate" type="text/markdown" className="mr-5 hover:text-lime">
+            Markdown
+          </a>
           <a
             href={`https://github.com/infiniflop/infiniview-docs/edit/main/${editPath}`}
             target="_blank"

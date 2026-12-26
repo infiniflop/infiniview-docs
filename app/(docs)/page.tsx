@@ -121,6 +121,9 @@ export default function IntroPage() {
           <strong>Findings &amp; proof</strong> explains evidence shape, trust scoring, readiness, and exports.
         </li>
         <li>
+          <strong>Agent access</strong> covers <Link href="/auth">agent authentication</Link> and the <Link href="/agents">agent interfaces</Link> in development for early access.
+        </li>
+        <li>
           <strong>Reference</strong> contains the dashboard API contract and the operator FAQ.
         </li>
       </ul>

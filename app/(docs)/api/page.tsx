@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { DocPage } from "@/components/doc-page";
 import { Callout } from "@/components/callout";
 
@@ -136,6 +137,9 @@ export default function ApiPage() {
       description="Selected dashboard endpoints. Authentication uses the dashboard session unless noted."
       toc={toc}
     >
+      <p>
+        For the versioned agent API and OpenAPI discovery, see <Link href="/agents#discovery">agent interfaces</Link>.
+      </p>
       <Callout tone="info">
         Authentication uses the dashboard session unless an endpoint is explicitly marked otherwise. The GitHub webhook receiver verifies signatures from GitHub and rejects anything else. Rate limits are per-user per bucket. All annotated rate limits use the format <code>N/Ws</code> (N requests per W seconds).
       </Callout>

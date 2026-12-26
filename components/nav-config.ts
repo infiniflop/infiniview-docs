@@ -46,9 +46,16 @@ export const NAV: NavGroup[] = [
     ],
   },
   {
+    label: "Agent access",
+    items: [
+      { title: "Agent authentication", href: "/auth", description: "Resource discovery, user-claimed registration, and invitations." },
+      { title: "Agent interfaces", href: "/agents", description: "Remote MCP, REST, WebMCP, approvals, and per-agent limits." },
+    ],
+  },
+  {
     label: "Reference",
     items: [
-      { title: "API contracts", href: "/api", description: "REST API endpoints for scans, findings, config, and more." },
+      { title: "API reference", href: "/api", description: "REST API endpoints for scans, findings, config, and more." },
       { title: "Troubleshooting", href: "/troubleshooting", description: "Common scan issues and how to resolve them." },
       { title: "Glossary", href: "/glossary", description: "Definitions for the terminology used across the docs." },
       { title: "Operator FAQ", href: "/faq", description: "Common questions about scans, findings, and configuration." },
@@ -57,6 +64,10 @@ export const NAV: NavGroup[] = [
 ];
 
 export const FLAT_NAV: NavItem[] = NAV.flatMap((g) => g.items);
+
+export function markdownHref(href: string) {
+  return `${href === "/" ? "/index" : href}.md`;
+}
 
 export function getPager(href: string) {
   const i = FLAT_NAV.findIndex((it) => it.href === href);
