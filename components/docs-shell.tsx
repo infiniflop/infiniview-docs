@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Topbar } from "./topbar";
 import { Sidebar } from "./sidebar";
@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 
 export function DocsShell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
 
   useEffect(() => {
@@ -15,28 +16,49 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
   }, [pathname]);
 
   useEffect(() => {
-    if (open) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
+    if (!open) return;
+
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    const closeOnDesktop = () => {
+      if (desktop.matches) setOpen(false);
+    };
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key !== "Escape" || event.isComposing || event.defaultPrevented) return;
+      if (document.querySelector("dialog:modal")) return;
+      setOpen(false);
+      toggleRef.current?.focus();
     }
+
+    closeOnDesktop();
+    desktop.addEventListener("change", closeOnDesktop);
+    window.addEventListener("keydown", onKeyDown);
     return () => {
-      document.body.style.overflow = "";
+      desktop.removeEventListener("change", closeOnDesktop);
+      window.removeEventListener("keydown", onKeyDown);
     };
   }, [open]);
 
   return (
     <>
-      <Topbar onMobileNavToggle={() => setOpen((o) => !o)} />
+      <Topbar
+        mobileNavOpen={open}
+        toggleRef={toggleRef}
+        onMobileNavToggle={() => setOpen((o) => !o)}
+      />
       <div className="mx-auto grid max-w-[1480px] grid-cols-1 px-4 md:px-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-10">
         <aside
+          id="docs-navigation"
           className={cn(
             "fixed inset-y-0 left-0 z-30 w-[280px] border-r border-border bg-bg pt-[calc(var(--topbar-h)+8px)] transition-transform lg:sticky lg:top-[var(--topbar-h)] lg:z-0 lg:h-[calc(100vh-var(--topbar-h))] lg:w-auto lg:translate-x-0 lg:border-r-0 lg:bg-transparent lg:pt-6",
-            open ? "translate-x-0" : "-translate-x-full lg:translate-x-0",
+            open ? "translate-x-0" : "invisible -translate-x-full lg:visible lg:translate-x-0",
           )}
         >
           <div className="h-full px-4 lg:pr-6 lg:pl-0">
-            <Sidebar onNavigate={() => setOpen(false)} />
+            <Sidebar
+              key={open ? "drawer" : "sidebar"}
+              autoFocus={open}
+              onNavigate={() => setOpen(false)}
+            />
           </div>
         </aside>
 
@@ -49,10 +71,10 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
           />
         )}
 
-        <main className="min-w-0 py-10 md:py-14">{children}</main>
+        <main inert={open} className="min-w-0 py-10 md:py-14">{children}</main>
       </div>
 
-      <footer className="border-t border-border">
+      <footer inert={open} className="border-t border-border">
         <div className="mx-auto flex max-w-[1480px] flex-col gap-4 px-4 py-6 sm:flex-row sm:flex-wrap sm:items-center md:px-6">
           <div className="flex items-center gap-2.5">
             <span className="brand-mark" />

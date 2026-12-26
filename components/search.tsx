@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search, ArrowRight, CornerDownLeft } from "lucide-react";
 import { FLAT_NAV, NAV } from "./nav-config";
@@ -40,7 +40,7 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(0);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
   const results = useMemo(() => {
@@ -53,72 +53,66 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
     );
   }, [query]);
 
-  const navigate = useCallback(
-    (href: string) => {
-      onClose();
-      router.push(href);
-    },
-    [onClose, router],
-  );
+  function navigate(href: string) {
+    onClose();
+    router.push(href);
+  }
 
-  useEffect(() => {
-    setSelected(0);
-  }, [query]);
-
-  useEffect(() => {
-    inputRef.current?.focus();
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current!;
+    dialog.showModal();
+    return () => dialog.close();
   }, []);
 
   useEffect(() => {
-    const el = listRef.current?.children[selected] as HTMLElement | undefined;
+    const el = listRef.current?.children[selected];
     el?.scrollIntoView({ block: "nearest" });
-  }, [selected]);
+  }, [selected, results]);
 
-  useEffect(() => {
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        onClose();
-      } else if (e.key === "ArrowDown") {
-        e.preventDefault();
-        setSelected((s) => Math.min(s + 1, results.length - 1));
-      } else if (e.key === "ArrowUp") {
-        e.preventDefault();
-        setSelected((s) => Math.max(s - 1, 0));
-      } else if (e.key === "Enter" && results[selected]) {
-        e.preventDefault();
-        navigate(results[selected].href);
-      }
+  function onInputKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.nativeEvent.isComposing || results.length === 0) return;
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setSelected((s) => Math.min(s + 1, results.length - 1));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setSelected((s) => Math.max(s - 1, 0));
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      navigate(results[selected].href);
     }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onClose, results, selected, navigate]);
+  }
 
   const groupForItem = (href: string) =>
     NAV.find((g) => g.items.some((it) => it.href === href))?.label ?? "";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-[min(20vh,160px)]">
-      <button
-        type="button"
-        aria-label="Close search"
-        onClick={onClose}
-        className="fixed inset-0 bg-bg/80 backdrop-blur-[4px]"
-      />
-      <div className="relative w-full max-w-[560px] mx-4 border border-border bg-bg-elevated shadow-2xl shadow-black/40">
-        <div className="flex items-center border-b border-border px-4">
+    <dialog
+      ref={dialogRef}
+      aria-label="Search docs"
+      onCancel={onClose}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 mx-auto mt-[min(20dvh,160px)] w-[calc(100%-2rem)] max-w-[560px] bg-transparent text-text shadow-2xl shadow-black/40 backdrop:bg-bg/80 backdrop:backdrop-blur-[4px]"
+    >
+      <div className="border border-border bg-bg-elevated">
+        <div className="flex items-center border-b border-border pl-4 pr-16">
           <Search className="h-4 w-4 shrink-0 text-text-muted" />
           <input
-            ref={inputRef}
+            aria-label="Search docs"
             type="text"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setSelected(0);
+            }}
+            onKeyDown={onInputKeyDown}
             placeholder="Search docs..."
-            className="h-12 flex-1 bg-transparent px-3 text-[15px] text-text placeholder:text-text-muted outline-none"
+            className="h-12 min-w-0 flex-1 bg-transparent px-3 text-[15px] text-text placeholder:text-text-muted outline-none"
           />
-          <kbd className="text-[10px]">ESC</kbd>
         </div>
-        <div ref={listRef} className="scroll-area max-h-[360px] overflow-y-auto py-2">
+        <div ref={listRef} className="scroll-area max-h-[min(360px,calc(80dvh-4rem))] overflow-y-auto py-2">
           {results.length === 0 ? (
             <div className="px-4 py-8 text-center font-mono text-[12px] text-text-muted">
               No results for &ldquo;{query}&rdquo;
@@ -130,6 +124,7 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
                 type="button"
                 onClick={() => navigate(item.href)}
                 onMouseEnter={() => setSelected(i)}
+                onFocus={() => setSelected(i)}
                 data-selected={selected === i}
                 className="flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors data-[selected=true]:bg-bg-card"
               >
@@ -154,7 +149,10 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
             ))
           )}
         </div>
+        <button type="button" aria-label="Close search" onClick={onClose} className="absolute right-4 top-3">
+          <kbd className="text-[10px]">ESC</kbd>
+        </button>
       </div>
-    </div>
+    </dialog>
   );
 }

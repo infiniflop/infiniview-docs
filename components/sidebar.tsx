@@ -6,7 +6,10 @@ import { useMemo, useState } from "react";
 import { NAV } from "./nav-config";
 import { cn } from "@/lib/utils";
 
-export function Sidebar({ onNavigate }: { onNavigate?: () => void } = {}) {
+export function Sidebar({ autoFocus, onNavigate }: {
+  autoFocus: boolean;
+  onNavigate: () => void;
+}) {
   const pathname = usePathname();
   const [query, setQuery] = useState("");
 
@@ -27,6 +30,8 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void } = {}) {
     <div className="flex h-full flex-col">
       <div className="px-1 pb-3 lg:hidden">
         <input
+          autoFocus={autoFocus}
+          aria-label="Filter docs"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Filter docs"
@@ -48,6 +53,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void } = {}) {
                       <Link
                         href={item.href}
                         onClick={onNavigate}
+                        aria-current={active ? "page" : undefined}
                         data-active={active}
                         className={cn("docs-nav-link")}
                       >
