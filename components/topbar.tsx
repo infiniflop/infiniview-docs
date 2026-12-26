@@ -6,7 +6,11 @@ import { APP_URL, MARKETING_URL } from "./nav-config";
 import { SearchDesktopTrigger, SearchMobileTrigger, SearchDialog } from "./search";
 import { ThemeToggle } from "./theme-toggle";
 
-export function Topbar({ onMobileNavToggle }: { onMobileNavToggle: () => void }) {
+export function Topbar({ mobileNavOpen, onMobileNavToggle, toggleRef }: {
+  mobileNavOpen: boolean;
+  onMobileNavToggle: () => void;
+  toggleRef: React.Ref<HTMLButtonElement>;
+}) {
   const [mac, setMac] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
 
@@ -43,24 +47,6 @@ export function Topbar({ onMobileNavToggle }: { onMobileNavToggle: () => void })
           </span>
         </a>
 
-        <div className="ml-auto flex items-center gap-2 lg:hidden">
-          <ThemeToggle />
-          <SearchMobileTrigger onClick={() => setSearchOpen(true)} />
-          <button
-            type="button"
-            aria-label="Toggle navigation"
-            onClick={onMobileNavToggle}
-            className="flex h-8 w-8 items-center justify-center border border-border text-text-secondary"
-          >
-            <span className="sr-only">Menu</span>
-            <span className="relative block h-3 w-4">
-              <span className="absolute inset-x-0 top-0 h-px bg-current" />
-              <span className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-current" />
-              <span className="absolute inset-x-0 bottom-0 h-px bg-current" />
-            </span>
-          </button>
-        </div>
-
         <div className="hidden lg:block flex-1 max-w-[420px] ml-auto">
           <SearchDesktopTrigger mac={mac} onClick={() => setSearchOpen(true)} />
         </div>
@@ -74,8 +60,30 @@ export function Topbar({ onMobileNavToggle }: { onMobileNavToggle: () => void })
           >
             github
           </a>
-          <ThemeToggle />
         </nav>
+
+        <div className="ml-auto flex items-center gap-2 lg:ml-0">
+          <ThemeToggle />
+          <div className="flex items-center gap-2 lg:hidden">
+            <SearchMobileTrigger onClick={() => setSearchOpen(true)} />
+            <button
+              type="button"
+              ref={toggleRef}
+              aria-expanded={mobileNavOpen}
+              aria-controls="docs-navigation"
+              aria-label="Toggle navigation"
+              onClick={onMobileNavToggle}
+              className="flex h-8 w-8 items-center justify-center border border-border text-text-secondary"
+            >
+              <span className="sr-only">Menu</span>
+              <span className="relative block h-3 w-4">
+                <span className="absolute inset-x-0 top-0 h-px bg-current" />
+                <span className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-current" />
+                <span className="absolute inset-x-0 bottom-0 h-px bg-current" />
+              </span>
+            </button>
+          </div>
+        </div>
 
         <a
           href={APP_URL}
