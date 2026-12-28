@@ -628,8 +628,8 @@ packages:
       vue-router:
         optional: true
 
-  baseline-browser-mapping@2.10.31:
-    resolution: {integrity: sha512-MujYO3eP72uvmSE0i4wltsodRfIpZATP3jvzRNRGGxgzId7aVocVJJV3nf01qnzzKFGxQVC9bpWxl5cjxTr/7Q==}
+  baseline-browser-mapping@2.11.46:
+    resolution: {integrity: sha512-Jk24mGVzPSBapc3c6BQYCfVl0utM/TSF2m45rv7N751py9N6Xyfu+gDyAXEUxxREstjLmpCgHq4ucYuQaP9BQQ==}
     engines: {node: '>=6.0.0'}
     hasBin: true
 
@@ -1209,7 +1209,7 @@ snapshots:
       next: 16.5.2(@types/node@26.4.1)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       react: 19.2.8
 
-  baseline-browser-mapping@2.10.31: {}
+  baseline-browser-mapping@2.11.46: {}
 
   caniuse-lite@1.0.30001793: {}
 
@@ -1294,7 +1294,7 @@ snapshots:
       '@next/env': 16.5.2
       '@next/safe-image-optimization': 0.0.5
       '@swc/helpers': 0.5.24
-      baseline-browser-mapping: 2.10.31
+      baseline-browser-mapping: 2.11.46
       caniuse-lite: 1.0.30001793
       postcss: 8.5.23
       react: 19.2.8
