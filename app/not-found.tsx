@@ -1,6 +1,9 @@
 import Link from "next/link";
 
-export const metadata = { title: "Page not found" };
+export const metadata = {
+  title: "Page not found | Infiniview Docs",
+  description: "This documentation page could not be found. Return to the Infiniview guides.",
+};
 
 export default function NotFound() {
   return (

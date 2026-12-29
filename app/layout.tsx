@@ -1,3 +1,4 @@
+import { icons, origin } from "@/lib/metadata";
 import type { Metadata } from "next";
 import { Inter_Tight, JetBrains_Mono } from "next/font/google";
 import { cn } from "@/lib/utils";
@@ -16,23 +17,13 @@ const jetbrains = JetBrains_Mono({
   weight: ["400", "500", "600"],
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: "Infiniview Docs",
-    template: "%s | Infiniview Docs",
-  },
-  description:
-    "Current product documentation for launching scans, configuring GitHub automation, reviewing findings, and exporting proof from Infiniview.",
-  metadataBase: new URL("https://docs.infiniview.dev"),
-  openGraph: {
-    type: "website",
-    siteName: "Infiniview Docs",
-    locale: "en_US",
-  },
-  twitter: {
-    card: "summary_large_image",
-  },
+export const viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fafaf6" },
+    { media: "(prefers-color-scheme: dark)", color: "#07080b" },
+  ],
 };
+export const metadata: Metadata = { metadataBase: new URL(origin), icons };
 
 const themeInitScript = `(function(){
   var theme;

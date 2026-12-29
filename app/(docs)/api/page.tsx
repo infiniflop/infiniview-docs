@@ -1,13 +1,13 @@
-import type { Metadata } from "next";
+import { docMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { DocPage } from "@/components/doc-page";
 import { Callout } from "@/components/callout";
 
-export const metadata: Metadata = {
-  title: "API reference",
-  description:
-    "Dashboard routes for reviews, scan runs, findings and account settings.",
-};
+export const metadata = docMetadata(
+  "/api",
+  "API reference for scans and findings",
+  "Look up dashboard endpoints for repository access, reviews, scan runs, findings and account settings.",
+);
 
 type Endpoint = { method: string; path: string; note?: string };
 type Group = { id: string; title: string; intro?: string; endpoints: Endpoint[] };

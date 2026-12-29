@@ -1,13 +1,13 @@
-import type { Metadata } from "next";
+import { docMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { DocPage } from "@/components/doc-page";
 import { Callout } from "@/components/callout";
 
-export const metadata: Metadata = {
-  title: "Scan workflow",
-  description:
-    "Follow a scan from its trigger through code analysis, sandbox testing and evidence review.",
-};
+export const metadata = docMetadata(
+  "/workflow",
+  "Repository scans from start to finish",
+  "Follow a scan from the initial trigger through code analysis, sandbox testing and evidence review.",
+);
 
 const phases = [
   {

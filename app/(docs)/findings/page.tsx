@@ -1,13 +1,13 @@
-import type { Metadata } from "next";
+import { docMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { DocPage } from "@/components/doc-page";
 import { Callout } from "@/components/callout";
 
-export const metadata: Metadata = {
-  title: "Findings & evidence",
-  description:
-    "Each finding carries enough context to decide without guessing: identity, location, evidence, replay, delta, and suppression state.",
-};
+export const metadata = docMetadata(
+  "/findings",
+  "Review findings and inspect evidence",
+  "Each finding carries enough context to decide without guessing: identity, location, evidence, replay, delta, and suppression state.",
+);
 
 export default function FindingsPage() {
   return (

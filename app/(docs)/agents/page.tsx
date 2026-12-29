@@ -1,8 +1,12 @@
-import type { Metadata } from "next";
+import { docMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { DocPage } from "@/components/doc-page";
 
-export const metadata: Metadata = { title: "Agent interfaces" };
+export const metadata = docMetadata(
+  "/agents",
+  "Agent interfaces, approvals and limits",
+  "Compare MCP, REST and WebMCP access, request a public repository review and learn which actions require human approval.",
+);
 
 export default function AgentsPage() {
   return (

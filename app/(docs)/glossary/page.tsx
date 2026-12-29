@@ -1,12 +1,12 @@
-import type { Metadata } from "next";
+import { docMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { DocPage } from "@/components/doc-page";
 
-export const metadata: Metadata = {
-  title: "Glossary",
-  description:
-    "Definitions for the terminology Infiniview uses across the dashboard, GitHub integration, and API.",
-};
+export const metadata = docMetadata(
+  "/glossary",
+  "Glossary of scan and review terms",
+  "Look up terms used in Infiniview reviews, GitHub automation, scan results and the API.",
+);
 
 type Entry = {
   term: string;

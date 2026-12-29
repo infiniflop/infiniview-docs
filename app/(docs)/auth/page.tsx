@@ -1,8 +1,12 @@
-import type { Metadata } from "next";
+import { docMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { DocPage } from "@/components/doc-page";
 
-export const metadata: Metadata = { title: "Agent authentication" };
+export const metadata = docMetadata(
+  "/auth",
+  "Authenticate and authorize an agent",
+  "Find the authorization server, claim a registered agent and choose what it can do on your behalf.",
+);
 
 export default function AuthPage() {
   return (

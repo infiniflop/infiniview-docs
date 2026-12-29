@@ -59,7 +59,7 @@ for (const group of NAV) {
     if (files.has(name)) throw new Error("Duplicate Markdown path: " + name);
     const body = renderMarkdown(props);
     files.set(name, body);
-    links.push(`- [${item.title}](${origin}/${name}): ${item.description}`);
+    links.push(`- [${item.title}](${origin}/${name}): ${item.href === "/safety" ? "Agent safety, sandbox traffic and repository secrets." : item.description}`);
     full.push(body.trimEnd());
   }
   sections.push("## " + group.label + "\n\n" + links.join("\n"));

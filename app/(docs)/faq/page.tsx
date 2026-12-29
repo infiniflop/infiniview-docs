@@ -1,11 +1,12 @@
-import type { Metadata } from "next";
+import { docMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { DocPage } from "@/components/doc-page";
 
-export const metadata: Metadata = {
-  title: "Operator FAQ",
-  description: "Short answers for real scan decisions.",
-};
+export const metadata = docMetadata(
+  "/faq",
+  "FAQs about scans and verified findings",
+  "Find answers about verified findings, severity levels, merge decisions and scan coverage.",
+);
 
 const faqs = [
   {

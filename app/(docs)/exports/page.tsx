@@ -1,12 +1,12 @@
-import type { Metadata } from "next";
+import { docMetadata } from "@/lib/metadata";
 import { DocPage } from "@/components/doc-page";
 import { Callout } from "@/components/callout";
 
-export const metadata: Metadata = {
-  title: "Exports & proof bundles",
-  description:
-    "CSV exports, replay artifacts, and proof bundles produce the handoff artifacts you need to triage outside the dashboard.",
-};
+export const metadata = docMetadata(
+  "/exports",
+  "Export findings and proof bundles",
+  "CSV exports, replay artifacts, and proof bundles produce the handoff artifacts you need to triage outside the dashboard.",
+);
 
 const csvColumns = [
   "findingId",
