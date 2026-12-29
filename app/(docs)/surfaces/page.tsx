@@ -1,8 +1,11 @@
-import type { Metadata } from "next";
+import { docMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { DocPage } from "@/components/doc-page";
 
-export const metadata: Metadata = { title: "Workspace" };
+export const metadata = docMetadata(
+  "/surfaces",
+  "Find reviews, filter findings, compare past runs and change repository settings from the Infiniview dashboard.",
+);
 
 export default function SurfacesPage() {
   return (

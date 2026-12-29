@@ -1,13 +1,12 @@
-import type { Metadata } from "next";
+import { docMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { DocPage } from "@/components/doc-page";
 import { Callout } from "@/components/callout";
 
-export const metadata: Metadata = {
-  title: "Troubleshooting",
-  description:
-    "Common scan issues and the fastest way to resolve them. Diagnose triggers, degraded runs, missing findings, and rerun blockers.",
-};
+export const metadata = docMetadata(
+  "/troubleshooting",
+  "Diagnose missed triggers, incomplete runs and missing findings. Check what prevents a rerun and how to resolve it.",
+);
 
 export default function TroubleshootingPage() {
   return (

@@ -1,13 +1,12 @@
-import type { Metadata } from "next";
+import { docMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { DocPage } from "@/components/doc-page";
 import { Callout } from "@/components/callout";
 
-export const metadata: Metadata = {
-  title: "GitHub automation",
-  description:
-    "PR scans obey repo access and operator intent. When Infiniview triggers, debounces, or skips.",
-};
+export const metadata = docMetadata(
+  "/github",
+  "Learn which GitHub events start a scan, when Infiniview skips a pull request and how to group rapid pushes.",
+);
 
 export default function GithubPage() {
   return (

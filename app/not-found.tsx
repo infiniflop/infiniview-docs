@@ -1,6 +1,10 @@
+import { docMetadata } from "@/lib/metadata";
 import Link from "next/link";
 
-export const metadata = { title: "Page not found" };
+export const metadata = docMetadata(
+  "/404",
+  "This guide is missing. Infiniview reviews pull requests and tests supported apps in a sandbox. Browse the docs to configure scans and interpret findings.",
+);
 
 export default function NotFound() {
   return (

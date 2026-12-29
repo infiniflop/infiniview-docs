@@ -1,13 +1,12 @@
-import type { Metadata } from "next";
+import { docMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { DocPage } from "@/components/doc-page";
 import { Callout } from "@/components/callout";
 
-export const metadata: Metadata = {
-  title: "Configuration",
-  description:
-    "Dashboard defaults, repo overrides, frozen snapshots. Configure once, override per-repo when needed.",
-};
+export const metadata = docMetadata(
+  "/configuration",
+  "Set dashboard defaults, override them for a repository and check which configuration a scan used.",
+);
 
 const configExample = `version: 1
 

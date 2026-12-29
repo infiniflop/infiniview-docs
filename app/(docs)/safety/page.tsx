@@ -1,8 +1,11 @@
-import type { Metadata } from "next";
+import { docMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { DocPage } from "@/components/doc-page";
 
-export const metadata: Metadata = { title: "Agent & sandbox safety" };
+export const metadata = docMetadata(
+  "/safety",
+  "Learn how Infiniview handles untrusted instructions, outbound sandbox traffic, repository secrets and setup hints.",
+);
 
 export default function SafetyPage() {
   return (

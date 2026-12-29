@@ -1,8 +1,11 @@
-import type { Metadata } from "next";
+import { docMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { DocPage } from "@/components/doc-page";
 
-export const metadata: Metadata = { title: "Billing & plans" };
+export const metadata = docMetadata(
+  "/billing",
+  "See how Early Access moves to Free, how manual and automatic scans share an allowance and where to check your balance.",
+);
 
 export default function BillingPage() {
   return (

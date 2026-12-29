@@ -1,3 +1,4 @@
+import { docMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -31,6 +32,11 @@ const surfaces = [
     body: "Manage GitHub automation, repository variables and your weekly scan allowance.",
   },
 ];
+
+export const metadata = docMetadata(
+  "/",
+  "Learn how to connect GitHub, run a scan, review findings and export evidence with Infiniview.",
+);
 
 export default function IntroPage() {
   return (

@@ -10,13 +10,16 @@ const nextConfig: NextConfig = {
     return resources.map(source => ({ source, destination: "/_docs" + source }));
   },
   async headers() {
-    return resources.map(source => ({
+    const robots = process.env.VERCEL_ENV === "preview"
+      ? [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex" }] }]
+      : [];
+    return [...robots, ...resources.map(source => ({
       source,
       headers: [{
         key: "Content-Type",
         value: (source.endsWith(".md") ? "text/markdown" : "text/plain") + "; charset=utf-8",
       }],
-    }));
+    }))];
   },
 };
 

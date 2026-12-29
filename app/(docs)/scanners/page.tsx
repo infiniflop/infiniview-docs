@@ -1,13 +1,12 @@
-import type { Metadata } from "next";
+import { docMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { DocPage } from "@/components/doc-page";
 import { Callout } from "@/components/callout";
 
-export const metadata: Metadata = {
-  title: "Scanners & runtime testing",
-  description:
-    "Static, dependency, secret, and IaC scanners run alongside runtime testing capabilities. Toggle scanners in the dashboard or .infiniview.yml.",
-};
+export const metadata = docMetadata(
+  "/scanners",
+  "Compare source, dependency, secret and infrastructure checks with runtime testing. Configure scanners in the dashboard or .infiniview.yml.",
+);
 
 type Scanner = { id: string; label: string; description: string; opt?: string };
 type Group = { id: string; title: string; body: string; scanners: Scanner[] };

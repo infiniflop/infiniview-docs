@@ -1,13 +1,12 @@
-import type { Metadata } from "next";
+import { docMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { DocPage } from "@/components/doc-page";
 import { Callout } from "@/components/callout";
 
-export const metadata: Metadata = {
-  title: "Compare, trust & readiness",
-  description:
-    "Three companion views answer: what changed, how reliable is this scan, and can I rerun?",
-};
+export const metadata = docMetadata(
+  "/trust",
+  "Compare findings across runs, interpret trust and readiness indicators and find out what could block a rerun.",
+);
 
 export default function TrustPage() {
   return (

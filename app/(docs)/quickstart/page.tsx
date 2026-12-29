@@ -1,13 +1,12 @@
-import type { Metadata } from "next";
+import { docMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { DocPage } from "@/components/doc-page";
 import { Callout } from "@/components/callout";
 
-export const metadata: Metadata = {
-  title: "Quickstart",
-  description:
-    "Five steps from sign-in to your first proof bundle. Connect Infiniview to a repository and read its findings.",
-};
+export const metadata = docMetadata(
+  "/quickstart",
+  "Connect a GitHub repository, start your first Infiniview review, inspect the evidence and download a proof bundle.",
+);
 
 export default function QuickstartPage() {
   return (

@@ -11,5 +11,5 @@ export function GET() {
     signal,
     "Allow: /",
   ].join("\n")).join("\n\n");
-  return new Response(body + "\n", { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+  return new Response(body + "\nSitemap: https://docs.infiniview.dev/sitemap.xml\n", { headers: { "Content-Type": "text/plain; charset=utf-8" } });
 }
