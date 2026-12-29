@@ -1,7 +1,8 @@
 // Start the Skylight frontend on port 3100, then run from the docs root:
 // pnpm --package=@playwright/test@1.66.1 dlx -c 'NODE_PATH="$(dirname "$(dirname "$(which playwright)")")" node scripts/render-share.cjs'
 const { chromium } = require("@playwright/test");
-const { mkdir } = require("node:fs/promises");
+const { createHash } = require("node:crypto");
+const { mkdir, writeFile } = require("node:fs/promises");
 const { topics } = require("../lib/topics.ts");
 
 async function render(browser) {
@@ -40,6 +41,7 @@ async function render(browser) {
   ` });
   await page.evaluate(() => document.fonts.ready);
   await mkdir("public/share", { recursive: true });
+  const manifest = {};
   for (const [path, topic] of Object.entries(topics)) {
     await page.locator("h1").evaluate((heading, title) => {
       heading.textContent = title;
@@ -48,9 +50,11 @@ async function render(browser) {
         if (heading.scrollWidth <= 550 && heading.scrollHeight <= 280) return;
       }
       throw new Error("Title exceeds the safe crop: " + title);
-    }, topic);
-    await page.screenshot({ path: `public/share/${path.slice(1) || "home"}.jpg`, quality: 93 });
+    }, path === "/404" ? topic + "." : topic);
+    const bytes = await page.screenshot({ path: `public/share/${path.slice(1) || "home"}.jpg`, quality: 93 });
+    manifest[path] = { title: topic, sha256: createHash("sha256").update(bytes).digest("hex") };
   }
+  await writeFile("lib/share-images.json", JSON.stringify(manifest, null, 2) + "\n");
 }
 
 chromium.launch().then(async (browser) => {

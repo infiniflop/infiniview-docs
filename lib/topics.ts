@@ -1,7 +1,6 @@
 // The HTML title and the rendered card use the same topic.
 export const topics = {
   "/": "GitHub pull request reviews and scans",
-  "/404": "Page not found in the review guides",
   "/agents": "Agent interfaces, approvals and limits",
   "/api": "API reference for scans and findings",
   "/auth": "Authenticate and authorize an agent",
@@ -18,5 +17,6 @@ export const topics = {
   "/surfaces": "Find reviews and manage your workspace",
   "/troubleshooting": "Troubleshoot scans and missing results",
   "/trust": "Compare scans and assess readiness",
-  "/workflow": "Repository scans from start to finish"
+  "/workflow": "Repository scans from start to finish",
+  "/404": "Page not found"
 } as const;

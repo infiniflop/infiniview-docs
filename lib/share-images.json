@@ -1,0 +1,78 @@
+{
+  "/": {
+    "title": "GitHub pull request reviews and scans",
+    "sha256": "c630a54c451afe96112bda31ace00dfe9d5fa28c1dfa3b8482f1c69a2252356d"
+  },
+  "/agents": {
+    "title": "Agent interfaces, approvals and limits",
+    "sha256": "891ebecf69f73b73c585964f9a05f67159c1b95bb9e1c36175db9fc5b102c2c5"
+  },
+  "/api": {
+    "title": "API reference for scans and findings",
+    "sha256": "9bfec77632a797147686659320c51c4e620671c2122255257a7a1b5bfa1e951c"
+  },
+  "/auth": {
+    "title": "Authenticate and authorize an agent",
+    "sha256": "098c8b984dd725ec21edd24219029a6fa48ac4372ed762f82d405055e7d0ec22"
+  },
+  "/billing": {
+    "title": "Early access plans and scan limits",
+    "sha256": "143784030a17487925dfe846159d523415cd1d07e01705ea71e9e19d9bfa068c"
+  },
+  "/configuration": {
+    "title": "Configure scans for each repository",
+    "sha256": "3972affc7e9eee4988030c9eab1c9f40ee0253e3b7977183a8f59e60ec7eceb9"
+  },
+  "/exports": {
+    "title": "Export findings and proof bundles",
+    "sha256": "72d70d5ea9490af6e1e6bb411a47c85ef302b2ff9708d360b8e105930224a19f"
+  },
+  "/faq": {
+    "title": "FAQs about scans and verified findings",
+    "sha256": "4a08f25784480f44a83592de32795eadc85aefc68176b3752471353ab1f214e1"
+  },
+  "/findings": {
+    "title": "Review findings and inspect evidence",
+    "sha256": "93329d36120d36646da55cf163c9064d14160edbaa3e263ded17714bea2fbc5b"
+  },
+  "/github": {
+    "title": "Automate GitHub pull request scans",
+    "sha256": "679b66f6c8ec04742610f38c218bc53dd7701ac00794eb2e3f6e488aa115ebcf"
+  },
+  "/glossary": {
+    "title": "Glossary of scan and review terms",
+    "sha256": "f46592be359fff2d0b5e00c49eaa350361c15452bb3a1fecd2055dcbe055875a"
+  },
+  "/quickstart": {
+    "title": "Run your first GitHub repository scan",
+    "sha256": "6ffea3421c7e0a5bf286463192bfb0831518286684950b21a9f6260715f87936"
+  },
+  "/safety": {
+    "title": "Agent safety and sandbox controls",
+    "sha256": "cf6785f8a9c4d051fb5309625e448ebe4647d6238d5708b5bc45e212e2b67036"
+  },
+  "/scanners": {
+    "title": "Choose scanners and runtime checks",
+    "sha256": "851067b5e9cec1ffcef3f2970b486370aeb5be0a24deac521e51b33cf9fb2c7b"
+  },
+  "/surfaces": {
+    "title": "Find reviews and manage your workspace",
+    "sha256": "756efabedcda180b7219297909ea10657d5f0e1131c04b19de30038db199e83e"
+  },
+  "/troubleshooting": {
+    "title": "Troubleshoot scans and missing results",
+    "sha256": "fd37f6b725122fb7bd89e213d02c5836b42f14411f56517aca7a2503a2d323fd"
+  },
+  "/trust": {
+    "title": "Compare scans and assess readiness",
+    "sha256": "57a632c9fb4bd667b118b53eff18b8b8b062f00acac9bf42f60d933c37c8062d"
+  },
+  "/workflow": {
+    "title": "Repository scans from start to finish",
+    "sha256": "44822a9197aa7842c965703fe7bc62f0194b402863b202d6f82418c0e13dcfe6"
+  },
+  "/404": {
+    "title": "Page not found",
+    "sha256": "25764c65eeccc5def44b9583bab0435882ecdcd31c784cf08aa4b66f1ec51852"
+  }
+}

@@ -3,6 +3,18 @@ const { test } = require("@playwright/test");
 const assert = require("node:assert/strict");
 const { readFile } = require("node:fs/promises");
 
+const { topics } = require("../lib/topics.ts");
+
+test("committed share images match the rendered topics and bytes", async () => {
+  const manifest = JSON.parse(await readFile("lib/share-images.json", "utf8"));
+  assert.deepEqual(Object.keys(manifest).sort(), Object.keys(topics).sort());
+  for (const [path, title] of Object.entries(topics)) {
+    const bytes = await readFile(`public/share/${path.slice(1) || "home"}.jpg`);
+    const sha256 = createHash("sha256").update(bytes).digest("hex");
+    assert.deepEqual(manifest[path], { title, sha256 }, `Regenerate the share image for ${path}`);
+  }
+});
+
 test.use({ javaScriptEnabled: false, userAgent: "Twitterbot/1.0" });
 test("all public routes have complete search and share metadata", async ({ page, baseURL }) => {
   const origin = "https://docs.infiniview.dev";
@@ -59,7 +71,7 @@ test("all public routes have complete search and share metadata", async ({ page,
     }
     const title = await page.title();
     const description = await meta("description");
-    assert.ok(title.length >= 50 && title.length <= 60 && !titles.has(title), title);
+    assert.ok((missing ? title === "Page not found | Infiniview Docs" : title.length >= 50) && title.length <= 60 && !titles.has(title), title);
     assert.ok(description && description.length <= 160 && !descriptions.has(description), description);
     titles.add(title);
     descriptions.add(description);
