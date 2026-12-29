@@ -4,7 +4,6 @@ import { DocPage } from "@/components/doc-page";
 
 export const metadata = docMetadata(
   "/surfaces",
-  "Find reviews and manage your workspace",
   "Find reviews, filter findings, compare past runs and change repository settings from the Infiniview dashboard.",
 );
 

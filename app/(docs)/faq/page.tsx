@@ -4,7 +4,6 @@ import { DocPage } from "@/components/doc-page";
 
 export const metadata = docMetadata(
   "/faq",
-  "FAQs about scans and verified findings",
   "Find answers about verified findings, severity levels, merge decisions and scan coverage.",
 );
 

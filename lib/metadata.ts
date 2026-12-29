@@ -1,3 +1,4 @@
+import { topics } from "./topics";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import type { Metadata } from "next";
@@ -22,18 +23,20 @@ export const logo = asset("icon-512.png");
 export const smallIcon = asset("icon-192.png");
 export const maskable = asset("icon-maskable-512.png");
 export const description = "Guides for reviewing GitHub pull requests, configuring scans and inspecting findings with Infiniview.";
-const image = asset("share/docs.jpg");
 
-export function docMetadata(path: string, topic: string, description: string): Metadata {
+
+export function docMetadata(path: keyof typeof topics, description: string): Metadata {
+  const topic = topics[path];
+  const image = asset(`share/${path.slice(1) || "home"}.jpg`);
   const url = origin + path;
   const text = { title: `${topic} | Infiniview Docs`, description };
-  const alt = "Infiniview developer docs";
+  const alt = `Infiniview Docs: ${topic} against a sunlit sky and waves.`;
   return {
     ...text,
-    alternates: { canonical: url },
-    robots: { index: process.env.VERCEL_ENV !== "preview", follow: true },
+    alternates: path === "/404" ? null : { canonical: url },
+    robots: { index: path !== "/404" && process.env.VERCEL_ENV !== "preview", follow: true },
     openGraph: {
-      ...text, type: "article", siteName: "Infiniview Docs", locale: "en_US", url,
+      ...text, type: path === "/404" ? "website" : "article", siteName: "Infiniview Docs", locale: "en_US", url,
       images: [{ url: image, width: 1200, height: 630, type: "image/jpeg", alt }],
     },
     twitter: { ...text, card: "summary_large_image", images: [{ url: image, alt }] },

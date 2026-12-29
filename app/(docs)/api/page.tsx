@@ -5,7 +5,6 @@ import { Callout } from "@/components/callout";
 
 export const metadata = docMetadata(
   "/api",
-  "API reference for scans and findings",
   "Look up dashboard endpoints for repository access, reviews, scan runs, findings and account settings.",
 );
 

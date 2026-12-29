@@ -4,7 +4,6 @@ import { DocPage } from "@/components/doc-page";
 
 export const metadata = docMetadata(
   "/auth",
-  "Authenticate and authorize an agent",
   "Find the authorization server, claim a registered agent and choose what it can do on your behalf.",
 );
 

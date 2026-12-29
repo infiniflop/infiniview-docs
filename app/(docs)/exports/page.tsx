@@ -4,7 +4,6 @@ import { Callout } from "@/components/callout";
 
 export const metadata = docMetadata(
   "/exports",
-  "Export findings and proof bundles",
   "CSV exports, replay artifacts, and proof bundles produce the handoff artifacts you need to triage outside the dashboard.",
 );
 

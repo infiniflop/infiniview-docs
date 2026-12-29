@@ -4,7 +4,6 @@ import { DocPage } from "@/components/doc-page";
 
 export const metadata = docMetadata(
   "/agents",
-  "Agent interfaces, approvals and limits",
   "Compare MCP, REST and WebMCP access, request a public repository review and learn which actions require human approval.",
 );
 

@@ -5,7 +5,6 @@ import { Callout } from "@/components/callout";
 
 export const metadata = docMetadata(
   "/findings",
-  "Review findings and inspect evidence",
   "Each finding carries enough context to decide without guessing: identity, location, evidence, replay, delta, and suppression state.",
 );
 

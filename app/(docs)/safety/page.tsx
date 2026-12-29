@@ -4,7 +4,6 @@ import { DocPage } from "@/components/doc-page";
 
 export const metadata = docMetadata(
   "/safety",
-  "Agent safety and sandbox controls",
   "Learn how Infiniview handles untrusted instructions, outbound sandbox traffic, repository secrets and setup hints.",
 );
 

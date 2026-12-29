@@ -5,7 +5,6 @@ import { Callout } from "@/components/callout";
 
 export const metadata = docMetadata(
   "/troubleshooting",
-  "Troubleshoot scans and missing results",
   "Diagnose missed triggers, incomplete runs and missing findings. Check what prevents a rerun and how to resolve it.",
 );
 

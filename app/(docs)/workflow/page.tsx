@@ -5,7 +5,6 @@ import { Callout } from "@/components/callout";
 
 export const metadata = docMetadata(
   "/workflow",
-  "Repository scans from start to finish",
   "Follow a scan from the initial trigger through code analysis, sandbox testing and evidence review.",
 );
 

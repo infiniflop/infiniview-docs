@@ -4,7 +4,6 @@ import { DocPage } from "@/components/doc-page";
 
 export const metadata = docMetadata(
   "/billing",
-  "Early access plans and scan limits",
   "See how Early Access moves to Free, how manual and automatic scans share an allowance and where to check your balance.",
 );
 

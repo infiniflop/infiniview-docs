@@ -5,7 +5,6 @@ import { Callout } from "@/components/callout";
 
 export const metadata = docMetadata(
   "/trust",
-  "Compare scans and assess readiness",
   "Compare findings across runs, interpret trust and readiness indicators and find out what could block a rerun.",
 );
 

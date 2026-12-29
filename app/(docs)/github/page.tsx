@@ -5,7 +5,6 @@ import { Callout } from "@/components/callout";
 
 export const metadata = docMetadata(
   "/github",
-  "Automate GitHub pull request scans",
   "Learn which GitHub events start a scan, when Infiniview skips a pull request and how to group rapid pushes.",
 );
 

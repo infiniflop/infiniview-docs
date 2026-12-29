@@ -5,7 +5,6 @@ import { Callout } from "@/components/callout";
 
 export const metadata = docMetadata(
   "/configuration",
-  "Configure scans for each repository",
   "Set dashboard defaults, override them for a repository and check which configuration a scan used.",
 );
 

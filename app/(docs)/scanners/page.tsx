@@ -5,7 +5,6 @@ import { Callout } from "@/components/callout";
 
 export const metadata = docMetadata(
   "/scanners",
-  "Choose scanners and runtime checks",
   "Compare source, dependency, secret and infrastructure checks with runtime testing. Configure scanners in the dashboard or .infiniview.yml.",
 );
 

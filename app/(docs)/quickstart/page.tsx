@@ -5,7 +5,6 @@ import { Callout } from "@/components/callout";
 
 export const metadata = docMetadata(
   "/quickstart",
-  "Run your first GitHub repository scan",
   "Connect a GitHub repository, start your first Infiniview review, inspect the evidence and download a proof bundle.",
 );
 

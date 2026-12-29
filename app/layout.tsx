@@ -1,4 +1,4 @@
-import { icons, origin } from "@/lib/metadata";
+import { description, icons, logo, origin } from "@/lib/metadata";
 import type { Metadata } from "next";
 import { Inter_Tight, JetBrains_Mono } from "next/font/google";
 import { cn } from "@/lib/utils";
@@ -25,6 +25,20 @@ export const viewport = {
 };
 export const metadata: Metadata = { metadataBase: new URL(origin), icons };
 
+const product = "https://infiniview.dev";
+const publisher = { "@id": product + "/#organization" };
+const graph = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "Organization", ...publisher, name: "Infiniview", url: product, logo },
+    { "@type": "WebSite", name: "Infiniview Docs", url: origin, publisher, description },
+    {
+      "@type": "SoftwareApplication", name: "Infiniview", url: product, publisher,
+      applicationCategory: "DeveloperApplication", operatingSystem: "Web",
+    },
+  ],
+};
+
 const themeInitScript = `(function(){
   var theme;
   try {
@@ -48,6 +62,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={cn(interTight.variable, jetbrains.variable)} suppressHydrationWarning>
       <head>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(graph) }} />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body>

@@ -35,7 +35,6 @@ const surfaces = [
 
 export const metadata = docMetadata(
   "/",
-  "GitHub pull request reviews and scans",
   "Learn how to connect GitHub, run a scan, review findings and export evidence with Infiniview.",
 );
 
