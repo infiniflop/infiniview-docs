@@ -4,12 +4,12 @@ Public product documentation for Infiniview, served at [docs.infiniview.dev](htt
 
 ## Stack
 
-Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, pnpm.
+Next.js 16 (App Router), React 19, TypeScript 7, Tailwind CSS v4, Node.js 26.15.1 and pnpm 12.31.0.
 
 ## Development
 
 ```bash
-pnpm install
+pnpm install --frozen-lockfile
 pnpm dev          # http://localhost:3200
 ```
 
