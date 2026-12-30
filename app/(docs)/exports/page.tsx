@@ -1,142 +1,34 @@
-import { docMetadata } from "@/lib/metadata";
 import { DocPage } from "@/components/doc-page";
-import { Callout } from "@/components/callout";
+import { docMetadata } from "@/lib/metadata";
 
-export const metadata = docMetadata(
-  "/exports",
-  "CSV exports, replay artifacts, and proof bundles produce the handoff artifacts you need to triage outside the dashboard.",
-);
+const description = "Choose an export by what you need to preserve, from a list of findings to the evidence behind a single result.";
+export const metadata = docMetadata("/exports", description);
 
-const csvColumns = [
-  "findingId",
-  "reviewId",
-  "scanRunId",
-  "severity",
-  "category",
-  "exploitability",
-  "confidence",
-  "priorityScore",
-  "title",
-  "description",
-  "fingerprint",
-  "primaryFile",
-  "lineStart",
-  "lineEnd",
-  "sourcePhase",
-  "ruleId",
-  "deltaStatus",
-  "suppressed",
-  "suppressionScope",
-  "createdAt",
-];
-
-export default function ExportsPage() {
+export default function Page() {
   return (
     <DocPage
       href="/exports"
-      title="Exports & proof bundles"
-      description="CSV exports, replay artifacts, and proof bundles produce the handoff artifacts you need to triage outside the dashboard."
+      title="Exports"
+      description={description}
       toc={[
-        { id: "run-csv", title: "Run CSV", depth: 2 },
-        { id: "backlog-csv", title: "Backlog CSV", depth: 2 },
-        { id: "columns", title: "CSV columns", depth: 2 },
-        { id: "replay", title: "Replay artifacts", depth: 2 },
-        { id: "proof-bundle", title: "Proof bundle", depth: 2 },
-        { id: "summary", title: "Summary", depth: 2 },
+        { id: "findings", title: "Download findings" },
+        { id: "bundle", title: "Share one finding" },
+        { id: "cbom", title: "Export a cryptography inventory" },
       ]}
     >
-      <h2 id="run-csv" className="anchor-target">
-        Run CSV
-      </h2>
-      <p>
-        Exports the persisted findings for one owned scan run. On the scan, choose <strong>Export findings (CSV)</strong> once the run reaches a terminal status (<code>completed</code>, <code>degraded</code>, <code>blocked</code>, or <code>failed</code>).
-      </p>
-      <pre><code>{`GET /api/scan-runs/{id}/csv
-# filename: infiniview-scan-run-{id}-findings.csv`}</code></pre>
-
-      <h2 id="backlog-csv" className="anchor-target">
-        Backlog CSV
-      </h2>
-      <p>
-        Exports the filtered findings backlog for the signed-in user. Same shape as the per-run CSV, but spans every owned run.
-      </p>
-      <pre><code>{`GET /api/security-findings/export?scope=active|archived|all
-                                  &reviewId=...&scanRunId=...
-# filename: infiniview-security-findings.csv`}</code></pre>
-      <Callout tone="info">
-        <code>scope=active</code> is the default: it excludes findings from archived reviews. Use <code>scope=all</code> when you need a complete dump across active and archived runs.
-      </Callout>
-
-      <h2 id="columns" className="anchor-target">
-        CSV columns
-      </h2>
-      <p>
-        Both CSV exports share the same columns, in the order below. They also share one rate-limit bucket (2 requests per 60 seconds) and are capped at 100,000 findings and 128 MiB per export — larger exports return <code>422</code>, so narrow the filters.
-      </p>
-      <div className="not-prose mt-3 grid grid-cols-2 gap-px border border-border bg-border sm:grid-cols-3">
-        {csvColumns.map((c) => (
-          <div key={c} className="bg-bg-card px-3 py-2 font-mono text-[11px] text-text-secondary">
-            {c}
-          </div>
-        ))}
-      </div>
-
-      <h2 id="replay" className="anchor-target">
-        Replay artifacts
-      </h2>
-      <p>Returns the latest replay artifact for a finding when one exists.</p>
-      <pre><code>{`GET /api/security-findings/{id}/replay`}</code></pre>
-
-      <h2 id="proof-bundle" className="anchor-target">
-        Proof bundle
-      </h2>
-      <p>
-        Choose <strong>Download proof bundle</strong> on a verified finding or <strong>Download evidence bundle</strong> on another finding. Both use the same endpoint. A bundle includes the finding identity, location, and available evidence. Replay and proof-of-concept material depend on what the scan recorded.
-      </p>
-      <pre><code>{`GET /api/security-findings/{id}/bundle`}</code></pre>
-
-      <h2 id="summary" className="anchor-target">
-        Summary
-      </h2>
-      <table>
-        <thead>
-          <tr>
-            <th>Artifact</th>
-            <th>Endpoint</th>
-            <th>What it contains</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Run CSV</td>
-            <td>
-              <code>/api/scan-runs/&#123;id&#125;/csv</code>
-            </td>
-            <td>One row per finding for one owned scan run.</td>
-          </tr>
-          <tr>
-            <td>Backlog CSV</td>
-            <td>
-              <code>/api/security-findings/export</code>
-            </td>
-            <td>Filtered backlog for the signed-in user.</td>
-          </tr>
-          <tr>
-            <td>Replay</td>
-            <td>
-              <code>/api/security-findings/&#123;id&#125;/replay</code>
-            </td>
-            <td>Latest replay artifact for one finding.</td>
-          </tr>
-          <tr>
-            <td>Bundle</td>
-            <td>
-              <code>/api/security-findings/&#123;id&#125;/bundle</code>
-            </td>
-            <td>Identity, location, replay, PoC, expected behavior.</td>
-          </tr>
-        </tbody>
-      </table>
+      <h2 id="findings">Download findings</h2>
+      <p>Open a run and choose <strong>Export findings (CSV)</strong> for that attempt. For a filtered list across runs or repositories, a connected client can use the <a href="/api#findings">agent export</a>. It returns the full set of matching findings within the export limits.</p>
+      <ul>
+        <li><strong>CSV</strong> includes review and run IDs, severity, verification, title, description, primary location and suppression status.</li>
+        <li><strong>JSON</strong> includes the schema version, generation time, filters and findings with affected files.</li>
+        <li><strong>SARIF 2.1.0</strong> maps categories to rules and includes messages, severity levels and available file locations for code scanning tools.</li>
+      </ul>
+      <p>JSON and SARIF include up to 50 files per finding. Dashboard findings downloads allow 100,000 findings and 128 MiB. Agent exports allow 2,000 findings and 4 MiB. Narrow the filters if either limit is exceeded. Only one export can run at a time per account.</p>
+      <h2 id="bundle">Share one finding</h2>
+      <p>Open the finding and choose <strong>Download evidence bundle</strong> or <strong>Download proof bundle</strong>, depending on the finding. The JSON file includes the finding ID, location and notes. Depending on the evidence available, it can include a replay, recorded interactions, expected behavior before and after a fix, and a fix prompt.</p>
+      <p>Read the notes for missing evidence. Review the bundle for private repository and request details before sharing it.</p>
+      <h2 id="cbom">Export a cryptography inventory</h2>
+      <p>With active paid access, open <a href="/quantum">Quantum Readiness</a> on a run with an inventory and choose <strong>Export CBOM</strong>. The cryptography bill of materials uses CycloneDX 1.7 JSON. Download the standards mapping separately in JSON or Markdown. Both describe the revision examined by that run.</p>
     </DocPage>
   );
 }

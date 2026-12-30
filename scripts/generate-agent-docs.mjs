@@ -13,7 +13,7 @@ const { NAV, markdownHref } = load("../components/nav-config.ts");
 const pages = path.join(root, "app/(docs)");
 const output = path.join(root, "public/_docs");
 const origin = "https://docs.infiniview.dev";
-const sections = ["# Infiniview documentation", "> Operator and agent guides for Infiniview early access."];
+const sections = ["# Infiniview documentation", "> Developer guides for Infiniview early access."];
 const full = [];
 const files = new Map();
 
@@ -25,10 +25,6 @@ function renderMarkdown(props) {
     filter: ["th", "td"],
     replacement: (content, node) => (node.previousElementSibling ? " " : "| ") + content.trim().replaceAll("|", "\\|") + " |",
   });
-  markdown.addRule("faqQuestions", {
-    filter: "summary",
-    replacement: content => "\n\n## " + content + "\n\n",
-  });
   markdown.addRule("links", {
     filter: node => node.nodeName === "A" && node.hasAttribute("href"),
     replacement: (content, node) => {
@@ -39,11 +35,9 @@ function renderMarkdown(props) {
   const article = createElement(Fragment, null,
     createElement("h1", null, props.title),
     props.description && createElement("p", null, props.description),
-    props.actions, props.children,
+    props.children,
   );
-  // Dashboard route rows and other CSS grids visually separate adjacent inline labels.
-  const html = renderToStaticMarkup(article).replace(/<\/(span|code|a)>(?=<(?:span|code|a)\b)/g, "</$1> ");
-  return markdown.turndown(html) + "\n";
+  return markdown.turndown(renderToStaticMarkup(article)) + "\n";
 }
 
 const entries = await readdir(pages, { recursive: true });
@@ -59,7 +53,7 @@ for (const group of NAV) {
     if (files.has(name)) throw new Error("Duplicate Markdown path: " + name);
     const body = renderMarkdown(props);
     files.set(name, body);
-    links.push(`- [${item.title}](${origin}/${name}): ${item.href === "/safety" ? "Agent safety, sandbox traffic and repository secrets." : item.description}`);
+    links.push(`- [${item.title}](${origin}/${name}): ${item.description}`);
     full.push(body.trimEnd());
   }
   sections.push("## " + group.label + "\n\n" + links.join("\n"));

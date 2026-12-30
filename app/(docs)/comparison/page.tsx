@@ -1,0 +1,37 @@
+import { DocPage } from "@/components/doc-page";
+import { docMetadata } from "@/lib/metadata";
+
+const description = "Use a previous run as a baseline to separate new findings from issues that appeared before the change.";
+export const metadata = docMetadata("/comparison", description);
+
+export default function Page() {
+  return (
+    <DocPage
+      href="/comparison"
+      title="Compare runs"
+      description={description}
+      toc={[
+        { id: "baseline", title: "Choose a baseline" },
+        { id: "changes", title: "Interpret changes" },
+        { id: "gaps", title: "Account for coverage gaps" },
+      ]}
+    >
+      <h2 id="baseline">Choose a baseline</h2>
+      <p>In <strong>History</strong>, open <strong>Compare</strong> for a finished run. Start with the recorded baseline or use <strong>Compare with</strong> to select another finished run from the same repository. The menu lists only runs already loaded in History.</p>
+      <p>From a connected agent, pass <code>base_scan_run_id</code> to <a href="/api#reviews">compare_scan_runs</a>. The baseline may be older or newer, but it must be a different finished run of the same repository.</p>
+      <p>Open each run and check <strong>Revision</strong> under <strong>Scan details</strong>. Compare the branch and scope on both sides. The baseline is the starting point. Reversing the order can change which findings appear new. A partial scan cannot stand in for a full scan.</p>
+      <h2 id="changes">Interpret changes</h2>
+      <dl>
+        <dt>New</dt><dd>The selected run reports a finding without a matching baseline result.</dd>
+        <dt>Recurring</dt><dd>The same issue appears again.</dd>
+        <dt>Regressed</dt><dd>A previously resolved issue has returned.</dd>
+        <dt>Fixed</dt><dd>The earlier finding is absent and the two runs have comparable coverage.</dd>
+        <dt>Not observed</dt><dd>A gap in either run’s coverage prevents a reliable comparison.</dd>
+        <dt>Unknown</dt><dd>Infiniview could not tell whether coverage was comparable or whether two findings matched.</dd>
+        <dt>Suppressed</dt><dd>A suppression applies. Review its scope and reason separately.</dd>
+      </dl>
+      <h2 id="gaps">Account for coverage gaps</h2>
+      <p>Compare the checks that finished on both runs. A failed setup, changed scope or skipped scanner can explain a lower count. Use any trust summary as a guide to coverage. A passing check cannot tell you what an untested path would do.</p>
+    </DocPage>
+  );
+}

@@ -1,207 +1,63 @@
-import { docMetadata } from "@/lib/metadata";
-import Link from "next/link";
 import { DocPage } from "@/components/doc-page";
-import { Callout } from "@/components/callout";
+import { docMetadata } from "@/lib/metadata";
 
-export const metadata = docMetadata(
-  "/configuration",
-  "Set dashboard defaults, override them for a repository and check which configuration a scan used.",
-);
+const description = "Set your defaults in Settings under Scanning. A repository can narrow those choices for its own reviews.";
+export const metadata = docMetadata("/configuration", description);
 
-const configExample = `version: 1
-
-security:
-  scanners:
-    enabled:
-      - semgrep
-      - trivy
-      - gitleaks
-    disabled:
-      - bandit
-
-  severity_threshold: medium      # critical | high | medium | low | info
-  exclude_paths:
-    - "test/**"
-    - "docs/**"
-  exclude_rules:
-    - "generic.secrets.security.detected-generic-secret"
-
-  runtime:
-    max_plans: 20
-    wall_clock_timeout: 600000
-    per_agent_timeout: 300000
-    evidence_detail: summary
-`;
-
-export default function ConfigurationPage() {
+export default function Page() {
   return (
     <DocPage
       href="/configuration"
-      title="Configuration"
-      description="Dashboard defaults, repo overrides, frozen snapshots. Configure once, override per-repo when needed, and trust that mid-run edits never touch the active scan."
+      title="Repository settings"
+      description={description}
       toc={[
-        { id: "model", title: "How configuration is resolved", depth: 2 },
-        { id: "dashboard", title: "Dashboard configuration", depth: 2 },
-        { id: "ranges", title: "Value ranges", depth: 2 },
-        { id: "active-testing", title: "Active testing", depth: 2 },
-        { id: "repo-config", title: "Repo configuration (.infiniview.yml)", depth: 2 },
-        { id: "secrets", title: "Repo secrets", depth: 2 },
-        { id: "validation", title: "Validating .infiniview.yml", depth: 2 },
+        { id: "policy", title: "Choose the policy source" },
+        { id: "active-testing", title: "Active testing" },
+        { id: "filters", title: "Reporting and exclusions" },
+        { id: "selection", title: "Scanner selection" },
+        { id: "runtime", title: "Runtime settings" },
       ]}
     >
-      <h2 id="model" className="anchor-target">
-        How configuration is resolved
-      </h2>
-      <p>
-        At trigger time, Infiniview merges your dashboard defaults with the repo’s <code>.infiniview.yml</code>, then freezes the result onto the run. Repository overrides apply within the permissions the account owner granted.
-      </p>
-      <ol>
-        <li>Read the user’s saved dashboard configuration as the base.</li>
-        <li>For a manual scan, read the selected repository revision. For a PR, read the base commit’s <code>.infiniview.yml</code> so changes in the PR cannot set its own policy.</li>
-        <li>Apply the repository overrides and save the resulting snapshot on the run.</li>
-      </ol>
-
-      <Callout tone="info" title="Frozen snapshot">
-        Editing dashboard or repo config mid-run only affects future scans. The active run keeps the snapshot it was launched with.
-      </Callout>
-
-      <h2 id="dashboard" className="anchor-target">
-        Dashboard configuration
-      </h2>
-      <p>
-        Where available, account scan settings control scanner selection, severity thresholds, exclusions and runtime budgets.
-      </p>
-      <table>
-        <thead>
-          <tr>
-            <th>Setting</th>
-            <th>What it controls</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Enabled / disabled scanners</td>
-            <td>
-              Which static, dependency, secret, and IaC scanners run. See <Link href="/scanners">Scanners</Link> for the
-              full list and which are default-enabled.
-            </td>
-          </tr>
-          <tr>
-            <td>Severity threshold</td>
-            <td>
-              Minimum severity persisted to findings. One of <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>.
-            </td>
-          </tr>
-          <tr>
-            <td>Exclude paths</td>
-            <td>Glob patterns suppressed before scanners process files.</td>
-          </tr>
-          <tr>
-            <td>Exclude rules</td>
-            <td>Specific rule IDs ignored across enabled scanners.</td>
-          </tr>
-          <tr>
-            <td>Runtime agents</td>
-            <td>Which runtime agents run during sandbox execution. The dashboard lists the agents available to your account.</td>
-          </tr>
-          <tr>
-            <td>Max plans</td>
-            <td>Cap on planning iterations per agent. Range 1–100.</td>
-          </tr>
-          <tr>
-            <td>Wall-clock timeout</td>
-            <td>Hard time budget for the run. Range 60–3600 seconds.</td>
-          </tr>
-          <tr>
-            <td>Per-agent timeout</td>
-            <td>Hard time budget per runtime agent. Range 10–600 seconds.</td>
-          </tr>
-          <tr>
-            <td>Evidence detail</td>
-            <td>
-              How much replay context is persisted per finding. <code>summary</code> (default) or <code>full</code>.
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      <pre><code>{`GET /api/scan-config           # current saved configuration
-PUT /api/scan-config           # update dashboard defaults
-GET /api/settings              # automation preferences (see GitHub & Settings)
-PUT /api/settings`}</code></pre>
-
-      <h2 id="ranges" className="anchor-target">
-        Value ranges
-      </h2>
-      <p>
-        The dashboard accepts wall-clock and per-agent timeouts in seconds. <code>.infiniview.yml</code> uses milliseconds. The same numeric ranges apply on both sides:
-      </p>
-      <table>
-        <thead>
-          <tr>
-            <th>Field</th>
-            <th>API (seconds)</th>
-            <th>YAML (milliseconds)</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>
-              <code>wall_clock_timeout</code>
-            </td>
-            <td>60–3600</td>
-            <td>60000–3600000</td>
-          </tr>
-          <tr>
-            <td>
-              <code>per_agent_timeout</code>
-            </td>
-            <td>10–600</td>
-            <td>10000–600000</td>
-          </tr>
-        </tbody>
-      </table>
-
-      <h2 id="active-testing" className="anchor-target">Active testing</h2>
-      <p>
-        A normal PR review can start the app without active testing. Only the Infiniview account owner can opt an installed repository into active testing in the dashboard. The owner chooses which agents may run. A PR comment, API request or repository file cannot grant permission.
-      </p>
-      <p>
-        To disable active testing for a repository, add the following block to <code>.infiniview.yml</code>. If the file already has a <code>security</code> section, put <code>active_testing</code> inside it. Setting <code>enabled</code> to <code>true</code> cannot override the dashboard.
-      </p>
+      <h2 id="policy">Choose the policy source</h2>
+      <p>Put <code>.infiniview.yml</code> at the repository root. A branch review reads the selected revision. A pull request uses its base commit, so changing the file on a feature branch cannot authorize more checks for that pull request. An anonymously accessed public repository cannot set account policy.</p>
       <pre><code>{`version: 1
 security:
+  severity_threshold: medium
+  exclude_paths:
+    - "generated/**"
   active_testing:
-    enabled: false`}</code></pre>
-      <p>
-        For a pull request, Infiniview reads the base commit’s policy. If GitHub cannot confirm the repository identity, active testing stays off.
-      </p>
-
-      <h2 id="repo-config" className="anchor-target">
-        Repo configuration (<code>.infiniview.yml</code>)
-      </h2>
-      <p>
-        Put <code>.infiniview.yml</code> at the repository root. This example selects three scanners and sets a ten-minute runtime budget. Omit a setting to inherit the account default.
-      </p>
-      <pre><code>{configExample}</code></pre>
-
-      <h2 id="secrets" className="anchor-target">
-        Repo secrets
-      </h2>
-      <p>
-        Save repository variables in Settings. Values are encrypted at rest with AES-256-GCM. The listing returns names and metadata only. New entries default to sensitive. Review <Link href="/safety#secrets">private runtime restrictions</Link> before relying on a variable during setup.
-      </p>
-      <pre><code>{`GET    /api/repo-secrets
-POST   /api/repo-secrets       # { repoFullName, key, value }
-DELETE /api/repo-secrets       # { id }`}</code></pre>
-
-      <h2 id="validation" className="anchor-target">
-        Validating <code>.infiniview.yml</code>
-      </h2>
-      <p>
-        Check the YAML syntax, use <code>version: 1</code> and compare enabled scanner IDs
-        with the <Link href="/scanners">scanner list</Link>. An unknown enabled scanner ID can
-        prevent a scan from starting. For a PR, check the file on the base revision.
-      </p>
+    enabled: false
+  runtime:
+    max_plans: 10
+    wall_clock_timeout: 480000
+    per_agent_timeout: 180000
+    evidence_detail: summary`}</code></pre>
+      <p>The file must be a plain YAML mapping of at most 32 KiB. Use <code>version: 1</code>. Omit anchors, aliases, tags, directives and merge keys. Unknown keys usually produce warnings. The report lists up to 16 warnings. Invalid values can stop a review. Fix the file and start a new run to pick up changes.</p>
+      <h2 id="active-testing">Active testing</h2>
+      <p>Active testing starts off. Only the owner can grant consent in Settings for up to 100 repositories. If an installation or repository identity changes, check whether you need to renew consent. Video checks also require approval of the current recording disclosure. Setting <code>security.active_testing.enabled</code> to <code>false</code> disables active checks. Setting it to <code>true</code> grants no permission. This block accepts only the required Boolean <code>enabled</code>.</p>
+      <h2 id="filters">Reporting and exclusions</h2>
+      <p>All of these keys belong under <code>security</code>. Repository exclusions add to your saved exclusions. Each combined list must stay within 64 entries. They control reporting and checks, so keep private material out of the checkout even when its path is excluded.</p>
+      <dl>
+        <dt><code>severity_threshold</code></dt><dd>Choose <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code> or <code>info</code>. The default is <code>low</code>. The stricter threshold wins.</dd>
+        <dt><code>exclude_paths</code></dt><dd>Up to 64 repository-relative globs of at most 256 characters each. A plain path matches exactly. Use <code>generated/**</code> to include everything under that directory. Quote patterns that start with an asterisk. The characters <code>{"[]{}!"}</code> are invalid.</dd>
+        <dt><code>exclude_rules</code></dt><dd>Up to 64 rule IDs of at most 192 characters each. Copy the exact identifier from the finding.</dd>
+      </dl>
+      <h2 id="selection">Scanner selection</h2>
+      <p>Under <code>security.scanners</code>, <code>enabled</code> limits the owner’s selection to a list of known scanner IDs. <code>disabled</code> removes IDs after that intersection. Each list accepts up to 128 entries. Disabled IDs must be 1 to 64 characters long. Omitting a list preserves the inherited selection. An empty allowlist selects none.</p>
+      <p>Use the <a href="https://app.infiniview.dev/api/public/capability-manifest">capability manifest</a> for IDs and default availability. The host inventory ID <code>pqc-inventory</code> is valid only in the disabled list.</p>
+      <p>The <code>semgrep</code> block accepts <code>enabled</code> as a Boolean, <code>custom_rules</code> as one path or up to 64 paths, and <code>registry_rules</code> as up to 64 pack or rule IDs starting with <code>p/</code> or <code>r/</code>. Local paths must identify regular YAML files or directories without globs. At most 64 files may match. Pull request copies must match the trusted base.</p>
+      <h2 id="runtime">Runtime settings</h2>
+      <p>Use integer milliseconds for timeouts in <code>security.runtime</code>. Settings displays seconds. A smaller repository budget wins.</p>
+      <table>
+        <thead><tr><th>Key</th><th>Default</th><th>Accepted values</th></tr></thead>
+        <tbody>
+          <tr><td><code>max_plans</code></td><td>20</td><td>1 to 100</td></tr>
+          <tr><td><code>wall_clock_timeout</code></td><td>600000</td><td>60000 to 3600000</td></tr>
+          <tr><td><code>per_agent_timeout</code></td><td>300000</td><td>120000 to 600000, within the owner’s limit</td></tr>
+          <tr><td><code>evidence_detail</code></td><td>summary</td><td>summary or full, subject to the owner’s choice</td></tr>
+        </tbody>
+      </table>
+      <p>These four keys also work at the root for older files. Conflicting duplicate values are invalid. The optional <code>enabled_agents</code> list belongs only under <code>security.runtime</code>. It accepts up to 128 known IDs selected by the owner. Use <a href="/api#account">get_scan_settings</a> to find IDs in <code>scan_config.enabled_agents</code>. The owner must enable an agent before the repository can select it. All agents start selected, subject to consent and applicability.</p>
     </DocPage>
   );
 }

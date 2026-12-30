@@ -6,24 +6,20 @@ import { FLAT_NAV, markdownHref, NAV } from "./nav-config";
 
 export function DocPage({
   href,
-  eyebrow,
   title,
   description,
   toc = [],
-  actions,
   children,
 }: {
   href: string;
-  eyebrow?: string;
   title: string;
   description?: string;
   toc?: TocItem[];
-  actions?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const group = NAV.find((g) => g.items.some((it) => it.href === href));
   const item = FLAT_NAV.find((it) => it.href === href);
-  const breadcrumb = group?.label ?? eyebrow ?? "";
+  const breadcrumb = group?.label ?? "";
   const editPath =
     href === "/"
       ? "app/(docs)/page.tsx"
@@ -32,34 +28,33 @@ export function DocPage({
   return (
     <div className="grid grid-cols-1 gap-12 xl:grid-cols-[minmax(0,1fr)_220px]">
       <article className="min-w-0">
-        <div className="mb-6 flex items-center gap-2 overflow-x-auto font-mono text-[10.5px] uppercase tracking-[0.16em] text-text-muted">
-          <Link href="/" className="shrink-0 hover:text-lime">
+        <div className="mb-5 flex items-center gap-2 text-sm text-text-muted">
+          <Link href="/" className="hover:text-accent">
             Docs
           </Link>
           {breadcrumb && (
             <>
-              <ChevronRight className="h-3 w-3 shrink-0 text-text-muted" />
-              <span className="shrink-0">{breadcrumb}</span>
+              <ChevronRight className="h-3 w-3 text-text-muted" />
+              <span>{breadcrumb}</span>
             </>
           )}
           {item && (
             <>
-              <ChevronRight className="h-3 w-3 shrink-0 text-text-muted" />
-              <span className="shrink-0 text-text-secondary">{item.title}</span>
+              <ChevronRight className="h-3 w-3 text-text-muted" />
+              <span className="text-text-secondary">{item.title}</span>
             </>
           )}
         </div>
 
-        <header className="mb-10 border-b border-border pb-8">
-          <h1 className="text-[clamp(28px,4.4vw,52px)] font-extrabold leading-[1.02] tracking-[-0.045em]">
+        <header className="mb-6">
+          <h1 className="text-[clamp(30px,4vw,42px)] font-semibold leading-[1.1] tracking-[-0.045em]">
             {title}
           </h1>
           {description && (
-            <p className="mt-5 max-w-3xl text-[15px] leading-relaxed text-text-secondary sm:text-[17px]">
+            <p className="mt-4 max-w-3xl text-[17px] leading-relaxed text-text-secondary">
               {description}
             </p>
           )}
-          {actions && <div className="mt-6 flex flex-wrap gap-2">{actions}</div>}
         </header>
 
         {toc.length > 0 && (
@@ -72,15 +67,15 @@ export function DocPage({
 
         <Pager href={href} />
 
-        <div className="mt-10 border-t border-border pt-6 font-mono text-[10.5px] uppercase tracking-[0.16em] text-text-muted">
-          <a href={markdownHref(href)} rel="alternate" type="text/markdown" className="mr-5 hover:text-lime">
+        <div className="mt-6 flex flex-wrap gap-2 text-sm text-text-muted">
+          <a href={markdownHref(href)} rel="alternate" type="text/markdown" className="mr-5 hover:text-accent">
             Markdown
           </a>
           <a
             href={`https://github.com/infiniflop/infiniview-docs/edit/main/${editPath}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="transition-colors hover:text-lime"
+            className="transition-colors hover:text-accent"
           >
             Edit on GitHub
           </a>

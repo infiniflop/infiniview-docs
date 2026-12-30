@@ -15,49 +15,44 @@ export const NAV: NavGroup[] = [
   {
     label: "Get started",
     items: [
-      { title: "Introduction", href: "/", description: "What Infiniview ships and how the docs are organized." },
-      { title: "Quickstart", href: "/quickstart", description: "Five steps from sign-in to your first proof bundle." },
-      { title: "Workspace", href: "/surfaces", description: "Reviews, Findings, History, Settings, themes and ⌘K." },
+      { title: "Overview", href: "/", description: "Start with a GitHub review, try the demo or open the Markdown guides." },
+      { title: "Quickstart", href: "/quickstart", description: "Join the waitlist, sign in and run a first scan on a branch." },
+      { title: "Workspace", href: "/workspace", description: "Navigate Reviews, Findings, History and Settings with keyboard shortcuts." },
     ],
   },
   {
-    label: "Operate",
+    label: "Review code",
     items: [
-      { title: "Scan workflow", href: "/workflow", description: "Tree-sitter, semantic graph, PR diffs and batched verification." },
-      { title: "GitHub automation", href: "/github", description: "PR scans, debounce, trusted commands, ignored PRs." },
-      { title: "Configuration", href: "/configuration", description: "Dashboard defaults, repo overrides, frozen snapshots." },
-      { title: "Billing & plans", href: "/billing", description: "Free and Early Access plans, weekly scan allowance." },
+      { title: "GitHub automation", href: "/github", description: "Install the GitHub App, filter PRs and use review commands and flags." },
+      { title: "How reviews run", href: "/workflow", description: "Follow shared context, sandbox setup, code review and cleanup." },
+      { title: "Coverage", href: "/coverage", description: "Check supported targets, browser QA, video, load tests and runtime coverage." },
+      { title: "Repository settings", href: "/configuration", description: "Read the .infiniview.yml schema, defaults, scanner options and consent rules." },
+      { title: "Environment variables", href: "/safety", description: "Import a .env file and handle saved repository secrets." },
     ],
   },
   {
-    label: "Tooling",
+    label: "Use the results",
     items: [
-      { title: "Agent & sandbox safety", href: "/safety", description: "Agent-Trap, Daytona egress, secrets and encrypted setup hints." },
-      { title: "Scanners & agents", href: "/scanners", description: "Scanner coverage, interaction QA, visual checks and routes." },
+      { title: "Findings", href: "/findings", description: "Interpret severity, replay evidence, fix pull requests and suppressions." },
+      { title: "Compare runs", href: "/comparison", description: "Select a baseline and check fixed, new or recurring results." },
+      { title: "Quantum Readiness", href: "/quantum", description: "Read a cryptography score, migration suggestions and TLS coverage." },
+      { title: "Exports", href: "/exports", description: "Download CSV, JSON, SARIF, proof bundles and CycloneDX CBOM files." },
     ],
   },
   {
-    label: "Findings & proof",
+    label: "Integrations",
     items: [
-      { title: "Findings & evidence", href: "/findings", description: "Severity, fingerprints, evidence, replay, suppression." },
-      { title: "Trust & readiness", href: "/trust", description: "Compare, trust score, readiness, rerun blockers." },
-      { title: "Exports & bundles", href: "/exports", description: "Run CSV, backlog CSV, replay, proof bundles." },
+      { title: "Authentication", href: "/auth", description: "Connect with OAuth from MCP, a REST client or the command line." },
+      { title: "Agent permissions", href: "/agents", description: "Review scopes, WebMCP, access limits and approval links." },
+      { title: "API reference", href: "/api", description: "Look up REST endpoints, MCP tools, pagination and errors." },
     ],
   },
   {
-    label: "Agent access",
+    label: "Account",
     items: [
-      { title: "Agent authentication", href: "/auth", description: "Resource discovery, user-claimed registration, and invitations." },
-      { title: "Agent interfaces", href: "/agents", description: "Remote MCP, REST, WebMCP, approvals, and per-agent limits." },
-    ],
-  },
-  {
-    label: "Reference",
-    items: [
-      { title: "API reference", href: "/api", description: "REST API endpoints for scans, findings, config, and more." },
-      { title: "Troubleshooting", href: "/troubleshooting", description: "Common scan issues and how to resolve them." },
-      { title: "Glossary", href: "/glossary", description: "Definitions for the terminology used across the docs." },
-      { title: "Operator FAQ", href: "/faq", description: "Common questions about scans, findings, and configuration." },
+      { title: "Plans and billing", href: "/billing", description: "Check your plan, scan quota and reset date." },
+      { title: "Data and privacy", href: "/privacy", description: "Manage analytics, improvement packages, feedback and account deletion." },
+      { title: "Troubleshooting", href: "/troubleshooting", description: "Resolve missing reviews, failed setup or incomplete results and contact support." },
     ],
   },
 ];

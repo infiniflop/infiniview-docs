@@ -5,7 +5,7 @@ test("Markdown mirrors and the full guide follow the docs navigation", async ({ 
   const routes = await page.locator(".docs-nav-link:visible").evaluateAll(
     (links) => links.map((link) => link.pathname),
   );
-  expect(routes).toEqual(expect.arrayContaining(["/", "/billing", "/safety", "/auth", "/agents"]));
+  expect(routes).toEqual(expect.arrayContaining(["/", "/billing", "/safety", "/auth", "/agents", "/privacy", "/quantum", "/coverage"]));
   const mirrors = routes.map((route) => (route === "/" ? "/index" : route) + ".md");
   const index = await request.get("/llms.txt");
   expect(index.status()).toBe(200);
@@ -51,7 +51,7 @@ test("robots allows search, AI input and training for all crawler groups", async
 });
 
 test("PR review defaults and owner controls agree across the public guides", async ({ page, request }) => {
-  for (const path of ["workflow", "github", "quickstart", "faq"]) {
+  for (const path of ["workflow", "github", "quickstart", "troubleshooting"]) {
     const guide = await request.get(`/${path}.md`);
     expect(guide.ok()).toBe(true);
     expect(await guide.text()).toContain("@infiniview review --no-runtime");
@@ -60,5 +60,6 @@ test("PR review defaults and owner controls agree across the public guides", asy
   await expect(page.locator('a[href^="https://app.infiniview.dev"]')).toHaveCount(0);
   await page.locator('article a[href="/configuration#active-testing"]').click();
   await expect(page.locator("#active-testing")).toBeInViewport();
+  await expect(page.locator("article pre code")).toHaveText(/^version: 1\nsecurity:\n  severity_threshold:/);
   await expect(page.locator("article pre").filter({ hasText: "active_testing:" })).toContainText("enabled: false");
 });

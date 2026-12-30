@@ -26,7 +26,7 @@ async function checkContrast(locator) {
 }
 
 for (const colorScheme of ["light", "dark"]) {
-  test(`pager and callout text contrast in ${colorScheme} mode`, async ({ page, baseURL }) => {
+  test(`pager and article text contrast in ${colorScheme} mode`, async ({ page, baseURL }) => {
     await page.emulateMedia({ colorScheme });
     const origin = baseURL ?? "http://127.0.0.1:3200";
     await page.goto(new URL("/workflow", origin).href);
@@ -39,9 +39,9 @@ for (const colorScheme of ["light", "dark"]) {
       await checkContrast(labels.first());
       await checkContrast(labels.last());
     }
-    await checkContrast(page.getByText("Adaptive analysis", { exact: true }));
-    await checkContrast(page.locator("article span").filter({ hasText: /^Unsupported apps$/ }));
+    await checkContrast(page.getByRole("heading", { name: "Share context between checks", exact: true }));
+    await checkContrast(page.locator("article pre, article code").first());
     await page.goto(new URL("/quickstart", origin).href);
-    await checkContrast(page.getByText("Done", { exact: true }));
+    await checkContrast(page.getByText("Completed", { exact: true }));
   });
 }

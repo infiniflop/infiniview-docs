@@ -6,16 +6,16 @@ export function Pager({ href }: { href: string }) {
   const { prev, next } = getPager(href);
   if (!prev && !next) return null;
   return (
-    <div className="mt-16 grid gap-px border border-border bg-border sm:grid-cols-2">
+    <div className="mt-12 grid gap-3 sm:grid-cols-2">
       {prev ? (
         <Link
           href={prev.href}
-          className="group flex flex-col gap-2 bg-bg p-5 transition-colors hover:bg-bg-elevated"
+          className="group flex flex-col gap-2 rounded-xl bg-bg-card p-4 transition-colors hover:bg-bg-elevated"
         >
-          <span className="flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.16em] text-text-secondary">
+          <span className="flex items-center gap-1.5 text-[13px] font-medium text-text-secondary">
             <ArrowLeft className="h-3 w-3" /> Previous
           </span>
-          <span className="text-[15px] font-bold text-text transition-colors group-hover:text-lime [.light_&]:group-hover:text-lime-800">
+          <span className="text-[15px] font-medium text-text transition-colors group-hover:text-accent">
             {prev.title}
           </span>
         </Link>
@@ -25,12 +25,12 @@ export function Pager({ href }: { href: string }) {
       {next ? (
         <Link
           href={next.href}
-          className="group flex flex-col items-end gap-2 bg-bg p-5 text-right transition-colors hover:bg-bg-elevated"
+          className="group flex flex-col items-end gap-2 rounded-xl bg-bg-card p-4 text-right transition-colors hover:bg-bg-elevated"
         >
-          <span className="flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.16em] text-text-secondary">
+          <span className="flex items-center gap-1.5 text-[13px] font-medium text-text-secondary">
             Next <ArrowRight className="h-3 w-3" />
           </span>
-          <span className="text-[15px] font-bold text-text transition-colors group-hover:text-lime [.light_&]:group-hover:text-lime-800">
+          <span className="text-[15px] font-medium text-text transition-colors group-hover:text-accent">
             {next.title}
           </span>
         </Link>
