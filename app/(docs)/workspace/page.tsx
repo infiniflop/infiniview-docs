@@ -35,7 +35,7 @@ export default function Page() {
         <li><a href="/github">Automation</a> controls which pull requests start reviews. Email on scan completion starts on by default.</li>
         <li><a href="/safety">Environment variables</a> stores repository values for manual scans.</li>
         <li><a href="/configuration">Scanning</a> controls coverage and runtime limits.</li>
-        <li><a href="/agents">Agents</a> appears when agent access is available.</li>
+        <li><a href="/agents">Agents</a> lets you manage connected clients and their permissions.</li>
         <li><a href="/privacy">Data and privacy</a> controls optional data use.</li>
         <li><a href="/billing">Account</a> shows your plan and usage. You can also review your sign-in email and delete the account here.</li>
       </ul>

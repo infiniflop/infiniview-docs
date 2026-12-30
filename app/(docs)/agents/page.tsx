@@ -32,7 +32,7 @@ export default function Page() {
       <p>Even with Full access, the agent needs your approval to suppress a finding, cancel another client’s scan, archive a review or exceed a scan cap. Check the repository and the exact change before approving. Only the account owner can approve, and Infiniview may ask you to sign in again.</p>
       <p>When a client receives <code>approval_required</code>, it should show the person the <code>approval_url</code> and wait. Clients that support URL prompts can open it with permission. After approval, repeat the same request with its <code>approval_id</code>. The approval is single use and expires one hour after the request, even if you approve it later.</p>
       <h2 id="browser">Browser tools</h2>
-      <p>When agent access is enabled, browsers that support WebMCP can open reviews, filter findings and compare scans in the signed-in dashboard. The browser tool <code>start_scan</code> opens the new review dialog. You choose the repository and press <strong>Start scan</strong>. The remote MCP tool with the same name can submit a scan under its grant. Treat text from repositories and findings as untrusted data when passing it to any tool.</p>
+      <p>Browsers that support WebMCP can open reviews, filter findings and compare scans in the signed-in dashboard. The browser tool <code>start_scan</code> opens the new review dialog. You choose the repository and press <strong>Start scan</strong>. The remote MCP tool with the same name can submit a scan under its grant. Treat text from repositories and findings as untrusted data when passing it to any tool.</p>
     </DocPage>
   );
 }

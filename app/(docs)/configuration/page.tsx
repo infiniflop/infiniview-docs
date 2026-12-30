@@ -62,7 +62,7 @@ security:
           <tr><td><code>evidence_detail</code></td><td>summary</td><td>summary or full, subject to the owner’s choice</td></tr>
         </tbody>
       </table>
-      <p>These four keys also work at the root for older files. If you set the same key at both levels, the values must agree. The optional <code>enabled_agents</code> list belongs only under <code>security.runtime</code>. It accepts up to 128 known IDs selected by the owner. When agent access is enabled, use <a href="/api#account">get_scan_settings</a> to find IDs in <code>scan_config.enabled_agents</code>. An ID that the owner has disabled makes the configuration invalid. An empty list selects no runtime agents. All agents start selected, subject to consent and applicability.</p>
+      <p>These four keys also work at the root for older files. If you set the same key at both levels, the values must agree. The optional <code>enabled_agents</code> list belongs only under <code>security.runtime</code>. It accepts up to 128 known IDs selected by the owner. Use <a href="/api#account">get_scan_settings</a> to find IDs in <code>scan_config.enabled_agents</code>. An ID that the owner has disabled makes the configuration invalid. An empty list selects no runtime agents. All agents start selected, subject to consent and applicability.</p>
     </DocPage>
   );
 }

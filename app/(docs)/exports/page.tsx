@@ -17,7 +17,7 @@ export default function Page() {
       ]}
     >
       <h2 id="findings">Download findings</h2>
-      <p>Open a run and choose <strong>Export findings (CSV)</strong> for that attempt. When agent access is enabled, a connected client can request a filtered list across runs or repositories with the <a href="/api#findings">agent export</a>. It returns the full set of matching findings within the export limits.</p>
+      <p>Open a run and choose <strong>Export findings (CSV)</strong> for that attempt. A connected client can request a filtered list across runs or repositories with the <a href="/api#findings">agent export</a>. It returns the full set of matching findings within the export limits.</p>
       <ul>
         <li><strong>CSV</strong> includes review and run IDs, severity, verification, title, description, primary location and suppression status.</li>
         <li><strong>JSON</strong> includes the schema version, generation time, filters and findings with affected files.</li>

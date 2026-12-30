@@ -11,16 +11,17 @@ export default function Page() {
       title="Authentication"
       description={description}
       toc={[
-        { id: "availability", title: "Check availability" },
+        { id: "availability", title: "Set up agent access" },
         { id: "waitlist", title: "Join through an agent" },
         { id: "mcp", title: "Connect a remote MCP client" },
         { id: "rest", title: "Use REST from a terminal" },
         { id: "headless", title: "Connect without a local browser" },
       ]}
     >
-      <h2 id="availability">Check availability</h2>
-      <p>Early access is by invitation for adults 18 and older in the United States. Use your invited address to <a href="https://app.infiniview.dev/agents/setup?signup=1">sign up</a> or <a href="https://app.infiniview.dev/agents/setup">sign in</a>. If your client receives <code>needs_human</code> with <code>complete_setup</code>, open <code>setup_url</code> and confirm eligibility before retrying. An agent cannot create an account for you.</p>
-      <p>Open <strong>Settings</strong> and look for <strong>Agents</strong>. Check <a href="https://app.infiniview.dev/auth.md">auth.md</a> for the methods offered by the app. If Agents is missing or discovery returns HTTP 404, check availability before retrying.</p>
+      <h2 id="availability">Set up agent access</h2>
+      <p>Early access is by invitation for adults 18 and older in the United States. Use your invited address to <a href="https://app.infiniview.dev/agents/setup?signup=1">sign up</a> or <a href="https://app.infiniview.dev/agents/setup">sign in</a>. Sign-in at <a href="https://infiniview.authkit.app">infiniview.authkit.app</a> is passwordless. Use GitHub, Google, a passkey or an email code.</p>
+      <p>If your client receives <code>needs_human</code> with <code>complete_setup</code>, open <code>setup_url</code> and confirm eligibility before retrying. An agent cannot create an account for you.</p>
+      <p>Agent access is on. Open <strong>Settings</strong> and select <strong>Agents</strong> to manage connections. Check <a href="https://app.infiniview.dev/auth.md">auth.md</a> for the methods offered by the app.</p>
       <h2 id="waitlist">Join through an agent</h2>
       <p>If you sign in through WorkOS without an Infiniview account, the client can receive <code>invite_required</code>. With separate waitlist consent from a US resident, an agent can send a JSON POST to <code>https://infiniview.dev/api/waitlist</code> with <code>email</code>, <code>country</code> set to <code>US</code> and <code>consent</code> set to true. An agent cannot grant itself an invitation. Look for <code>waitlist_api</code> in the invitation response, or follow <code>waitlist_url</code> to <a href="https://infiniview.dev/#waitlist">join manually</a>.</p>
       <h2 id="mcp">Connect a remote MCP client</h2>
