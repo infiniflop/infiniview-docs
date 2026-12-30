@@ -18,7 +18,7 @@ export default function Page() {
     >
       <h2 id="targets">Supported projects</h2>
       <p>By default, Infiniview tries to start web apps, APIs and backend services in a sandbox, including on pull requests. If startup fails, code review can continue. Check the run’s coverage before treating an empty findings list as a successful runtime test.</p>
-      <p>Command-line tools (CLIs) and terminal interfaces (TUIs) are eligible for review. Standalone terminal projects, libraries and packages without a runnable service get source review only, including static code and security checks. In a mixed repository, check which project the run started. A running web app tells you little about a separate service that never started.</p>
+      <p>Command-line tools (CLIs) and terminal interfaces (TUIs) are eligible for review. Eligible CLI, TUI and package entries also get an isolated offline check. Infiniview can run a help command, open a terminal interface or load a library. It does not install missing dependencies for these checks. Look for the exit counts in the summary. An unavailable or incomplete check tells you nothing about whether the code works. In a mixed repository, check which project the run started. A running web app tells you little about a separate service that never started.</p>
       <p>Native mobile apps, desktop apps and device firmware are outside current coverage. When Infiniview recognizes an unsupported target up front, it stops before starting a sandbox. An ambiguous target can still fail during setup.</p>
       <h2 id="checks">What each check can show</h2>
       <p>Checks <a href="/workflow#context">share context</a> during a run. Look at the evidence for each reported issue to see which checks contributed.</p>

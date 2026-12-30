@@ -73,16 +73,16 @@ test("Markdown lists every GitHub command and runtime flag", async ({ request })
 
 test("launch guides explain eligibility and limits in Markdown", async ({ request }) => {
   for (const [path, terms] of Object.entries({
-    auth: ["WorkOS", "complete_setup", "verified email", "separate waitlist consent", "already_on_waitlist", "not_enrolled", "separate tokens", "Allow access", "displayed code"],
+    auth: ["WorkOS", "complete_setup", "api/waitlist", "separate waitlist consent", "country", "waitlist_api", "separate tokens", "Allow access", "displayed code"],
     agents: ["Basic", "five scans per week", "both its token and your grant", "approval_required"],
-    api: ["GET /me", "whoami", "review source only", "infiniview:read", "waitlist_url"],
+    api: ["GET /me", "whoami", "review source only", "An agent can cancel a run it started", "infiniview:read", "waitlist_url"],
     billing: ["Early access is free", "Paid billing and checkout are off", "five scans per person per week"],
     quantum: ["Early access includes the full module"],
     exports: ["CBOM export is included during early access"],
     privacy: ["opt-in only", "scheduled cleanup", "eligible operational records", "180 days"],
     workflow: ["prepared apps", "setup inputs must match", "Exa", "public documentation"],
     comparison: ["merge base", "Both versions need to start", "base_scan_run_id"],
-    coverage: ["Standalone terminal projects, libraries and packages without a runnable service get source review only",
+    coverage: ["isolated offline check", "does not install missing dependencies",
       "visible changes by default", "current recording disclosure for that repository", "Approve recording"],
   })) {
     const response = await request.get("/" + path + ".md");

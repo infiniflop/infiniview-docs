@@ -65,7 +65,7 @@ export default function Page() {
         </tbody>
       </table>
       <p>For each new scan, choose a unique <code>Idempotency-Key</code> of 1 to 128 visible ASCII characters, or <code>idempotency_key</code> in MCP. If a response is lost, check existing runs first. To retry the same request, reuse the same key and parameters.</p>
-      <p>Save both <code>review_id</code> and <code>scan_run_id</code> from the response. Use the latter as <code>id</code> to wait for or cancel that run. Cancellation requires approval.</p>
+      <p>Save both <code>review_id</code> and <code>scan_run_id</code> from the response. Use the latter as <code>id</code> to wait for or cancel that run. An agent can cancel a run it started. Cancelling any other run requires your approval.</p>
       <h2 id="findings">Findings and exports</h2>
       <p>All four calls require <code>infiniview:findings:read</code>. Filter lists and exports by <code>scan_run_id</code> to isolate one run. Use the finding ID to retrieve evidence.</p>
       <table>
@@ -82,7 +82,7 @@ export default function Page() {
       <h2 id="errors">Handle errors</h2>
       <p>Read <code>code</code> in the REST error body. For MCP tool errors, check <code>structuredContent.error.code</code>.</p>
       <dl>
-        <dt><code>invite_required</code></dt><dd>Check the <a href="/auth#waitlist">waitlist result</a> and show the person <code>waitlist_url</code>.</dd>
+        <dt><code>invite_required</code></dt><dd>Check the <a href="/auth#waitlist">waitlist instructions</a> and show the person <code>waitlist_url</code>.</dd>
         <dt><code>access_denied</code></dt><dd>Check the returned <code>reason</code> and resolve any early access requirements in the dashboard.</dd>
         <dt><code>invalid_token</code></dt><dd>Check the resource URL, grant status and token expiration.</dd>
         <dt><code>insufficient_scope</code></dt><dd>Check that the token and current grant both include the operation’s scope.</dd>

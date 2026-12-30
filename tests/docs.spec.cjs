@@ -18,6 +18,12 @@ async function visit(page, viewport = desktop) {
 
 test("Enter activates the tab-focused search result", async ({ page }) => {
   await visit(page);
+  // The server renders the trigger before the global shortcut listener is attached.
+  const trigger = page.getByRole("button", { name: /Search docs/ });
+  await trigger.click();
+  await expect(page.getByPlaceholder("Search docs...")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
   await page.keyboard.press("Control+k");
   await expect(page.getByPlaceholder("Search docs...")).toBeFocused();
   await tab(page);
