@@ -28,7 +28,7 @@ export default function Page() {
       <p>Open the finding and choose <strong>Download evidence bundle</strong> or <strong>Download proof bundle</strong>, depending on the finding. The JSON file includes the finding ID, location and notes. Depending on the evidence available, it can include a replay, recorded interactions, expected behavior before and after a fix, and a fix prompt.</p>
       <p>Read the notes for missing evidence. Review the bundle for private repository and request details before sharing it.</p>
       <h2 id="cbom">Export a cryptography inventory</h2>
-      <p>CBOM export requires paid access. Upgrades are off during early access. With an active paid plan, open <a href="/quantum">Quantum Readiness</a> on a run with an inventory and choose <strong>Export CBOM</strong>. The cryptography bill of materials uses CycloneDX 1.7 JSON. Download the standards mapping separately in JSON or Markdown. Both describe the revision examined by that run.</p>
+      <p>CBOM export is included during early access. Open <a href="/quantum">Quantum Readiness</a> on a run with an inventory and choose <strong>Export CBOM</strong>. The cryptography bill of materials uses CycloneDX 1.7 JSON. Download the standards mapping separately in JSON or Markdown. Both describe the revision examined by that run.</p>
     </DocPage>
   );
 }

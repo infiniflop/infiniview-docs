@@ -1,7 +1,7 @@
 import { DocPage } from "@/components/doc-page";
 import { docMetadata } from "@/lib/metadata";
 
-const description = "REST and MCP are off during early access. This reference lists the operations and permissions shared by both interfaces when enabled.";
+const description = "Use REST or MCP to read reviews and request scans for an invited account. Check the OAuth scope for each operation.";
 export const metadata = docMetadata("/api", description);
 
 export default function Page() {
@@ -22,7 +22,7 @@ export default function Page() {
       ]}
     >
       <h2 id="connection">Connection</h2>
-      <p>Check <a href="/auth">agent access and authentication</a> before using these endpoints. REST paths below are relative to <code>https://app.infiniview.dev/api/v1</code>. MCP uses <code>https://app.infiniview.dev/mcp</code>. When enabled, consult <code>https://app.infiniview.dev/openapi.json</code> for request parameters, required scopes and error responses.</p>
+      <p>Check <a href="/auth">agent access and authentication</a> before using these endpoints. REST paths below are relative to <code>https://app.infiniview.dev/api/v1</code>. MCP uses <code>https://app.infiniview.dev/mcp</code>. Consult the <a href="https://app.infiniview.dev/openapi.json">OpenAPI document</a> for request parameters, required scopes and error responses.</p>
       <p>Use <code>Authorization: Bearer &lt;token&gt;</code> for authenticated REST requests. Put GET and DELETE parameters in the query string. For POST, send a JSON object up to 256 KiB with <code>Content-Type: application/json</code>.</p>
       <p>For paginated lists, <code>limit</code> defaults to 20 and accepts 1 to 100. Keep the filters unchanged and pass each <code>next_cursor</code> as <code>cursor</code> until it is null.</p>
       <h2 id="account">Account and repositories</h2>
@@ -37,6 +37,7 @@ export default function Page() {
           <tr><td><code>POST /github/install-link</code></td><td><code>get_github_install_url</code></td></tr>
         </tbody>
       </table>
+      <p>For a first read, call <code>GET /me</code> or <code>whoami</code> and confirm the account. Then call <code>GET /repositories</code> or <code>list_repositories</code>. If the repository is missing, check the GitHub installation before requesting a scan.</p>
       <h2 id="reviews">Reviews and runs</h2>
       <p>Reading reviews and runs requires <code>infiniview:read</code>. A review can have several runs. Pass <code>review_id</code> to list its runs. Review, run and finding lists default to <code>scope=active</code>. Use <code>archived</code> or <code>all</code> to include archived work.</p>
       <p>Comparisons require <code>infiniview:findings:read</code> and default to the previous run of the same review. For a <a href="/comparison">specific baseline</a>, set <code>base_scan_run_id</code> to another finished run of the same repository.</p>
@@ -53,7 +54,7 @@ export default function Page() {
       </table>
       <p>Use the run ID for wait requests. The default wait is 20 seconds. Set <code>timeout_seconds</code> between 1 and 25. Repeat only while both <code>terminal</code> and <code>results_ready</code> are false. Once <code>results_ready</code> is true, you can read findings while cleanup finishes.</p>
       <h2 id="requests">Scan requests</h2>
-      <p>These operations require <code>infiniview:scan:run</code>. For a connected repository, send <code>repo_full_name</code> as <code>owner/repo</code>. The optional <code>branch</code> defaults to <code>main</code>.</p>
+      <p>Scans started through REST or remote MCP review source only. These operations require <code>infiniview:scan:run</code>. For a connected repository, send <code>repo_full_name</code> as <code>owner/repo</code>. The optional <code>branch</code> defaults to <code>main</code>.</p>
       <p>For a public GitHub repository without an installation, send <code>repo_url</code> as a GitHub URL or <code>owner/repo</code>. Omitting <code>branch</code> selects the repository’s default branch. Public requests have a separate limit of five per hour and count toward the usual scan limits. They can’t read private source, post checks or comments, or open fix pull requests.</p>
       <table>
         <thead><tr><th>REST</th><th>MCP tool</th></tr></thead>
@@ -81,7 +82,7 @@ export default function Page() {
       <h2 id="errors">Handle errors</h2>
       <p>Read <code>code</code> in the REST error body. For MCP tool errors, check <code>structuredContent.error.code</code>.</p>
       <dl>
-        <dt><code>invite_required</code></dt><dd>Show the person the waitlist URL.</dd>
+        <dt><code>invite_required</code></dt><dd>Check the <a href="/auth#waitlist">waitlist result</a> and show the person <code>waitlist_url</code>.</dd>
         <dt><code>access_denied</code></dt><dd>Check the returned <code>reason</code> and resolve any early access requirements in the dashboard.</dd>
         <dt><code>invalid_token</code></dt><dd>Check the resource URL, grant status and token expiration.</dd>
         <dt><code>insufficient_scope</code></dt><dd>Check that the token and current grant both include the operation’s scope.</dd>

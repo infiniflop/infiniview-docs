@@ -71,17 +71,25 @@ test("Markdown lists every GitHub command and runtime flag", async ({ request })
   }
 });
 
-test("reference guides explain current early access limits", async ({ request }) => {
-  for (const [path, status] of Object.entries({
-    auth: "Agent access is off",
-    agents: "Agent access is off",
-    api: "REST and MCP are off",
-    billing: "Paid upgrades and checkout are off",
-    privacy: "Scheduled deletion of operational records is off",
-    coverage: "Standalone terminal projects, libraries and packages without a runnable service get source review only",
+test("launch guides explain eligibility and limits in Markdown", async ({ request }) => {
+  for (const [path, terms] of Object.entries({
+    auth: ["WorkOS", "complete_setup", "verified email", "separate waitlist consent", "already_on_waitlist", "not_enrolled", "separate tokens", "Allow access", "displayed code"],
+    agents: ["Basic", "five scans per week", "both its token and your grant", "approval_required"],
+    api: ["GET /me", "whoami", "review source only", "infiniview:read", "waitlist_url"],
+    billing: ["Early access is free", "Paid billing and checkout are off", "five scans per person per week"],
+    quantum: ["Early access includes the full module"],
+    exports: ["CBOM export is included during early access"],
+    privacy: ["opt-in only", "scheduled cleanup", "eligible operational records", "180 days"],
+    workflow: ["prepared apps", "setup inputs must match", "Exa", "public documentation"],
+    comparison: ["merge base", "Both versions need to start", "base_scan_run_id"],
+    coverage: ["Standalone terminal projects, libraries and packages without a runnable service get source review only",
+      "visible changes by default", "current recording disclosure for that repository", "Approve recording"],
   })) {
     const response = await request.get("/" + path + ".md");
     expect(response.ok(), path).toBe(true);
-    expect(await response.text(), path).toContain(status);
+    const guide = await response.text();
+    for (const term of terms) expect(guide, path).toContain(term);
   }
+  const full = await (await request.get("/llms-full.txt")).text();
+  expect(full).not.toMatch(/Agent access is off|REST and MCP are off|requires? paid access|Upgrade to Pro/i);
 });

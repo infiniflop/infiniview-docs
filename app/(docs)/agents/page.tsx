@@ -1,7 +1,7 @@
 import { DocPage } from "@/components/doc-page";
 import { docMetadata } from "@/lib/metadata";
 
-const description = "Agent access is off during early access. This reference covers permissions, limits and approvals for connected clients.";
+const description = "Choose what a connected client can read or change, set scan limits and approve individual requests.";
 export const metadata = docMetadata("/agents", description);
 
 export default function Page() {
@@ -18,7 +18,7 @@ export default function Page() {
       ]}
     >
       <h2 id="permissions">Choose a permission level</h2>
-      <p>When agent access is enabled, <a href="/auth">connect a client</a> and open <strong>Settings</strong>, then <strong>Agents</strong>. Check the client name and expiration. Choose a preset or select individual permissions for custom access.</p>
+      <p><a href="/auth">Connect a client</a>, then open <strong>Settings</strong>, then <strong>Agents</strong>. Check the client name and expiration. Choose a preset or select individual permissions for custom access.</p>
       <dl>
         <dt>Basic</dt><dd>The default. Read repositories, reviews, runs, scan settings, findings and evidence.</dd>
         <dt>Elevated</dt><dd>Add finding triage, scan requests, GitHub installation links and usage information.</dd>

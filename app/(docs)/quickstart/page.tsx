@@ -19,7 +19,7 @@ export default function Page() {
       ]}
     >
       <h2 id="access">Get access</h2>
-      <p>Early access is by invitation for people 18 or older in the United States. Join the <a href="https://infiniview.dev/#waitlist">waitlist</a> with your email address.</p>
+      <p>Early access is by invitation for people 18 or older in the United States. Join the <a href="https://infiniview.dev/#waitlist">waitlist</a> with your email address. If you already tried to connect an agent, <a href="/auth#waitlist">check your waitlist status</a> first.</p>
       <p>Use the invited email address to <a href="https://app.infiniview.dev/login">sign in</a>. Confirm eligibility, read the terms and privacy notice, and review your data preferences. If the site takes you straight to Reviews, use <a href="https://infiniview.dev/home">the public home page</a> to get back to the site.</p>
       <h2 id="demo">Try a sample review</h2>
       <p>The <a href="https://infiniview.dev/preview">interactive demo</a> needs no account or GitHub connection. Start a simulated review, replay a calendar issue and compare the browser and load evidence. Try suppressing a finding or downloading a sample cryptography inventory.</p>

@@ -11,11 +11,15 @@ export default function Page() {
       title="Compare runs"
       description={description}
       toc={[
+        { id: "runtime", title: "Compare a pull request with its base" },
         { id: "baseline", title: "Choose a baseline" },
         { id: "changes", title: "Interpret changes" },
         { id: "gaps", title: "Account for coverage gaps" },
       ]}
     >
+      <h2 id="runtime">Compare a pull request with its base</h2>
+      <p>Leave runtime checks on for a pull request with a runnable app. Where side-by-side comparison is enabled, Infiniview can run the same requests against the proposed revision and its merge base. Check the two revisions and the observed difference, such as a changed response or a missing page control.</p>
+      <p>Both versions need to start and the comparison needs time to finish. Check <a href="/coverage">coverage</a> before concluding that behavior stayed the same. The History view below compares findings from saved runs.</p>
       <h2 id="baseline">Choose a baseline</h2>
       <p>In <strong>History</strong>, open <strong>Compare</strong> for a finished run. Start with the recorded baseline or use <strong>Compare with</strong> to select another finished run from the same repository. The menu lists only runs already loaded in History.</p>
       <p>When <a href="/auth">agent access</a> is enabled, a client can pass <code>base_scan_run_id</code> to <a href="/api#reviews">compare_scan_runs</a>. The baseline may be older or newer, but it must be a different finished run of the same repository.</p>
