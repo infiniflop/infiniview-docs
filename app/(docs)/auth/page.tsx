@@ -1,7 +1,7 @@
 import { DocPage } from "@/components/doc-page";
 import { docMetadata } from "@/lib/metadata";
 
-const description = "Connect a client with a scoped token. Each connection belongs to a person who controls its permissions and limits.";
+const description = "Agent access is off during early access. This reference explains how an account owner authorizes a client when connections are enabled.";
 export const metadata = docMetadata("/auth", description);
 
 export default function Page() {
@@ -19,7 +19,8 @@ export default function Page() {
     >
       <h2 id="availability">Check availability</h2>
       <p>Early access is by invitation for adults 18 and older in the United States. Sign in to Infiniview, accept your invitation and confirm eligibility before connecting a client. An agent cannot create an account for you.</p>
-      <p>Open <strong>Settings</strong> and look for <strong>Agents</strong>. Agent access is off by default. When it’s off, this section is hidden and the discovery files, REST API and MCP server return HTTP 404.</p>
+      <p>While access is off, Settings hides <strong>Agents</strong>. Discovery files, REST endpoints and the MCP server return HTTP 404. Headless registration and agent waitlist enrollment are also off.</p>
+      <p>When enabled, clients use scoped OAuth tokens and the account owner’s grant. There is no personal API key screen or separate Infiniview CLI.</p>
       <h2 id="mcp">Connect a remote MCP client</h2>
       <p>Copy the server address from Agents into a client that supports Streamable HTTP. Sign in through the browser and inspect the requested scopes before granting access.</p>
       <pre><code>https://app.infiniview.dev/mcp</code></pre>
@@ -31,7 +32,7 @@ export default function Page() {
   https://app.infiniview.dev/api/v1/me`}</code></pre>
       <p>Check the returned <code>user</code>, <code>scopes</code> and <code>caps</code> before running a job. Keep tokens out of shared commands, repositories and logs. For available calls see the <a href="/api">API reference</a>.</p>
       <h2 id="headless">Connect without a local browser</h2>
-      <p>Check <a href="https://app.infiniview.dev/auth.md">auth.md</a> before starting. Headless registration has a separate switch and is off by default. If it’s disabled, use browser sign-in.</p>
+      <p>When agent access is available, check <code>https://app.infiniview.dev/auth.md</code> for supported methods. If headless registration is off, use browser sign-in.</p>
       <p>When <code>service_auth</code> is available, the client shows a claim link and a six-digit code. Open the link yourself, sign in to Infiniview, check the client name and enter the code on the claim page. The client waits for approval. If the code expires, start registration again. Never paste a token into chat.</p>
       <p>Review <a href="/agents#approvals">permissions and approvals</a> before delegating changes.</p>
     </DocPage>

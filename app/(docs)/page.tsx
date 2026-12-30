@@ -13,7 +13,7 @@ export default function Page() {
       toc={[
         { id: "pull-requests", title: "Review a pull request" },
         { id: "report", title: "Decide what to fix" },
-        { id: "integrate", title: "Connect a development tool" },
+        { id: "integrate", title: "Integration reference" },
       ]}
     >
       <div className="start">
@@ -28,9 +28,10 @@ export default function Page() {
         <li><a href="/configuration">Configure repository policy</a> with <code>.infiniview.yml</code>.</li>
       </ul>
       <h2 id="report">Decide what to fix</h2>
-      <p>Start with the highest impact <a href="/findings">findings</a>. Check what was reproduced, then <a href="/comparison">compare runs</a> after your fix. For cryptography changes, read the <a href="/quantum">Quantum Readiness inventory</a>.</p>
-      <h2 id="integrate">Connect a development tool</h2>
-      <p><a href="/auth">Connect an agent</a> or use the <a href="/api">REST and MCP reference</a>. You can also read <a href="/llms.txt">the Markdown index</a> or download <a href="/llms-full.txt">all guides as one file</a>.</p>
+      <p>Start with the highest impact <a href="/findings">findings</a>. Check what was reproduced, then <a href="/comparison">compare runs</a> after your fix. For cryptography changes, read the <a href="/quantum">Quantum Readiness score</a>.</p>
+      <h2 id="integrate">Integration reference</h2>
+      <p>Agent connections are off during early access. The <a href="/auth">authentication guide</a> and <a href="/api">REST and MCP reference</a> describe how these integrations work when enabled.</p>
+      <p>Read <a href="/llms.txt">the Markdown index</a> or download <a href="/llms-full.txt">all guides as one file</a>.</p>
     </DocPage>
   );
 }

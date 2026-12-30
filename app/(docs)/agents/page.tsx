@@ -1,7 +1,7 @@
 import { DocPage } from "@/components/doc-page";
 import { docMetadata } from "@/lib/metadata";
 
-const description = "Review the grants in Settings under Agents. Start with read access and add permissions only for the actions you want to delegate.";
+const description = "Agent access is off during early access. This reference covers permissions, limits and approvals for connected clients.";
 export const metadata = docMetadata("/agents", description);
 
 export default function Page() {

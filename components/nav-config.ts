@@ -36,13 +36,13 @@ export const NAV: NavGroup[] = [
       { title: "Findings", href: "/findings", description: "Interpret severity, replay evidence, fix pull requests and suppressions." },
       { title: "Compare runs", href: "/comparison", description: "Select a baseline and check fixed, new or recurring results." },
       { title: "Quantum Readiness", href: "/quantum", description: "Read a cryptography score, migration suggestions and TLS coverage." },
-      { title: "Exports", href: "/exports", description: "Download CSV, JSON, SARIF, proof bundles and CycloneDX CBOM files." },
+      { title: "Exports", href: "/exports", description: "Check export formats, size limits and access requirements." },
     ],
   },
   {
-    label: "Integrations",
+    label: "Integration reference",
     items: [
-      { title: "Authentication", href: "/auth", description: "Connect with OAuth from MCP, a REST client or the command line." },
+      { title: "Authentication", href: "/auth", description: "Learn how OAuth tokens and client grants work." },
       { title: "Agent permissions", href: "/agents", description: "Review scopes, WebMCP, access limits and approval links." },
       { title: "API reference", href: "/api", description: "Look up REST endpoints, MCP tools, pagination and errors." },
     ],

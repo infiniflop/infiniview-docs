@@ -27,7 +27,7 @@ export default function Page() {
       <p><strong>Send feedback and share scan data</strong> applies to one scan. Submitting it shares your rating, comment, results, diagnostics and any source still available for that revision. It leaves the general preference unchanged. Redaction is best effort. Keep credentials out of the comment.</p>
       <p>Packages have no automatic expiry and can survive account closure. Request verified deletion separately to remove accessible copies. Backups may expire later. Deletion cannot reverse improvements or training already completed.</p>
       <h2 id="retention">Retention schedule</h2>
-      <p>Review results stay with the account unless deleted. Archived reviews remain stored. The table shows approved retention periods. Automatic deletion at the end of each period depends on whether the deployment has it enabled. Settings does not show that status. The periods for analytics, support and service logs depend on external settings that Infiniview cannot verify.</p>
+      <p>Review results stay with the account unless deleted. Archived reviews remain stored. The table shows approved retention periods. Scheduled deletion of operational records is off during early access, so those records can remain longer. Routine cleanup still removes temporary sandboxes and live frames at the end of a run. The periods for analytics, support and service logs depend on external settings that Infiniview cannot verify.</p>
       <table>
         <thead><tr><th>Record</th><th>Retention</th></tr></thead>
         <tbody>

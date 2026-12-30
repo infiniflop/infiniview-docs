@@ -63,3 +63,25 @@ test("PR review defaults and owner controls agree across the public guides", asy
   await expect(page.locator("article pre code")).toHaveText(/^version: 1\nsecurity:\n  severity_threshold:/);
   await expect(page.locator("article pre").filter({ hasText: "active_testing:" })).toContainText("enabled: false");
 });
+
+test("Markdown lists every GitHub command and runtime flag", async ({ request }) => {
+  const github = await (await request.get("/github.md")).text();
+  for (const command of ["review", "review --runtime", "review --no-runtime", "ignore", "help"]) {
+    expect(github).toContain("`@infiniview " + command + "`");
+  }
+});
+
+test("reference guides explain current early access limits", async ({ request }) => {
+  for (const [path, status] of Object.entries({
+    auth: "Agent access is off",
+    agents: "Agent access is off",
+    api: "REST and MCP are off",
+    billing: "Paid upgrades and checkout are off",
+    privacy: "Scheduled deletion of operational records is off",
+    coverage: "Standalone terminal projects, libraries and packages without a runnable service get source review only",
+  })) {
+    const response = await request.get("/" + path + ".md");
+    expect(response.ok(), path).toBe(true);
+    expect(await response.text(), path).toContain(status);
+  }
+});

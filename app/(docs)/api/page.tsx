@@ -1,7 +1,7 @@
 import { DocPage } from "@/components/doc-page";
 import { docMetadata } from "@/lib/metadata";
 
-const description = "The REST API and remote MCP server share operations, permission checks and approval rules. Use the same account on either interface.";
+const description = "REST and MCP are off during early access. This reference lists the operations and permissions shared by both interfaces when enabled.";
 export const metadata = docMetadata("/api", description);
 
 export default function Page() {
@@ -22,7 +22,7 @@ export default function Page() {
       ]}
     >
       <h2 id="connection">Connection</h2>
-      <p>Check <a href="/auth">agent access and authentication</a> before using these endpoints. REST paths below are relative to <code>https://app.infiniview.dev/api/v1</code>. MCP uses <code>https://app.infiniview.dev/mcp</code>. Consult the <a href="https://app.infiniview.dev/openapi.json">OpenAPI document</a> for request parameters, required scopes and error responses.</p>
+      <p>Check <a href="/auth">agent access and authentication</a> before using these endpoints. REST paths below are relative to <code>https://app.infiniview.dev/api/v1</code>. MCP uses <code>https://app.infiniview.dev/mcp</code>. When enabled, consult <code>https://app.infiniview.dev/openapi.json</code> for request parameters, required scopes and error responses.</p>
       <p>Use <code>Authorization: Bearer &lt;token&gt;</code> for authenticated REST requests. Put GET and DELETE parameters in the query string. For POST, send a JSON object up to 256 KiB with <code>Content-Type: application/json</code>.</p>
       <p>For paginated lists, <code>limit</code> defaults to 20 and accepts 1 to 100. Keep the filters unchanged and pass each <code>next_cursor</code> as <code>cursor</code> until it is null.</p>
       <h2 id="account">Account and repositories</h2>

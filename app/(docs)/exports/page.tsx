@@ -17,7 +17,7 @@ export default function Page() {
       ]}
     >
       <h2 id="findings">Download findings</h2>
-      <p>Open a run and choose <strong>Export findings (CSV)</strong> for that attempt. For a filtered list across runs or repositories, a connected client can use the <a href="/api#findings">agent export</a>. It returns the full set of matching findings within the export limits.</p>
+      <p>Open a run and choose <strong>Export findings (CSV)</strong> for that attempt. When agent access is enabled, a connected client can request a filtered list across runs or repositories with the <a href="/api#findings">agent export</a>. It returns the full set of matching findings within the export limits.</p>
       <ul>
         <li><strong>CSV</strong> includes review and run IDs, severity, verification, title, description, primary location and suppression status.</li>
         <li><strong>JSON</strong> includes the schema version, generation time, filters and findings with affected files.</li>
@@ -28,7 +28,7 @@ export default function Page() {
       <p>Open the finding and choose <strong>Download evidence bundle</strong> or <strong>Download proof bundle</strong>, depending on the finding. The JSON file includes the finding ID, location and notes. Depending on the evidence available, it can include a replay, recorded interactions, expected behavior before and after a fix, and a fix prompt.</p>
       <p>Read the notes for missing evidence. Review the bundle for private repository and request details before sharing it.</p>
       <h2 id="cbom">Export a cryptography inventory</h2>
-      <p>With active paid access, open <a href="/quantum">Quantum Readiness</a> on a run with an inventory and choose <strong>Export CBOM</strong>. The cryptography bill of materials uses CycloneDX 1.7 JSON. Download the standards mapping separately in JSON or Markdown. Both describe the revision examined by that run.</p>
+      <p>CBOM export requires paid access. Upgrades are off during early access. With an active paid plan, open <a href="/quantum">Quantum Readiness</a> on a run with an inventory and choose <strong>Export CBOM</strong>. The cryptography bill of materials uses CycloneDX 1.7 JSON. Download the standards mapping separately in JSON or Markdown. Both describe the revision examined by that run.</p>
     </DocPage>
   );
 }

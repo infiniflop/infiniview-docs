@@ -23,15 +23,15 @@ export default function Page() {
       <p>Opening or reopening a pull request, marking it ready for review or pushing a commit can start a scan. Automatic reviews skip drafts and count toward your scan allowance.</p>
       <p>Both of these options are off by default. <strong>Only pull requests I open</strong> limits reviews to the linked owner’s pull requests. <strong>Wait for pushes to stop before scanning</strong> groups pushes so Infiniview reviews the latest commit. Choose 1 to 120 minutes. The initial value is 10 minutes.</p>
       <h2 id="commands">Request a review in a comment</h2>
-      <p>Post a new comment in the pull request conversation. All commands require Write, Maintain or Admin access to the base repository. Editing an existing comment won’t trigger a review. Put the command on the first nonempty, unquoted line. Put any explanation on the next line.</p>
+      <p>Post a new comment in the pull request conversation. All commands require Write, Maintain or Admin access to the base repository. Editing an existing comment won’t trigger a review. Put the command on the first nonempty, unquoted line. Commands and flags ignore capitalization. Only that first line counts, so put any explanation on the next line.</p>
       <dl>
-        <dt><code>@infiniview review</code></dt><dd>Review the current commit and try to start the app. This also clears an earlier ignore for this pull request.</dd>
+        <dt><code>@infiniview review</code></dt><dd>Review the current commit and try to start the app. Use either flag below to change runtime coverage.</dd>
         <dt><code>@infiniview review --no-runtime</code></dt><dd>Use source review only for this revision.</dd>
         <dt><code>@infiniview review --runtime</code></dt><dd>Request all permitted runtime checks for this revision. Owner consent and repository restrictions still apply.</dd>
         <dt><code>@infiniview ignore</code></dt><dd>Skip automatic reviews for this pull request.</dd>
         <dt><code>@infiniview help</code></dt><dd>Show the available commands on GitHub.</dd>
       </dl>
-      <p>Review requests still follow the repository and author filters. For a runtime option, copy the entire command as shown. Combining flags or adding text on that line makes the review use its default runtime settings.</p>
+      <p>All three forms of the review command follow the repository and author filters. An eligible request also ends an earlier ignore, so later pushes can start reviews again. For a runtime option, copy the entire command as shown. Combining flags or adding text on that line makes the review use its default runtime settings.</p>
       <h2 id="forks">Review a fork</h2>
       <p>For automatic reviews of a fork, both the pull request author and the person who triggered the event need write access to the base repository. Otherwise, a maintainer with write access can inspect the latest commit and post a review command.</p>
       <p>Infiniview checks that the fork’s last push predates the comment and the command is at most a minute old when processed. If the fork changes or delivery takes too long, check the latest commit and post a fresh comment.</p>

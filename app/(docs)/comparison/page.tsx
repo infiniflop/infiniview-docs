@@ -18,7 +18,7 @@ export default function Page() {
     >
       <h2 id="baseline">Choose a baseline</h2>
       <p>In <strong>History</strong>, open <strong>Compare</strong> for a finished run. Start with the recorded baseline or use <strong>Compare with</strong> to select another finished run from the same repository. The menu lists only runs already loaded in History.</p>
-      <p>From a connected agent, pass <code>base_scan_run_id</code> to <a href="/api#reviews">compare_scan_runs</a>. The baseline may be older or newer, but it must be a different finished run of the same repository.</p>
+      <p>When <a href="/auth">agent access</a> is enabled, a client can pass <code>base_scan_run_id</code> to <a href="/api#reviews">compare_scan_runs</a>. The baseline may be older or newer, but it must be a different finished run of the same repository.</p>
       <p>Open each run and check <strong>Revision</strong> under <strong>Scan details</strong>. Compare the branch and scope on both sides. The baseline is the starting point. Reversing the order can change which findings appear new. A partial scan cannot stand in for a full scan.</p>
       <h2 id="changes">Interpret changes</h2>
       <dl>
