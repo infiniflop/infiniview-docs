@@ -2,7 +2,7 @@
 
 import { ArrowUpRight } from "lucide-react";
 import { useEffect, useState } from "react";
-import { APP_URL, MARKETING_URL } from "./nav-config";
+import { MARKETING_URL } from "./nav-config";
 import { SearchDesktopTrigger, SearchMobileTrigger, SearchDialog } from "./search";
 import { ThemeToggle } from "./theme-toggle";
 
@@ -86,12 +86,10 @@ export function Topbar({ mobileNavOpen, onMobileNavToggle, toggleRef }: {
         </div>
 
         <a
-          href={APP_URL}
-          target="_blank"
-          rel="noopener noreferrer"
+          href="/quickstart"
           className="hidden items-center gap-1.5 border border-lime bg-lime px-3 py-1.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-bg transition-transform hover:-translate-y-px sm:inline-flex"
         >
-          Open app
+          Quickstart
           <ArrowUpRight className="h-3 w-3" />
         </a>
       </div>

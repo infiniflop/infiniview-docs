@@ -36,6 +36,9 @@ export default function TroubleshootingPage() {
       <p>Work through these in order. The first match is almost always the cause:</p>
       <ul>
         <li>
+          <strong>Reopened PR or fork.</strong> Check whether the same commit already has a review. For automatic fork reviews both the PR author and the event sender need write access on the upstream repository.
+        </li>
+        <li>
           <strong>Draft PR.</strong> Leaving draft status emits a <code>ready_for_review</code> event. Check the auto-review rules in Settings.
         </li>
         <li>
@@ -48,18 +51,25 @@ export default function TroubleshootingPage() {
           <strong>PR was ignored.</strong> <code>@infiniview ignore</code> stores a per-installation skip for that repo and PR number. Re-enable from the dashboard or trigger a manual scan from Reviews.
         </li>
         <li>
-          <strong>Push debounce window.</strong> A <code>synchronize</code> event inside the configured debounce window is coalesced. Either wait for the window to elapse or kick a manual scan.
+          <strong>Rapid pushes.</strong> Check the queued run’s commit before requesting another review. If the old run says Replaced, open the current commit.
         </li>
         <li>
           <strong>GitHub App not installed on the repo.</strong> The OAuth handshake from Settings only lets the dashboard list repos. PR scans also need the GitHub App installed on the repo or org.
         </li>
       </ul>
 
+      <p>
+        If Infiniview declined a review, check the response on GitHub and the account allowance. If the GitHub App lost repository access, restore access before requesting another review. A temporary GitHub outage can delay verification.
+      </p>
+      <p>
+        For missing runtime results, check whether the request used <code>--no-runtime</code>, the project is a library or the app failed to start. For missing active tests, check the owner’s dashboard choice, enabled agents and the base commit’s <code>security.active_testing</code> setting.
+      </p>
+
       <h2 id="queued" className="anchor-target">
         Scan is stuck queued
       </h2>
       <p>
-        A queued run is waiting for a worker. Reopen the review to check for a status
+        A queued run may be waiting for a worker or retrying a temporary dispatch failure. Infiniview makes up to nine attempts over about 40 minutes. Reopen the review to check for a status
         change before submitting another run. If the request was rejected before a run
         appeared, check the <Link href="/billing">weekly allowance</Link> in Settings.
         Automatic PR reviews count toward the same limit.

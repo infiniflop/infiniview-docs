@@ -9,7 +9,6 @@ export type NavGroup = {
   items: NavItem[];
 };
 
-export const APP_URL = "https://app.infiniview.dev";
 export const MARKETING_URL = "https://infiniview.dev";
 
 export const NAV: NavGroup[] = [

@@ -60,7 +60,7 @@ const faqs = [
     q: "Can I use repo config instead of dashboard config?",
     a: (
       <>
-        Yes. Add <code>.infiniview.yml</code> at the repo root for scanner, threshold, exclusion, runtime-agent, timeout, plan, and evidence-detail overrides. Repo config wins for overlapping fields. See <Link href="/configuration">Configuration</Link>.
+        Yes. Use <code>.infiniview.yml</code> to adjust supported settings. Only the account owner can authorize <Link href="/configuration#active-testing">active testing</Link> in the dashboard. The file can turn it off.
       </>
     ),
   },
@@ -73,10 +73,18 @@ const faqs = [
     ),
   },
   {
+    q: "Does a pull request review run my app?",
+    a: (
+      <>
+        Yes, when the project has a supported app or service. Infiniview tries to start it in a sandbox by default. Libraries get source analysis. Use <code>@infiniview review --no-runtime</code> for source only. If startup fails, check coverage to see what the review could verify.
+      </>
+    ),
+  },
+  {
     q: "Why didn’t Infiniview scan my pull request?",
     a: (
       <>
-        Most common reasons: the PR is still in draft, the repo isn’t in the auto-review allowlist, own-PR-only is enabled and the PR was opened by another author, the PR was previously ignored with <code>@infiniview ignore</code>, or the synchronize event landed inside the push debounce window.
+        Check draft status, repository access, auto-review filters and ignored PRs. A push may update an existing queued run. Reopening a reviewed commit skips another review. On forks, both the author and event sender need upstream write access for automatic review. See <Link href="/github">GitHub automation</Link>.
       </>
     ),
   },

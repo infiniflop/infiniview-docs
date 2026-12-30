@@ -43,6 +43,7 @@ export default function ConfigurationPage() {
         { id: "model", title: "How configuration is resolved", depth: 2 },
         { id: "dashboard", title: "Dashboard configuration", depth: 2 },
         { id: "ranges", title: "Value ranges", depth: 2 },
+        { id: "active-testing", title: "Active testing", depth: 2 },
         { id: "repo-config", title: "Repo configuration (.infiniview.yml)", depth: 2 },
         { id: "secrets", title: "Repo secrets", depth: 2 },
         { id: "validation", title: "Validating .infiniview.yml", depth: 2 },
@@ -52,7 +53,7 @@ export default function ConfigurationPage() {
         How configuration is resolved
       </h2>
       <p>
-        At trigger time, Infiniview merges your dashboard defaults with the repo’s <code>.infiniview.yml</code>, then freezes the result onto the run. Repo config wins for overlapping fields.
+        At trigger time, Infiniview merges your dashboard defaults with the repo’s <code>.infiniview.yml</code>, then freezes the result onto the run. Repository overrides apply within the permissions the account owner granted.
       </p>
       <ol>
         <li>Read the user’s saved dashboard configuration as the base.</li>
@@ -159,6 +160,21 @@ PUT /api/settings`}</code></pre>
           </tr>
         </tbody>
       </table>
+
+      <h2 id="active-testing" className="anchor-target">Active testing</h2>
+      <p>
+        A normal PR review can start the app without active testing. Only the Infiniview account owner can opt an installed repository into active testing in the dashboard. The owner chooses which agents may run. A PR comment, API request or repository file cannot grant permission.
+      </p>
+      <p>
+        To disable active testing for a repository, add the following block to <code>.infiniview.yml</code>. If the file already has a <code>security</code> section, put <code>active_testing</code> inside it. Setting <code>enabled</code> to <code>true</code> cannot override the dashboard.
+      </p>
+      <pre><code>{`version: 1
+security:
+  active_testing:
+    enabled: false`}</code></pre>
+      <p>
+        For a pull request, Infiniview reads the base commit’s policy. If GitHub cannot confirm the repository identity, active testing stays off.
+      </p>
 
       <h2 id="repo-config" className="anchor-target">
         Repo configuration (<code>.infiniview.yml</code>)

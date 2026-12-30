@@ -31,6 +31,9 @@ export default function BillingPage() {
         For example, after two automatic scans and one manual scan, you have two of the five left.
       </p>
       <p>
+        If a newer commit replaces a running PR scan before analysis begins, Infiniview can return its allowance up to five times per account in a rolling 24 hours. Check the latest commit before starting another scan.
+      </p>
+      <p>
         Check the remaining allowance before starting another run. If automatic scans use most
         of your allowance, narrow the repository list or enable push debounce in Settings.
         The dashboard reads your balance from <code>GET /api/scan-allowance</code>.

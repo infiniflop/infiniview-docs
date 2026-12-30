@@ -49,3 +49,16 @@ test("robots allows search, AI input and training for all crawler groups", async
     expect(group).toContain("Allow: /");
   }
 });
+
+test("PR review defaults and owner controls agree across the public guides", async ({ page, request }) => {
+  for (const path of ["workflow", "github", "quickstart", "faq"]) {
+    const guide = await request.get(`/${path}.md`);
+    expect(guide.ok()).toBe(true);
+    expect(await guide.text()).toContain("@infiniview review --no-runtime");
+  }
+  await page.goto("/github");
+  await expect(page.locator('a[href^="https://app.infiniview.dev"]')).toHaveCount(0);
+  await page.locator('article a[href="/configuration#active-testing"]').click();
+  await expect(page.locator("#active-testing")).toBeInViewport();
+  await expect(page.locator("article pre").filter({ hasText: "active_testing:" })).toContainText("enabled: false");
+});

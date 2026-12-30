@@ -39,7 +39,7 @@ export default function QuickstartPage() {
         1. Sign in to the dashboard
       </h2>
       <p>
-        Open <a href="https://app.infiniview.dev">app.infiniview.dev</a> and sign in. The dashboard lands on Reviews, which is empty until your first review exists.
+        Sign in with the account that received your early access invitation. The dashboard lands on Reviews, which is empty until your first review exists.
       </p>
 
       <h2 id="2-connect-github" className="anchor-target">
@@ -68,18 +68,25 @@ DELETE /api/github/disconnect   # remove the connection`}</code></pre>
           <strong>Dashboard:</strong> from Reviews, choose a repo and branch. Infiniview creates the review and starts its first scan run.
         </li>
         <li>
-          <strong>Pull request:</strong> open a PR or take it out of draft. The auto-review rules in Settings decide whether Infiniview runs.
+          <strong>Pull request:</strong> open a PR, push a change, mark it ready or reopen it with a new commit. The auto-review rules in Settings decide whether Infiniview runs.
         </li>
         <li>
           <strong>Comment:</strong> post <code>@infiniview review</code> on a PR you&rsquo;re trusted on to create or rerun the PR review.
         </li>
       </ol>
 
+      <p>
+        PR reviews try to run supported apps by default. For source only, comment <code>@infiniview review --no-runtime</code>. On a fork, automatic review requires upstream write access for both the author and the event sender. A maintainer can request a review instead.
+      </p>
+      <p>
+        Leave <Link href="/configuration#active-testing">active testing</Link> off for your first review. Only the account owner can authorize it for an installed repository.
+      </p>
+
       <h2 id="5-decide" className="anchor-target">
         5. Decide from findings
       </h2>
       <p>
-        When the scan run completes, the run detail view shows the timeline, scanner coverage, story insights, and rerun availability. Use these views together:
+        Open the review and check the commit, status and coverage. If setup failed, the code review may still contain findings.
       </p>
       <ul>
         <li>

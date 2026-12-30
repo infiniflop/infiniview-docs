@@ -75,7 +75,7 @@ export default function WorkflowPage() {
         { id: "trigger", title: "Triggering a scan run", depth: 2 },
         { id: "phases", title: "Pipeline phases", depth: 2 },
         { id: "index", title: "Tree-sitter and the semantic graph", depth: 2 },
-        { id: "diff", title: "Fast PR review", depth: 2 },
+        { id: "diff", title: "Pull request review", depth: 2 },
         { id: "verification", title: "Batched evidence verification", depth: 2 },
         { id: "snapshot", title: "Snapshot rules", depth: 2 },
         { id: "live", title: "Live progress", depth: 2 },
@@ -92,7 +92,7 @@ export default function WorkflowPage() {
           From the <strong>dashboard</strong>, choose a repo and branch from Reviews to create a review and start its first run.
         </li>
         <li>
-          Open a <strong>pull request</strong> or take it out of draft. The auto-review rules in <Link href="/github">Settings</Link> decide whether Infiniview runs.
+          Open a <strong>pull request</strong>, push a change, take it out of draft or reopen it with an unreviewed head commit. The auto-review rules in <Link href="/github">Settings</Link> decide whether Infiniview runs.
         </li>
         <li>
           Post <code>@infiniview review</code> in a <strong>PR comment</strong> if you have permission.
@@ -142,9 +142,15 @@ export default function WorkflowPage() {
         for indexing is separate from <Link href="/github#unsupported">runtime target support</Link>.
       </p>
 
-      <h2 id="diff" className="anchor-target">Fast PR review</h2>
+      <h2 id="diff" className="anchor-target">Pull request review</h2>
       <p>
-        The fast path for pull requests starts with a diff-scoped code review. It uses
+        By default Infiniview also tries to start supported web apps, APIs and services in a sandbox. Libraries receive source analysis without an app launch. If the app fails to start, code review can still finish. Read the coverage details before relying on the result.
+      </p>
+      <p>
+        Use <code>@infiniview review --no-runtime</code> for a source-only review. Neither the default run nor <code>@infiniview review --runtime</code> authorizes <Link href="/configuration#active-testing">active testing</Link>.
+      </p>
+      <p>
+        Infiniview focuses its code review on the diff. It uses
         changed files and lines from the patch, then reads surrounding code as needed.
         Large patches may be shortened in the initial context, and protected files such as
         credential files have their contents withheld.
@@ -170,7 +176,7 @@ export default function WorkflowPage() {
         Snapshot rules
       </h2>
       <p>
-        At trigger time, Infiniview merges your dashboard configuration with the repo’s <code>.infiniview.yml</code> and freezes the merged result onto the run. Repo config wins for overlapping fields. Once the snapshot is taken:
+        At trigger time, Infiniview merges your dashboard configuration with the repo’s <code>.infiniview.yml</code> and freezes the merged result onto the run. The account owner controls active testing for each repository. Once the snapshot is taken:
       </p>
       <ul>
         <li>Editing dashboard settings affects future scans, not the active run.</li>

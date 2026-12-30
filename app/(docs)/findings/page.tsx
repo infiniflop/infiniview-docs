@@ -131,16 +131,22 @@ export default function FindingsPage() {
         </tbody>
       </table>
 
+      <p>
+        Open a finding to inspect the evidence. If there is no recording, the detail view opens on Code. Use <strong>Copy fix prompt</strong> to take the finding into your editor. Feedback is in the menu.
+      </p>
       <h2 id="verified" className="anchor-target">
         Exploitability
       </h2>
-      <p>Each finding has one of three exploitability states:</p>
+      <p>Check the verification label alongside the recorded evidence.</p>
       <ul>
         <li>
           <code>verified</code> means the issue was confirmed through runtime or interaction testing. Stronger than a static-only hit.
         </li>
         <li>
-          <code>unverified</code> means analysis found an issue without runtime confirmation.
+          <code>unverified</code> means a recorded test did not reproduce the issue.
+        </li>
+        <li>
+          <code>not_confirmed</code> means the observation remains unresolved without a recorded test of that finding.
         </li>
         <li>
           <code>not_tested</code> means runtime testing didn’t reach this surface (for example, missing credentials, the app couldn’t be served, or the relevant runtime agent was disabled).

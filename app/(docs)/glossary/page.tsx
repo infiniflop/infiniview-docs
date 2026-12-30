@@ -14,6 +14,14 @@ type Entry = {
 
 const entries: Entry[] = [
   {
+    term: "Active testing",
+    body: <>Additional checks that require the account owner’s approval for an installed repository. Starting the app during a PR review does not grant this permission. See <Link href="/configuration#active-testing">Configuration</Link>.</>,
+  },
+  {
+    term: "Replaced",
+    body: <>A scan that stopped because a newer commit took its place. Open the review for the current commit to see its results.</>,
+  },
+  {
     term: "Review",
     body: (
       <>
@@ -57,7 +65,7 @@ const entries: Entry[] = [
     term: "Exploitability",
     body: (
       <>
-        Whether the finding has been confirmed against the running application. One of <code>verified</code> (confirmed runtime-side), <code>unverified</code> (reported by analysis only), and <code>not_tested</code> (runtime testing didn&rsquo;t reach this surface).
+        A finding’s verification state. <code>verified</code> means evidence confirms the issue. <code>not_tested</code> means testing did not reach it. <code>not_confirmed</code> means the observation remains unresolved without a recorded test of the finding. A recorded test that did not reproduce the issue appears as <code>unverified</code>.
       </>
     ),
   },
@@ -113,7 +121,7 @@ const entries: Entry[] = [
     term: "Snapshot",
     body: (
       <>
-        The merged, frozen configuration applied to a scan run at trigger time. Combines your dashboard defaults with the repo&rsquo;s <code>.infiniview.yml</code>; repo config wins for overlapping fields. Mid-run edits never affect the active scan.
+        The settings saved when a scan starts. The repository file can narrow the owner’s permissions. For PR scans the file comes from the base commit.
       </>
     ),
   },
