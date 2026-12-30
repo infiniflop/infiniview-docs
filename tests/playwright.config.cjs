@@ -16,5 +16,5 @@ module.exports = defineConfig({
     name: browserName,
     use: { browserName },
   })),
-  outputDir: "../output/playwright",
+  outputDir: process.env.PLAYWRIGHT_OUTPUT_DIR ?? "../output/playwright",
 });

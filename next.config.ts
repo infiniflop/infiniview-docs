@@ -6,6 +6,18 @@ const resources = [...mirrors, "/llms.txt", "/llms-full.txt"];
 
 const nextConfig: NextConfig = {
   turbopack: { root: process.cwd() },
+  async redirects() {
+    const moved = {
+      "/surfaces": "/workspace",
+      "/scanners": "/coverage",
+      "/trust": "/comparison",
+      "/faq": "/troubleshooting",
+      "/glossary": "/workspace",
+    };
+    return Object.entries(moved).flatMap(([from, to]) =>
+      ["", ".md"].map(ext => ({ source: from + ext, destination: to + ext, permanent: true })),
+    );
+  },
   async rewrites() {
     return resources.map(source => ({ source, destination: "/_docs" + source }));
   },

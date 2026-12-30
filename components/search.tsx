@@ -10,7 +10,7 @@ export function SearchDesktopTrigger({ mac, onClick }: { mac: boolean; onClick: 
     <button
       type="button"
       onClick={onClick}
-      className="group relative flex h-9 w-full items-center border border-border bg-bg-elevated/70 pl-8 pr-12 text-[13px] text-text-muted transition-colors hover:border-border-accent"
+      className="group relative flex h-10 w-full items-center rounded-lg border border-border bg-bg-elevated/70 pl-8 pr-12 text-[13px] text-text-muted transition-colors hover:border-border-accent"
     >
       <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-text-muted" />
       Search docs
@@ -27,7 +27,7 @@ export function SearchMobileTrigger({ onClick }: { onClick: () => void }) {
       type="button"
       aria-label="Search docs"
       onClick={onClick}
-      className="flex h-8 w-8 items-center justify-center border border-border text-text-secondary transition-colors hover:border-border-accent hover:text-text"
+      className="flex h-10 w-10 rounded-lg items-center justify-center border border-border text-text-secondary transition-colors hover:border-border-accent hover:text-text"
     >
       <Search className="h-3.5 w-3.5" />
     </button>
@@ -94,9 +94,9 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 mx-auto mt-[min(20dvh,160px)] w-[calc(100%-2rem)] max-w-[560px] bg-transparent text-text shadow-2xl shadow-black/40 backdrop:bg-bg/80 backdrop:backdrop-blur-[4px]"
+      className="fixed inset-0 mx-auto mt-[min(20dvh,160px)] w-[calc(100%-2rem)] max-w-[560px] bg-transparent text-text rounded-xl shadow-xl backdrop:bg-bg/80 backdrop:backdrop-blur-[4px]"
     >
-      <div className="border border-border bg-bg-elevated">
+      <div className="rounded-xl border border-border bg-bg-elevated">
         <div className="flex items-center border-b border-border pl-4 pr-16">
           <Search className="h-4 w-4 shrink-0 text-text-muted" />
           <input
@@ -139,11 +139,11 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
                     </div>
                   )}
                 </div>
-                <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.12em] text-text-muted">
+                <span className="shrink-0 text-[13px] font-medium text-text-muted">
                   {groupForItem(item.href)}
                 </span>
                 {selected === i && (
-                  <CornerDownLeft className="h-3 w-3 shrink-0 text-lime" />
+                  <CornerDownLeft className="h-3 w-3 shrink-0 text-accent" />
                 )}
               </button>
             ))

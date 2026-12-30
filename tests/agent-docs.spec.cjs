@@ -5,7 +5,7 @@ test("Markdown mirrors and the full guide follow the docs navigation", async ({ 
   const routes = await page.locator(".docs-nav-link:visible").evaluateAll(
     (links) => links.map((link) => link.pathname),
   );
-  expect(routes).toEqual(expect.arrayContaining(["/", "/billing", "/safety", "/auth", "/agents"]));
+  expect(routes).toEqual(expect.arrayContaining(["/", "/billing", "/safety", "/auth", "/agents", "/privacy", "/quantum", "/coverage"]));
   const mirrors = routes.map((route) => (route === "/" ? "/index" : route) + ".md");
   const index = await request.get("/llms.txt");
   expect(index.status()).toBe(200);
@@ -48,4 +48,48 @@ test("robots allows search, AI input and training for all crawler groups", async
     expect(group).toContain("Content-Signal: search=yes, ai-input=yes, ai-train=yes");
     expect(group).toContain("Allow: /");
   }
+});
+
+test("PR review defaults and owner controls agree across the public guides", async ({ page, request }) => {
+  for (const path of ["workflow", "github", "quickstart", "troubleshooting"]) {
+    const guide = await request.get(`/${path}.md`);
+    expect(guide.ok()).toBe(true);
+    expect(await guide.text()).toContain("@infiniview review --no-runtime");
+  }
+  await page.goto("/github");
+  await expect(page.locator('a[href^="https://app.infiniview.dev"]')).toHaveCount(0);
+  await page.locator('article a[href="/configuration#active-testing"]').click();
+  await expect(page.locator("#active-testing")).toBeInViewport();
+  await expect(page.locator("article pre code")).toHaveText(/^version: 1\nsecurity:\n  severity_threshold:/);
+  await expect(page.locator("article pre").filter({ hasText: "active_testing:" })).toContainText("enabled: false");
+});
+
+test("Markdown lists every GitHub command and runtime flag", async ({ request }) => {
+  const github = await (await request.get("/github.md")).text();
+  for (const command of ["review", "review --runtime", "review --no-runtime", "ignore", "help"]) {
+    expect(github).toContain("`@infiniview " + command + "`");
+  }
+});
+
+test("launch guides explain eligibility and limits in Markdown", async ({ request }) => {
+  for (const [path, terms] of Object.entries({
+    auth: ["WorkOS", "complete_setup", "api/waitlist", "separate waitlist consent", "country", "waitlist_api", "separate tokens", "Allow access", "displayed code"],
+    agents: ["Basic", "five scans per week", "both its token and your grant", "approval_required"],
+    api: ["GET /me", "whoami", "review source only", "An agent can cancel a run it started", "infiniview:read", "waitlist_url"],
+    billing: ["Early access is free", "Paid billing and checkout are off", "five scans per person per week"],
+    quantum: ["Early access includes the full module"],
+    exports: ["CBOM export is included during early access"],
+    privacy: ["opt-in only", "scheduled cleanup", "eligible operational records", "180 days"],
+    workflow: ["prepared apps", "setup inputs must match", "Exa", "public documentation"],
+    comparison: ["merge base", "Both versions need to start", "base_scan_run_id"],
+    coverage: ["isolated offline check", "does not install missing dependencies",
+      "visible changes by default", "current recording disclosure for that repository", "Approve recording"],
+  })) {
+    const response = await request.get("/" + path + ".md");
+    expect(response.ok(), path).toBe(true);
+    const guide = await response.text();
+    for (const term of terms) expect(guide, path).toContain(term);
+  }
+  const full = await (await request.get("/llms-full.txt")).text();
+  expect(full).not.toMatch(/Agent access is off|REST and MCP are off|requires? paid access|Upgrade to Pro/i);
 });

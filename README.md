@@ -1,49 +1,33 @@
 # Infiniview Docs
 
-Public product documentation for Infiniview, served at [docs.infiniview.dev](https://docs.infiniview.dev). User-facing docs live here, not in `../infiniview` or `../infiniview-web-frontend`.
+The developer guides at [docs.infiniview.dev](https://docs.infiniview.dev) cover GitHub reviews, configuration, evidence, account controls and integrations. The site uses the Next.js App Router, React, TypeScript, Tailwind CSS and local Geist fonts.
 
-## Stack
+Use the Node version in `.node-version` and pnpm version in `package.json`.
 
-Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, pnpm.
-
-## Development
-
-```bash
-pnpm install
-pnpm dev          # http://localhost:3200
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
 ```
 
-## Verification
+Open [localhost:3200](http://localhost:3200). The light theme shares colors and typography with the app and public site.
 
-```bash
-pnpm typecheck
+## Edit a guide
+
+- Create or edit the page in `app/(docs)/`. Return `DocPage` with a title, description and table of contents. Match each section ID to its heading.
+- Register the guide in `components/nav-config.ts` for navigation, search, the sitemap and Markdown mirrors. Set the share title in `lib/topics.ts`.
+- If a path moves, redirect both the HTML and Markdown URLs in `next.config.ts`.
+- After a title change, run the share renderer using the command at the top of `scripts/render-share.cjs` with the public site running locally. Commit the updated images and `lib/share-images.json`.
+
+## Verify
+
+```sh
 pnpm build
+pnpm typecheck
+pnpm --package=@playwright/test@1.66.1 dlx -c 'NODE_PATH="$(dirname "$(dirname "$(which playwright)")")" playwright test -c tests'
 ```
 
-## Adding a docs page
+The browser suite uses installed Chromium and WebKit binaries. It starts a production server on loopback and checks navigation, keyboard access, contrast, article links, redirects, metadata and Markdown.
 
-1. Create `app/(docs)/<slug>/page.tsx` and export a default component that returns `<DocPage href="/<slug>" title="…" toc={[…]}>…</DocPage>`.
-2. Add the entry to `components/nav-config.ts` so it appears in the sidebar and Next/Prev pager.
-3. Use `<Callout tone="info|warn|ok">` for highlighted notes, fenced `<pre><code>` blocks for endpoints and YAML, and `<table>` for short comparison content.
-4. Run `pnpm typecheck` before opening a PR.
+## Markdown
 
-## Machine-readable docs
-
-The dev and build commands generate Markdown from each registered article, including its title, examples, tables, and FAQ answers. The home page is available at `/index.md`, other pages at their path plus `.md`. Read `/llms.txt` for the index or `/llms-full.txt` for the complete text. To refresh mirrors while the dev server is running, run `pnpm docs:markdown`. Generated files live under `public/_docs/`.
-
-The docs-origin `/robots.txt` allows search, AI input and AI training on the docs (`ai-train=yes`), including for the named training crawlers. See the [Content Signals vocabulary](https://contentsignals.org/).
-
-## Repo layout
-
-- `app/(docs)/` contains one folder per documentation route. The Introduction lives at `app/(docs)/page.tsx`.
-- `components/` contains `DocPage`, `Callout`, sidebar, topbar, search, theme toggle.
-- `components/nav-config.ts` is the single source of truth for sidebar groups and the page order.
-- `lib/utils.ts` provides the `cn()` helper for class merging.
-
-## Theme
-
-Dark background `#07080b`, lime accent `#d2fb5a`, Inter Tight body, JetBrains Mono for labels and code, square logo mark. The visual language must stay aligned with the marketing site under `../infiniview-web-frontend` with restrained bordered panels, mono section labels, grid background.
-
-## Editing on GitHub
-
-Every doc page has an "Edit on GitHub" link in the footer that targets `app/(docs)/<slug>/page.tsx` on the `main` branch.
+Development and production builds generate `public/_docs/` from the registered pages. Run `pnpm docs:markdown` to refresh it while editing. The public paths are `/index.md`, each guide path with `.md`, the index at `/llms.txt` and the combined guide at `/llms-full.txt`. The docs origin allows search, AI input and training through its robots content signals.

@@ -3,76 +3,76 @@
     "title": "GitHub pull request reviews and scans",
     "sha256": "c630a54c451afe96112bda31ace00dfe9d5fa28c1dfa3b8482f1c69a2252356d"
   },
-  "/agents": {
-    "title": "Agent interfaces, approvals and limits",
-    "sha256": "891ebecf69f73b73c585964f9a05f67159c1b95bb9e1c36175db9fc5b102c2c5"
+  "/quickstart": {
+    "title": "Run your first review on a GitHub branch",
+    "sha256": "f2648459ab85619279e97d27c1f18834018c93ce361df523937dd371756ff0f1"
   },
-  "/api": {
-    "title": "API reference for scans and findings",
-    "sha256": "9bfec77632a797147686659320c51c4e620671c2122255257a7a1b5bfa1e951c"
-  },
-  "/auth": {
-    "title": "Authenticate and authorize an agent",
-    "sha256": "098c8b984dd725ec21edd24219029a6fa48ac4372ed762f82d405055e7d0ec22"
-  },
-  "/billing": {
-    "title": "Early access plans and scan limits",
-    "sha256": "143784030a17487925dfe846159d523415cd1d07e01705ea71e9e19d9bfa068c"
-  },
-  "/configuration": {
-    "title": "Configure scans for each repository",
-    "sha256": "3972affc7e9eee4988030c9eab1c9f40ee0253e3b7977183a8f59e60ec7eceb9"
-  },
-  "/exports": {
-    "title": "Export findings and proof bundles",
-    "sha256": "72d70d5ea9490af6e1e6bb411a47c85ef302b2ff9708d360b8e105930224a19f"
-  },
-  "/faq": {
-    "title": "FAQs about scans and verified findings",
-    "sha256": "4a08f25784480f44a83592de32795eadc85aefc68176b3752471353ab1f214e1"
-  },
-  "/findings": {
-    "title": "Review findings and inspect evidence",
-    "sha256": "93329d36120d36646da55cf163c9064d14160edbaa3e263ded17714bea2fbc5b"
+  "/workspace": {
+    "title": "Find reviews, runs and workspace settings",
+    "sha256": "d8d0830a0b91dce05f939003ce92ded31132158b57e97128120ef38aa934b13c"
   },
   "/github": {
-    "title": "Automate GitHub pull request scans",
-    "sha256": "679b66f6c8ec04742610f38c218bc53dd7701ac00794eb2e3f6e488aa115ebcf"
-  },
-  "/glossary": {
-    "title": "Glossary of scan and review terms",
-    "sha256": "f46592be359fff2d0b5e00c49eaa350361c15452bb3a1fecd2055dcbe055875a"
-  },
-  "/quickstart": {
-    "title": "Run your first GitHub repository scan",
-    "sha256": "6ffea3421c7e0a5bf286463192bfb0831518286684950b21a9f6260715f87936"
-  },
-  "/safety": {
-    "title": "Agent safety and sandbox controls",
-    "sha256": "cf6785f8a9c4d051fb5309625e448ebe4647d6238d5708b5bc45e212e2b67036"
-  },
-  "/scanners": {
-    "title": "Choose scanners and runtime checks",
-    "sha256": "851067b5e9cec1ffcef3f2970b486370aeb5be0a24deac521e51b33cf9fb2c7b"
-  },
-  "/surfaces": {
-    "title": "Find reviews and manage your workspace",
-    "sha256": "756efabedcda180b7219297909ea10657d5f0e1131c04b19de30038db199e83e"
-  },
-  "/troubleshooting": {
-    "title": "Troubleshoot scans and missing results",
-    "sha256": "fd37f6b725122fb7bd89e213d02c5836b42f14411f56517aca7a2503a2d323fd"
-  },
-  "/trust": {
-    "title": "Compare scans and assess readiness",
-    "sha256": "57a632c9fb4bd667b118b53eff18b8b8b062f00acac9bf42f60d933c37c8062d"
+    "title": "Automate reviews and use GitHub commands",
+    "sha256": "5f4b97f965e8d99e6f699ab5f4701b19426241b2562e9e244538a5aad9568519"
   },
   "/workflow": {
-    "title": "Repository scans from start to finish",
-    "sha256": "44822a9197aa7842c965703fe7bc62f0194b402863b202d6f82418c0e13dcfe6"
+    "title": "How a review runs from checkout to report",
+    "sha256": "51821bcc63917424936282895b9d71921d6b678b43592e12d2895f366f3ecbe8"
+  },
+  "/coverage": {
+    "title": "Code, runtime and video review coverage",
+    "sha256": "cdcca84ea212265f232c2a817e55ae724284a59b32cc47106dee03b1ccf1aa93"
+  },
+  "/configuration": {
+    "title": "Repository settings in .infiniview.yml",
+    "sha256": "a25df66e71ba420b7981cf28f92c0cef99f686098e6726fdbac78018d32cef14"
+  },
+  "/safety": {
+    "title": "Protect repository values and test data",
+    "sha256": "80eb37faae43f21bd8bda12ebe9fbb60f0eae7e8d45b146f94dd056a8cf97ea8"
+  },
+  "/findings": {
+    "title": "Read evidence and triage review findings",
+    "sha256": "0f87d4191ae9c70a9b047d8740283f4f7cad5cc4275c3c0015625b81ccedfdfb"
+  },
+  "/comparison": {
+    "title": "Compare findings across two review runs",
+    "sha256": "9687e021378d5752f9c6920f9996c6bb8ea324c925c2b419d3cb8533f372b247"
+  },
+  "/quantum": {
+    "title": "Read the Quantum Readiness inventory",
+    "sha256": "dddd723ae6a1bc25b79c7079b7753a044c3cf45dcbc506470249ab7868021481"
+  },
+  "/exports": {
+    "title": "Export findings, evidence and inventories",
+    "sha256": "a463b6f666c8a0a7f91df588da83292c1012d63f6286b4f0c1ea50f925021626"
+  },
+  "/auth": {
+    "title": "Connect an agent to your account",
+    "sha256": "1ecb650a5c7704edce4e12b30c336b28c68cacaa5daf77ca96053e56c4959a06"
+  },
+  "/agents": {
+    "title": "Manage agent permissions and approvals",
+    "sha256": "616ec278e15bd5768b16cfb5128faa357cf5b802d2acc4d6588a8d81f12c3312"
+  },
+  "/api": {
+    "title": "REST endpoints and MCP tools for reviews",
+    "sha256": "b5d8b5165def93822f8683af95ea30fc31a5d3a110e9df464ba747a506c46031"
+  },
+  "/billing": {
+    "title": "Understand plan limits and scan charges",
+    "sha256": "ae8558dcb69ff541a82203460e78cbe34531bcbef99f2f89bf4aff3d799e651a"
+  },
+  "/privacy": {
+    "title": "Manage consent, retention and deletion",
+    "sha256": "e084ebad1d8426bf5656219a7babce1bbc0ea6077f78b7951515221991a1d22c"
+  },
+  "/troubleshooting": {
+    "title": "Troubleshoot incomplete review runs",
+    "sha256": "b3687c216c4a987f0e79e8185a5d08aed459b7b8a4a0b3aac9efa7132e2eb799"
   },
   "/404": {
     "title": "Page not found",
-    "sha256": "25764c65eeccc5def44b9583bab0435882ecdcd31c784cf08aa4b66f1ec51852"
+    "sha256": "35b54bedc0c5dd50dacb1fc5e72b4148d2f438074b39877e944928efa73f92e1"
   }
 }

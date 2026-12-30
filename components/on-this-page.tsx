@@ -2,48 +2,33 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
-import { cn } from "@/lib/utils";
 
 export type TocItem = { id: string; title: string; depth?: 2 | 3 };
 
 export function MobileToc({ items }: { items: TocItem[] }) {
-  const [open, setOpen] = useState(false);
-
   if (items.length === 0) return null;
 
   return (
-    <div className="border border-border">
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center justify-between px-4 py-3 font-mono text-[10.5px] uppercase tracking-[0.18em] text-text-muted"
-      >
+    <details className="group rounded-lg bg-bg-card">
+      <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-[13px] font-medium text-text-muted [&::-webkit-details-marker]:hidden">
         On this page
-        <ChevronDown
-          className={cn(
-            "h-3.5 w-3.5 transition-transform",
-            open && "rotate-180",
-          )}
-        />
-      </button>
-      {open && (
-        <ul className="border-t border-border px-4 py-3 space-y-1.5">
-          {items.map((item) => (
-            <li key={item.id}>
-              <a
-                href={`#${item.id}`}
-                onClick={() => setOpen(false)}
-                className="block text-[13px] text-text-secondary transition-colors hover:text-lime"
-                style={{ paddingLeft: (item.depth ?? 2) === 3 ? "12px" : undefined }}
-              >
-                {item.title}
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
+        <ChevronDown className="h-3.5 w-3.5 group-open:rotate-180" />
+      </summary>
+      <ul className="space-y-1.5 px-4 pb-3">
+        {items.map((item) => (
+          <li key={item.id}>
+            <a
+              href={`#${item.id}`}
+              onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")}
+              className="block text-[13px] text-text-secondary hover:text-accent"
+              style={{ paddingLeft: item.depth === 3 ? "12px" : undefined }}
+            >
+              {item.title}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }
 
@@ -106,8 +91,8 @@ export function OnThisPage({ items }: { items: TocItem[] }) {
   if (items.length === 0) return null;
 
   return (
-    <nav ref={nav} aria-label="On this page" className="text-[12.5px]">
-      <div className="mb-3 font-mono text-[10.5px] uppercase tracking-[0.18em] text-text-muted">
+    <nav ref={nav} aria-label="On this page" className="text-[14px]">
+      <div className="mb-3 text-[13px] font-medium text-text-muted">
         On this page
       </div>
       <ul className="space-y-px">
@@ -117,16 +102,7 @@ export function OnThisPage({ items }: { items: TocItem[] }) {
               href={`#${item.id}`}
               aria-current={active === item.id ? "location" : undefined}
               data-depth={item.depth ?? 2}
-              className={cn(
-                "toc-link",
-                active === item.id &&
-                  "text-lime border-l-lime hover:text-lime hover:border-l-lime",
-              )}
-              style={
-                active === item.id
-                  ? { color: "var(--color-lime)", borderLeftColor: "var(--color-lime)" }
-                  : undefined
-              }
+              className="toc-link"
             >
               {item.title}
             </a>

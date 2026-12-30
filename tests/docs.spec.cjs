@@ -12,11 +12,18 @@ function tab(page) {
 async function visit(page, viewport = desktop) {
   await page.setViewportSize(viewport);
   await page.goto("/");
-  await expect(page.getByRole("button", { name: /Switch to .* mode/ })).toBeVisible();
+  await expect(page.locator("html")).toHaveCSS("color-scheme", "light");
+  await expect(page.getByRole("button", { name: /Search docs/ })).toBeVisible();
 }
 
 test("Enter activates the tab-focused search result", async ({ page }) => {
   await visit(page);
+  // The server renders the trigger before the global shortcut listener is attached.
+  const trigger = page.getByRole("button", { name: /Search docs/ });
+  await trigger.click();
+  await expect(page.getByPlaceholder("Search docs...")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
   await page.keyboard.press("Control+k");
   await expect(page.getByPlaceholder("Search docs...")).toBeFocused();
   await tab(page);
@@ -78,23 +85,11 @@ test("desktop resize releases the mobile scroll lock and filter", async ({ page 
   await expect(page.locator(".docs-nav-link[href='/github']")).toBeVisible();
 });
 
-test("theme control stays in sync across the responsive breakpoint", async ({ page }) => {
+test("docs stay light across breakpoints and system theme changes", async ({ page }) => {
   await visit(page);
-  await page.getByRole("button", { name: "Switch to light mode" }).click();
   await page.setViewportSize(mobile);
-  await page.getByRole("button", { name: /Switch to .* mode/ }).click();
-  await expect(page.locator("html")).not.toHaveClass(/\blight\b/);
-});
-
-test("denied storage still honors the system color preference", async ({ page }) => {
-  await page.emulateMedia({ colorScheme: "light" });
-  await page.addInitScript(() => {
-    Object.defineProperty(window, "localStorage", {
-      get() { throw new DOMException("Storage blocked", "SecurityError"); },
-    });
-  });
-  await visit(page);
-  await expect(page.locator("html")).toHaveClass(/\blight\b/);
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(page.locator("html")).toHaveCSS("color-scheme", "light");
 });
 
 test("reduced motion disables smooth anchor scrolling and drawer transitions", async ({ page }) => {
@@ -116,8 +111,8 @@ for (const colorScheme of ["light", "dark"]) {
         });
         return 0.2126 * r + 0.7152 * g + 0.0722 * b;
       }
-      return [".docs-nav-link[data-active=true]", ".toc-link[style]", ".toc-link:not([style])",
-        ".btn-lime", ".bg-lime", ".prose a"].map((selector) => {
+      return [".docs-nav-link[data-active=true]", ".toc-link[aria-current]", ".toc-link:not([aria-current])",
+        ".start .primary", "header .primary", ".prose a:not(.primary)"].map((selector) => {
         const style = getComputedStyle(document.querySelector(selector));
         const background = style.backgroundColor === "rgba(0, 0, 0, 0)"
           ? getComputedStyle(document.body).backgroundColor : style.backgroundColor;
@@ -131,32 +126,6 @@ for (const colorScheme of ["light", "dark"]) {
     }
   });
 }
-
-test("blocked storage leaves the shared theme cookie usable", async ({ page }) => {
-  await page.addInitScript(() => {
-    let cookie = "theme=light";
-    Object.defineProperty(document, "cookie", {
-      get: () => cookie,
-      set: (value) => { cookie = value.split(";")[0]; },
-    });
-    Object.defineProperty(window, "localStorage", {
-      get() { throw new DOMException("Storage blocked", "SecurityError"); },
-    });
-  });
-  await visit(page);
-  await expect(page.locator("html")).toHaveClass(/\blight\b/);
-  await page.getByRole("button", { name: "Switch to dark mode" }).click();
-  expect(await page.evaluate(() => document.cookie)).toBe("theme=dark");
-});
-
-test("malformed theme cookies do not override saved preferences", async ({ page }) => {
-  await page.addInitScript(() => {
-    document.cookie = "theme=light-invalid";
-    localStorage.setItem("theme", "dark");
-  });
-  await visit(page);
-  await expect(page.locator("html")).not.toHaveClass(/\blight\b/);
-});
 
 test("search and mobile navigation dismiss one layer at a time", async ({ page }) => {
   await visit(page, mobile);

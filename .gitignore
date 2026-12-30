@@ -5,7 +5,7 @@
 node_modules/
 out/
 dist/
-coverage/
+/coverage/
 output/
 *.tsbuildinfo
 __pycache__/
