@@ -7,7 +7,7 @@ import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 export const viewport = { themeColor: "#fcfdfb", colorScheme: "light" };
-export const metadata: Metadata = { metadataBase: new URL(origin), icons };
+export const metadata: Metadata = { applicationName: "Infiniview Docs", metadataBase: new URL(origin), icons };
 
 const product = "https://infiniview.dev";
 const publisher = { "@id": product + "/#organization" };
