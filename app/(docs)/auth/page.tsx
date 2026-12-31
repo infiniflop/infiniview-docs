@@ -25,18 +25,19 @@ export default function Page() {
       <h2 id="waitlist">Join through an agent</h2>
       <p>If you sign in through WorkOS without an Infiniview account, the client can receive <code>invite_required</code>. With separate waitlist consent from a US resident, an agent can send a JSON POST to <code>https://infiniview.dev/api/waitlist</code> with <code>email</code>, <code>country</code> set to <code>US</code> and <code>consent</code> set to true. An agent cannot grant itself an invitation. Look for <code>waitlist_api</code> in the invitation response, or follow <code>waitlist_url</code> to <a href="https://infiniview.dev/#waitlist">join manually</a>.</p>
       <h2 id="mcp">Connect a remote MCP client</h2>
-      <p>Copy the server address from Agents into a client that supports Streamable HTTP. Sign in through the browser and inspect the requested scopes before granting access.</p>
+      <p>Use a client that supports Streamable HTTP, such as Claude Code, Cursor or Codex. Add this remote MCP server.</p>
       <pre><code>https://app.infiniview.dev/mcp</code></pre>
-      <p>The client follows the authentication challenge to discover the authorization server and uses OAuth with PKCE. Request <code>openid</code>. Your grant in Settings controls access. Explicit Infiniview scopes can only narrow it. Set <code>resource</code> to the server URL exactly. MCP and REST require separate tokens.</p>
+      <p>Check the requested permissions when you sign in, then approve the connection in your browser. Your client discovers AuthKit, registers automatically and handles OAuth 2.1 with PKCE. There is no code to copy.</p>
+      <p>New connections start with read-only Basic access. To let a client start scans, open Settings → Agents and choose Elevated or Full. Your account limits and approval requirements still apply.</p>
       <h2 id="rest">Use REST from a terminal</h2>
-      <p>Set the OAuth <code>resource</code> to <code>https://app.infiniview.dev/api/v1</code> and request <code>openid</code>. Keep the resulting token in your local secret store. If your shell already exposes it as <code>INFINIVIEW_TOKEN</code>, this read-only request checks the connected account and scopes.</p>
+      <p>Set the OAuth <code>resource</code> to <code>https://app.infiniview.dev/api/v1</code> and request <code>openid</code>. MCP and REST require separate tokens. Keep the resulting token in your local secret store. If your shell already exposes it as <code>INFINIVIEW_TOKEN</code>, this read-only request checks the connected account and scopes.</p>
       <pre><code>{`curl --fail-with-body --silent --show-error \\
   --header "Authorization: Bearer $INFINIVIEW_TOKEN" \\
   https://app.infiniview.dev/api/v1/me`}</code></pre>
       <p>Check the returned <code>user</code>, <code>scopes</code> and <code>caps</code> before running a job. Keep tokens out of shared commands, repositories and logs. For available calls see the <a href="/api">API reference</a>.</p>
       <h2 id="headless">Connect without a local browser</h2>
-      <p>Give your client <code>https://app.infiniview.dev/auth.md</code>. Use browser sign-in if the listed methods exclude headless registration.</p>
-      <p>When <code>service_auth</code> is available, open the client’s claim link yourself and sign in. Check the account, client name and permissions before selecting <strong>Allow access</strong>. Give the displayed code only to the client you asked to connect. If the code expires, start registration again. Never paste a token into chat.</p>
+      <p>If your client runs over SSH, forward its loopback callback port to your computer before opening the authorization URL. Approve in the browser on that computer. The browser returns directly to your client.</p>
+      <p>For client configuration, see <a href="https://app.infiniview.dev/auth.md">auth.md</a>. Request <code>openid</code> and, for token refresh, <code>offline_access</code>. Set <code>resource</code> to the exact MCP URL.</p>
       <p>Review <a href="/agents#approvals">permissions and approvals</a> before delegating changes.</p>
     </DocPage>
   );
