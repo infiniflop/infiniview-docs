@@ -73,7 +73,7 @@ test("Markdown lists every GitHub command and runtime flag", async ({ request })
 
 test("launch guides explain eligibility and limits in Markdown", async ({ request }) => {
   for (const [path, terms] of Object.entries({
-    auth: ["WorkOS", "complete_setup", "api/waitlist", "separate waitlist consent", "country", "waitlist_api", "separate tokens", "Allow access", "displayed code"],
+    auth: ["WorkOS", "complete_setup", "api/waitlist", "separate waitlist consent", "country", "waitlist_api", "separate tokens", "approve the connection in your browser", "offline_access"],
     agents: ["Basic", "five scans per week", "both its token and your grant", "approval_required"],
     api: ["GET /me", "whoami", "review source only", "An agent can cancel a run it started", "infiniview:read", "waitlist_url"],
     billing: ["Early access is free", "Paid billing and checkout are off", "five scans per person per week"],
@@ -92,4 +92,13 @@ test("launch guides explain eligibility and limits in Markdown", async ({ reques
   }
   const full = await (await request.get("/llms-full.txt")).text();
   expect(full).not.toMatch(/Agent access is off|REST and MCP are off|requires? paid access|Upgrade to Pro/i);
+});
+
+test("MCP setup uses browser consent in both guides", async ({ page, request }) => {
+  await page.goto("/auth");
+  for (const guide of [await page.locator("main").innerText(), await (await request.get("/auth.md")).text()]) {
+    expect(guide).toContain("https://app.infiniview.dev/mcp");
+    expect(guide).toContain("OAuth 2.1 with PKCE");
+    expect(guide).not.toMatch(/service_auth|claim link|user_code/);
+  }
 });
