@@ -1,3 +1,4 @@
+import { ProductAnalytics } from "./product-analytics";
 import { description, icons, logo, origin } from "@/lib/metadata";
 import type { Metadata } from "next";
 import { GeistSans } from "geist/font/sans";
@@ -35,6 +36,7 @@ export default function RootLayout({
       <body>
         {children}
         <Analytics />
+        <ProductAnalytics />
       </body>
     </html>
   );
