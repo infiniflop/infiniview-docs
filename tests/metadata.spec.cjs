@@ -46,6 +46,8 @@ test("all public routes have complete search and share metadata", async ({ page,
   }
   const manifest = await (await fetch(baseURL + "/manifest.webmanifest")).json();
   assert.deepEqual(manifest.icons.map((icon) => icon.sizes), ["192x192", "512x512", "512x512"]);
+  assert.equal(manifest.background_color, "#fcfdfb");
+  assert.equal(manifest.theme_color, "#fcfdfb");
   assert.equal(manifest.icons[2].purpose, "maskable");
   for (const icon of manifest.icons) await verifyAsset(icon.src);
   const titles = new Set();
@@ -59,6 +61,8 @@ test("all public routes have complete search and share metadata", async ({ page,
     const meta = (field) => page.locator(`meta[name="${field}"], meta[property="${field}"]`).getAttribute("content");
     const colors = await page.locator('meta[name="theme-color"]').evaluateAll((els) => els.map((e) => e.content));
     assert.deepEqual(colors, ["#fcfdfb"]);
+    assert.equal(await meta("application-name"), "Infiniview Docs");
+    assert.equal(await meta("color-scheme"), "light");
     const icons = await page.locator('link[rel="icon"], link[rel="apple-touch-icon"]')
       .evaluateAll((els) => els.map((el) => el.getAttribute("href")));
     assert.deepEqual(icons.map((href) => new URL(href).pathname), ["/favicon.ico", "/icon.svg", "/icon1.png", "/apple-icon.png"]);
