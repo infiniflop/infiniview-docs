@@ -16,7 +16,7 @@ export const NAV: NavGroup[] = [
     label: "Get started",
     items: [
       { title: "Overview", href: "/", description: "Start with a GitHub review, try the demo or open the Markdown guides." },
-      { title: "Quickstart", href: "/quickstart", description: "Join the waitlist, sign in and run a first scan on a branch." },
+      { title: "Quickstart", href: "/quickstart", description: "Check signup availability, sign in and run a first scan on a branch." },
       { title: "Workspace", href: "/workspace", description: "Navigate Reviews, Findings, History and Settings with keyboard shortcuts." },
     ],
   },
