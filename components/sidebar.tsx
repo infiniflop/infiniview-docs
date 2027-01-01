@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useMemo, useState } from "react";
 import { NAV } from "./nav-config";
-import { cn } from "@/lib/utils";
 
 export function Sidebar({ autoFocus, onNavigate }: {
   autoFocus: boolean;
@@ -55,7 +54,7 @@ export function Sidebar({ autoFocus, onNavigate }: {
                         onClick={onNavigate}
                         aria-current={active ? "page" : undefined}
                         data-active={active}
-                        className={cn("docs-nav-link")}
+                        className="docs-nav-link"
                       >
                         {item.title}
                       </Link>
