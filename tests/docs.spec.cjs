@@ -68,11 +68,15 @@ test("closed mobile navigation is outside the tab order", async ({ page }) => {
 
 test("Escape dismisses the drawer and restores keyboard focus", async ({ page }) => {
   await visit(page, mobile);
+  const navigation = page.locator("#docs-navigation");
+  await expect(navigation).toBeHidden();
   const toggle = page.getByRole("button", { name: "Toggle navigation" });
   await toggle.press("Enter");
+  await expect(navigation).toBeVisible();
   await expect(page.getByPlaceholder("Filter docs")).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(toggle).toBeFocused();
+  await expect(navigation).toBeHidden();
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
 });
 

@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Topbar } from "./topbar";
 import { Sidebar } from "./sidebar";
-import { cn } from "@/lib/utils";
 
 export function DocsShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -48,10 +47,9 @@ function NavigationShell({ children }: { children: React.ReactNode }) {
       <div className="mx-auto grid max-w-[1480px] grid-cols-1 px-4 md:px-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-12">
         <aside
           id="docs-navigation"
-          className={cn(
-            "fixed inset-y-0 left-0 z-30 w-[280px] border-r border-border bg-bg pt-[calc(var(--topbar-h)+8px)] motion-safe:transition-transform lg:sticky lg:top-[var(--topbar-h)] lg:z-0 lg:h-[calc(100vh-var(--topbar-h))] lg:w-auto lg:translate-x-0 lg:bg-transparent lg:pt-9",
-            open ? "translate-x-0" : "invisible -translate-x-full lg:visible lg:translate-x-0",
-          )}
+          className={`fixed inset-y-0 left-0 z-30 w-[280px] border-r border-border bg-bg pt-[calc(var(--topbar-h)+8px)] motion-safe:transition-transform lg:sticky lg:top-[var(--topbar-h)] lg:z-0 lg:h-[calc(100vh-var(--topbar-h))] lg:w-auto lg:translate-x-0 lg:bg-transparent lg:pt-9 ${
+            open ? "translate-x-0" : "invisible -translate-x-full lg:visible"
+          }`}
         >
           <div className="h-full px-4 lg:pr-6 lg:pl-0">
             <Sidebar
