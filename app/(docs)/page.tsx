@@ -30,7 +30,7 @@ export default function Page() {
       <h2 id="report">Decide what to fix</h2>
       <p>Start with the highest impact <a href="/findings">findings</a>. Check what was reproduced, then <a href="/comparison">compare runs</a> after your fix. For cryptography changes, read the <a href="/quantum">Quantum Readiness score</a>.</p>
       <h2 id="integrate">Integration reference</h2>
-      <p>If you have an invitation, <a href="/auth">connect an agent through WorkOS</a>. Start with read access and use the <a href="/api">REST and MCP reference</a> to find the permissions each operation needs.</p>
+      <p>Once you have an account, <a href="/auth">connect an agent through WorkOS</a>. Start with read access and use the <a href="/api">REST and MCP reference</a> to find the permissions each operation needs.</p>
       <p>Read <a href="/llms.txt">the Markdown index</a> or download <a href="/llms-full.txt">all guides as one file</a>.</p>
     </DocPage>
   );

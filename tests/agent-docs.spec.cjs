@@ -73,7 +73,8 @@ test("Markdown lists every GitHub command and runtime flag", async ({ request })
 
 test("launch guides explain eligibility and limits in Markdown", async ({ request }) => {
   for (const [path, terms] of Object.entries({
-    auth: ["WorkOS", "complete_setup", "api/waitlist", "separate waitlist consent", "country", "waitlist_api", "separate tokens", "approve the connection in your browser", "offline_access"],
+    quickstart: ["https://infiniview.dev/home#waitlist", "18 or older in the United States", "sign up for free", "you need an invitation", "does not create an account or enroll you in a paid plan"],
+    auth: ["An agent cannot create an account for you", "when signup is open or with an invitation", "WorkOS", "complete_setup", "api/waitlist", "separate waitlist consent", "country", "waitlist_api", "separate tokens", "approve the connection in your browser", "offline_access"],
     agents: ["Basic", "five scans per week", "both its token and your grant", "approval_required"],
     api: ["GET /me", "whoami", "review source only", "An agent can cancel a run it started", "infiniview:read", "waitlist_url"],
     billing: ["Early access is free", "Paid billing and checkout are off", "five scans per person per week"],

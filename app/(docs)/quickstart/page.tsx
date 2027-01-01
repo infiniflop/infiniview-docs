@@ -19,8 +19,8 @@ export default function Page() {
       ]}
     >
       <h2 id="access">Get access</h2>
-      <p>Early access is by invitation for people 18 or older in the United States. Join the <a href="https://infiniview.dev/#waitlist">waitlist</a> with your email address. If you already tried to connect an agent, <a href="/auth#waitlist">check your waitlist status</a> first.</p>
-      <p>Use the invited email address to <a href="https://app.infiniview.dev/login">sign in</a>. At <a href="https://infiniview.authkit.app">infiniview.authkit.app</a>, choose GitHub, Google, a passkey or a code sent to your email. No password is required.</p>
+      <p>Check <a href="https://infiniview.dev/home#waitlist">signup availability</a> on the public site. When signup is open, people 18 or older in the United States can sign up for free. Otherwise, you need an invitation. Joining the waitlist does not create an account or enroll you in a paid plan.</p>
+      <p>If you have an account or an invitation, <a href="https://app.infiniview.dev/login">sign in</a> with the email address on your account or invitation. At <a href="https://infiniview.authkit.app">infiniview.authkit.app</a>, choose GitHub, Google, a passkey or a code sent to your email. No password is required.</p>
       <p>Confirm eligibility, read the terms and privacy notice, and review your data preferences. If the site takes you straight to Reviews, use <a href="https://infiniview.dev/home">the public home page</a> to get back to the site.</p>
       <h2 id="demo">Try a sample review</h2>
       <p>The <a href="https://infiniview.dev/preview">interactive demo</a> needs no account or GitHub connection. Start a simulated review, replay a calendar issue and compare the browser and load evidence. Try suppressing a finding or downloading a sample cryptography inventory.</p>

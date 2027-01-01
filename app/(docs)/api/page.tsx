@@ -1,7 +1,7 @@
 import { DocPage } from "@/components/doc-page";
 import { docMetadata } from "@/lib/metadata";
 
-const description = "Use REST or MCP to read reviews and request scans for an invited account. Check the OAuth scope for each operation.";
+const description = "Use REST or MCP to read reviews and request scans for an Infiniview account. Check the OAuth scope for each operation.";
 export const metadata = docMetadata("/api", description);
 
 export default function Page() {

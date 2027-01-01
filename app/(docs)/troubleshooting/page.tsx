@@ -19,7 +19,7 @@ export default function Page() {
       ]}
     >
       <h2 id="access">Sign-in or repository missing</h2>
-      <p>Check the invited email address and location. If the service cannot confirm a US location, access stays unavailable. Use the <a href="https://infiniview.dev/preview">demo</a> while waiting for an invitation.</p>
+      <p>Check your email address and location. If you need an invitation, use the address it was sent to. If the service cannot confirm a US location, access stays unavailable. Use the <a href="https://infiniview.dev/preview">demo</a> while waiting for an invitation.</p>
       <p>For a missing repository, check which GitHub account you connected, whether the installation covers that repository and whether an organization approval is pending. A suspended installation must be restored on GitHub.</p>
       <h2 id="automatic">A push did not start a review</h2>
       <p>Check <a href="/github#automation">Repository auto-review</a>, draft status, author filters, the push delay and your <a href="/billing">remaining allowance</a>. Confirm that nobody ignored the pull request. On a fork, a maintainer may need to authorize the latest revision.</p>

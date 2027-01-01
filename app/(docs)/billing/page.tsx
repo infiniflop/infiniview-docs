@@ -1,7 +1,7 @@
 import { DocPage } from "@/components/doc-page";
 import { docMetadata } from "@/lib/metadata";
 
-const description = "Early access is free by invitation. Open Settings and select Account to check remaining scans and your reset date.";
+const description = "Early access is free. Open Settings and select Account to check remaining scans and your reset date.";
 export const metadata = docMetadata("/billing", description);
 
 export default function Page() {
